@@ -117,6 +117,7 @@ h3 { margin: 18px 2px 10px; font-size: 13px; letter-spacing: .07em; text-transfo
 .gen-bottom .mid { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .pill { height: 42px; padding: 0 16px; border-radius: 21px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; }
 .pill .flag { width: 22px; height: 15px; border-radius: 3px; overflow: hidden; display: block; }
+.card .flag { width: 24px; height: 16px; border-radius: 3px; flex: none; }
 .cost { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .round-btn { width: 52px; height: 52px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); display: grid; place-items: center; font-weight: 800; font-size: 11px; position: relative; }
 .round-btn.on { border-color: var(--t1); color: var(--t1); box-shadow: 0 0 14px rgba(62, 207, 110, .25); }
@@ -373,7 +374,7 @@ const SRC = {
   ru_listing: 'Конкретные объявления о продаже 2025–2026 (777nomera.ru, Авито)',
   ru_duty: 'Госпошлина за номерные знаки (НК РФ ст. 333.33)',
   kz_tax: 'Налоговый кодекс РК, ст. 667; МРП 2026 = 4 325 ₸',
-  az_market: 'Ориентир — объявления о продаже номеров в Азербайджане; цены в игре — оценка автора',
+  az_market: 'ориентир — объявления о продаже номеров в Азербайджане',
   est: 'Оценка автора игры (открытого рынка или данных нет)',
   game: 'Игровой баланс (настраивается)',
 };
@@ -1063,7 +1064,7 @@ function regionsFor(f) {
     case 'ru_civ': case 'ru_taxi': case 'ru_police': return RU_REGIONS.map(r => ({ id: r.id, codes: r.codes, name: r.name }));
     case 'ru_dip': case 'ru_emb': return DIP_REGIONS.map(r => ({ id: r.id, codes: r.codes.filter(c => DIP_CODES.includes(c)), name: r.name }));
     case 'kz_civ': return KZ_REG.map(r => ({ id: r.id, codes: r.codes, name: tr([r.ru, r.en]) }));
-    case 'az_civ': return AZ_REG.map(r => ({ id: r.id, codes: r.codes, name: tr([r.ru, r.en]) + ' (' + r.id + ')' }));
+    case 'az_civ': return AZ_REG.map(r => ({ id: r.id, codes: r.codes, name: tr([r.ru, r.en]) }));
     default: return [];
   }
 }
@@ -4013,11 +4014,12 @@ UI.act.catEx = el => {
   openModal(plateCardHtml(ex[Math.floor(Math.random() * ex.length)]));
 };
 function encyHtml() {
-  const rows = CONFIG.special.concat(CONFIG.loreTriples).map(s => {
+  const rows = CONFIG.special.concat(CONFIG.loreTriples, CONFIG.az.special).map(s => {
+    const az = s.id.startsWith('AZ_');
     const found = !!G.found[s.id];
     const home = s.home && s.home.length ? s.home.join(', ') : t('cat_anycode');
-    const val = s.value ? fmtShort(s.value.value, 'RUB') + (s.value.isEstimate ? ' · ' + t('d_estimate') : '') : patLabel('L_TRIPLE');
-    return `<div class="card" style="${found ? '' : 'opacity:.5'}"><div class="row"><b style="font-size:20px;letter-spacing:.12em;font-family:'Roboto Condensed',sans-serif">${esc(s.letters)}</b><span class="sp"></span>${found ? `<span class="tag gold">${IC.check}</span>` : `<span class="tag">${t('cat_unknown')}</span>`}</div>
+    const val = s.value ? fmtShort(s.value.value * (az ? CONFIG.rates.AZN : 1), 'RUB') + (s.value.isEstimate ? ' · ' + t('d_estimate') : '') : patLabel('L_TRIPLE');
+    return `<div class="card" style="${found ? '' : 'opacity:.5'}"><div class="row">${flagSvg(az ? 'AZ' : 'RU', 'flag')}<b style="font-size:20px;letter-spacing:.12em;font-family:'Roboto Condensed',sans-serif">${esc(s.letters)}</b><span class="sp"></span>${found ? `<span class="tag gold">${IC.check}</span>` : `<span class="tag">${t('cat_unknown')}</span>`}</div>
       <div class="muted small" style="margin:6px 0">${t('cat_home')}: ${home} · ${val}</div><div class="small">${found ? esc(tr(s.lore)) : '•••'}</div></div>`;
   }).join('');
   return `<p class="muted small">${isEn() ? 'Lore describes agencies only. The list can be extended in CONFIG.special.' : 'Описания касаются только ведомств. Список расширяется в CONFIG.special.'}</p>` + rows;
@@ -4456,6 +4458,10 @@ const Acc = {
       else if (r.conflict) {
         if (r.state) this.applyServer(r.state, r.rev, L('Прогресс обновлён с другого устройства', 'Progress updated from your other device'));
         else { freshGame(); G.owner = this.user.id; this.rev = 0; this.pending = true; toast(L('Прогресс был сброшен на другом устройстве', 'Progress was reset on another device'), { icon: IC.info }); }
+      } else if (r.error && /unknown plate format/.test(r.error)) {
+        // the server does not know a new plate type yet (database not updated): keep playing locally, retry later
+        this.err = L('Сервер ещё не знает новые номера — прогресс сохранён на устройстве и будет отправлен позже', 'The server does not know the new plates yet — progress is kept on this device and will be sent later');
+        clearTimeout(this.retry); this.retry = setTimeout(() => this.schedule(), 60000);
       } else if (r.error) {
         // the server refused an impossible save: go back to the last good cloud state
         this.err = L('Сервер отклонил сохранение: ', 'The server refused this save: ') + r.error;
