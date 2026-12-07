@@ -17,13 +17,13 @@
 <meta name="twitter:image" content="https://ahmadovaa049.github.io/sngnomera/og-image.jpg">
 <title>sngnomera — СНГ генератор номеров | QE Nomer: СНГ</title>
 <link rel="canonical" href="https://ahmadovaa049.github.io/sngnomera/">
-<meta name="description" content="sngnomera (SNG Nomera) — СНГ генератор номеров: бесплатная онлайн-игра, где вы собираете блатные автомобильные номера России, Беларуси, Казахстана и Украины, открываете кейсы, ищете А777АА и АМР и строите коллекцию.">
-<meta name="keywords" content="sngnomera, SNG Nomera, СНГ генератор номеров, генератор номеров СНГ, генератор номеров, СНГ номера, QE Nomer, QE Nomer СНГ, ку и номер, номера СНГ игра, игра номера СНГ, блатные номера, игра номера, А777АА, АМР 777, коллекция номеров">
+<meta name="description" content="sngnomera (SNG Nomera) — СНГ генератор номеров: бесплатная онлайн-игра, где вы собираете блатные автомобильные номера России, Казахстана и Азербайджана, открываете кейсы, ищете А777АА, АМР и 10-PA и строите коллекцию.">
+<meta name="keywords" content="sngnomera, SNG Nomera, СНГ генератор номеров, номера Азербайджана, 10-PA, AZ номера, генератор номеров СНГ, генератор номеров, СНГ номера, QE Nomer, QE Nomer СНГ, ку и номер, номера СНГ игра, игра номера СНГ, блатные номера, игра номера, А777АА, АМР 777, коллекция номеров">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ahmadovaa049.github.io/sngnomera/">
 <meta property="og:title" content="sngnomera — СНГ генератор номеров | QE Nomer: СНГ">
-<meta property="og:description" content="СНГ генератор номеров: собирайте редкие автомобильные номера А777АА, АМР, 777 ABL. Кейсы, гараж, достижения.">
+<meta property="og:description" content="СНГ генератор номеров: собирайте редкие автомобильные номера А777АА, АМР, 777 ABL, 10-PA-100. Кейсы, гараж, достижения.">
 <meta property="og:locale" content="ru_RU">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"QE Nomer: СНГ","image":"https://ahmadovaa049.github.io/sngnomera/icon-512.png","alternateName":["sngnomera","SNG Nomera","СНГ генератор номеров","генератор номеров СНГ","QE Nomer","QE Nomer CIS"],"url":"https://ahmadovaa049.github.io/sngnomera/","inLanguage":["ru","en"],"genre":"Collectible / Idle","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -372,10 +372,8 @@ const SRC = {
   ru_market: 'Медианы объявлений: 777nomera.ru (14 499 объявлений, окт 2025 – окт 2026), numpl.ru',
   ru_listing: 'Конкретные объявления о продаже 2025–2026 (777nomera.ru, Авито)',
   ru_duty: 'Госпошлина за номерные знаки (НК РФ ст. 333.33)',
-  by_gai: 'Тарифы ГАИ РБ 2026, базовая величина (БВ) = 45 BYN',
-  by_resale: 'Объявления о перепродаже номеров (av.by, kufar.by) 2025–2026',
   kz_tax: 'Налоговый кодекс РК, ст. 667; МРП 2026 = 4 325 ₸',
-  ua_mvs: 'Прейскурант сервисных центров МВД Украины (с НДС), действует в 2026',
+  az_market: 'Ориентир — объявления о продаже номеров в Азербайджане; цены в игре — оценка автора',
   est: 'Оценка автора игры (открытого рынка или данных нет)',
   game: 'Игровой баланс (настраивается)',
 };
@@ -433,15 +431,14 @@ const CONFIG = {
     unlocks: { taxi: 1000, police: 5000, mil: 10000, dip: 25000, emb: 50000 },
   },
 
-  rates: { RUB: 1, BYN: 25, KZT: 0.2, UAH: 2, USD: 80 },  // ₽ per 1 unit
-  curSym: { RUB: '₽', BYN: 'Br', KZT: '₸', UAH: '₴', USD: '$' },
+  rates: { RUB: 1, KZT: 0.2, AZN: 47, USD: 80 },  // ₽ per 1 unit
+  curSym: { RUB: '₽', KZT: '₸', AZN: '₼', USD: '$' },
   displayCur: 'USD',                                       // every amount on screen is shown in US dollars
 
   countries: [
     { id: 'RU', cur: 'RUB', types: ['civ', 'taxi', 'police', 'mil', 'dip', 'emb'] },
-    { id: 'BY', cur: 'BYN', types: ['civ'] },
     { id: 'KZ', cur: 'KZT', types: ['civ'] },
-    { id: 'UA', cur: 'UAH', types: ['civ'] },
+    { id: 'AZ', cur: 'AZN', types: ['civ'] },
   ],
 
   /* ---------- Russia ---------- */
@@ -622,27 +619,6 @@ const CONFIG = {
     { id: 'AAA78', letters: 'ААА', home: ['78'], lore: ['Органы исполнительной власти Санкт-Петербурга.', 'St Petersburg executive bodies.'] },
   ],
 
-  /* ---------- Belarus ---------- */
-  by: {
-    letters: 'ABEIKMHOPCTX',
-    bv: 45,
-    ordinary: pv(90, SRC.by_gai), choice: pv(450, SRC.by_gai), individual: pv(2700, SRC.by_gai),
-    thousand: pv(8000, SRC.by_resale, true), firstTen: pv(9000, SRC.by_resale, true), one: pv(12500, SRC.by_resale),
-    quad: pv(15000, SRC.by_resale), quadSame: pv(30000, SRC.by_resale, true), lookalike: pv(1.25, SRC.by_resale, true),
-    lookMap: { '8': 'B', '0': 'O', '1': 'I' },
-    regionMult: { '7': 1.0, '8': 1.0, '5': 0.6, other: 0.4 }, // resale rows only, isEstimate
-    regions: [
-      { r: '1', ru: 'Брестская область', en: 'Brest Region', w: 1.3 },
-      { r: '2', ru: 'Витебская область', en: 'Vitebsk Region', w: 1.1 },
-      { r: '3', ru: 'Гомельская область', en: 'Gomel Region', w: 1.3 },
-      { r: '4', ru: 'Гродненская область', en: 'Grodno Region', w: 1.0 },
-      { r: '5', ru: 'Минская область', en: 'Minsk Region', w: 1.4 },
-      { r: '6', ru: 'Могилёвская область', en: 'Mogilev Region', w: 1.0 },
-      { r: '7', ru: 'Минск', en: 'Minsk', w: 1.6 },
-      { r: '8', ru: 'Минск (с 2025)', en: 'Minsk (since 2025)', w: 0.4 },
-    ],
-  },
-
   /* ---------- Kazakhstan (official, × МРП) ---------- */
   kz: {
     letters: 'ABCDEFGHJKLMNOPRSTUVWXYZ', // isEstimate: I and Q excluded as look-alikes
@@ -663,33 +639,29 @@ const CONFIG = {
     ],
   },
 
-  /* ---------- Ukraine (official МВС table, first match wins) ---------- */
-  ua: {
-    letters: 'ABEIKMHOPCTX',
-    rows: [
-      { id: 'UA_TOP', price: pv(96000, SRC.ua_mvs) },
-      { id: 'UA_SIX', price: pv(12000, SRC.ua_mvs) },
-      { id: 'UA_66', price: pv(4800, SRC.ua_mvs) },
-      { id: 'UA_FIRST', price: pv(60000, SRC.ua_mvs) },
-      { id: 'UA_QUAD', price: pv(60000, SRC.ua_mvs) },
-      { id: 'UA_SEQ', price: pv(18000, SRC.ua_mvs) },
-      { id: 'UA_AABB', price: pv(18000, SRC.ua_mvs) },
-      { id: 'UA_00', price: pv(12000, SRC.ua_mvs) },
-      { id: 'UA_STD', price: pv(360, SRC.ua_mvs) },
+  /* ---------- Azerbaijan (market estimates, prices in manat ₼) ---------- */
+  az: {
+    letters: 'ABCDEFGHIJKLMNOPQRSTUVXYZ',
+    ordinary: pv(150, SRC.az_market, true),
+    // digit / letter components (₼), all estimates
+    v: { T777: 60000, TRIPLE: 15000, F001: 40000, FIRST_TEN: 15000, ROUND: 6000, TENS: 3000, MATCH_CODE: 4000, MIRROR: 1500, SEQUENCE: 2000, PAIR: 400, L_SAME2: 3000 },
+    side: 0.35,
+    fullMatchK: 2.2,                 // same letters + 777/111…/001…
+    prem777: { value: 500000, letters: 1.5, baku: 1.5 },   // every 777 number is premium (≈ $300k+)
+    code10: 1.4,                     // code 10 (Baku) is the most prestigious
+    regionMult: { baku: 1, city: 0.45, oth: 0.25 },
+    specialDigitDiv: 20000,
+    special: [
+      { id: 'AZ_PA', letters: 'PA', home: ['10'], value: pv(8500000, SRC.est, true), away: 0.03, top: true,
+        lore: ['Серия Аппарата Президента Азербайджанской Республики. Государственный номер — обычным гражданам не выдаётся, только высшим должностным лицам и Администрации Президента.',
+          'Series of the Presidential Administration of the Republic of Azerbaijan. A state plate — never issued to ordinary citizens, only to top officials and the Presidential Administration.'] },
     ],
-    marketK: pv(1.5, SRC.est, true),
-    // [first-series code, 2021 second-series code, ru name, en name, weight]
+    // [code, ru, en, weight, class]; other codes 01–72 are shown as "Регион NN"
     regions: [
-      ['AA', 'KA', 'Киев', 'Kyiv', 3], ['AB', 'KB', 'Винницкая обл.', 'Vinnytsia', 1], ['AC', 'KC', 'Волынская обл.', 'Volyn', 0.8],
-      ['AE', 'KE', 'Днепропетровская обл.', 'Dnipropetrovsk', 2.5], ['AH', 'KH', 'Донецкая обл.', 'Donetsk', 0.6], ['AI', 'KI', 'Киевская обл.', 'Kyiv Region', 2],
-      ['AK', 'KK', 'Крым', 'Crimea', 0.3], ['AM', 'KM', 'Житомирская обл.', 'Zhytomyr', 0.9], ['AO', 'KO', 'Закарпатская обл.', 'Zakarpattia', 0.9],
-      ['AP', 'KP', 'Запорожская обл.', 'Zaporizhzhia', 1.1], ['AT', 'KT', 'Ивано-Франковская обл.', 'Ivano-Frankivsk', 1], ['AX', 'KX', 'Харьковская обл.', 'Kharkiv', 2],
-      ['BA', 'HA', 'Кировоградская обл.', 'Kirovohrad', 0.7], ['BB', 'HB', 'Луганская обл.', 'Luhansk', 0.4], ['BC', 'HC', 'Львовская обл.', 'Lviv', 1.8],
-      ['BE', 'HE', 'Николаевская обл.', 'Mykolaiv', 0.9], ['BH', 'HH', 'Одесская обл.', 'Odesa', 2], ['BI', 'HI', 'Полтавская обл.', 'Poltava', 1.1],
-      ['BK', 'HK', 'Ровенская обл.', 'Rivne', 0.9], ['BM', 'HM', 'Сумская обл.', 'Sumy', 0.8], ['BO', 'HO', 'Тернопольская обл.', 'Ternopil', 0.8],
-      ['BT', 'HT', 'Херсонская обл.', 'Kherson', 0.6], ['BX', 'HX', 'Хмельницкая обл.', 'Khmelnytskyi', 1], ['CA', 'IA', 'Черкасская обл.', 'Cherkasy', 0.9],
-      ['CB', 'IB', 'Черниговская обл.', 'Chernihiv', 0.8], ['CE', 'IE', 'Черновицкая обл.', 'Chernivtsi', 0.7], ['CH', 'IH', 'Севастополь', 'Sevastopol', 0.2],
+      ['10', 'Баку', 'Baku', 4, 'baku'], ['90', 'Баку', 'Baku', 3, 'baku'], ['99', 'Баку', 'Baku', 2.5, 'baku'], ['77', 'Баку', 'Baku', 2, 'baku'],
+      ['01', 'Абшерон', 'Absheron', 1.2, 'city'], ['20', 'Гянджа', 'Ganja', 1.2, 'city'], ['50', 'Сумгаит', 'Sumgait', 1.2, 'city'], ['85', 'Нахчыван', 'Nakhchivan', 0.8, 'city'],
     ],
+    otherCodes: 72, otherWeight: 0.2,
   },
 
   /* generic minor-pattern weights used only for tier tie-breaks (unitless) */
@@ -749,7 +721,7 @@ const I18N = {
   tier_common: ['Обычный', 'Common'], tier_uncommon: ['Необычный', 'Uncommon'], tier_rare: ['Редкий', 'Rare'],
   tier_epic: ['Эпический', 'Epic'], tier_legendary: ['Легендарный', 'Legendary'],
   // countries / types
-  c_RU: ['Россия', 'Russia'], c_BY: ['Беларусь', 'Belarus'], c_KZ: ['Казахстан', 'Kazakhstan'], c_UA: ['Украина', 'Ukraine'],
+  c_RU: ['Россия', 'Russia'], c_KZ: ['Казахстан', 'Kazakhstan'], c_AZ: ['Азербайджан', 'Azerbaijan'],
   ty_civ: ['Гражданский', 'Civilian'], ty_taxi: ['Такси', 'Taxi'], ty_police: ['Полиция', 'Police'], ty_mil: ['Военный', 'Military'],
   ty_dip: ['Дипломатический', 'Diplomatic'], ty_emb: ['Посольский', 'Embassy'],
   // patterns
@@ -875,7 +847,7 @@ const I18N = {
   se_missed: ['Показывать пропущенные номера', 'Show skipped plates'], se_skip_epic: ['Пропускать эпические', 'Skip epic reveal'],
   se_skip_leg: ['Пропускать легендарные', 'Skip legendary reveal'], se_instant: ['Показывать номер сразу', 'Show plate instantly'],
   se_fx: ['Эффекты темы', 'Theme effects'], se_theme: ['Тема', 'Theme'], se_market_kz: ['Рыночная наценка: Казахстан', 'Market premium: Kazakhstan'],
-  se_market_ua: ['Рыночная наценка: Украина', 'Market premium: Ukraine'], se_cal_all: ['Событие круглый год', 'Event all year'],
+  se_cal_all: ['Событие круглый год', 'Event all year'],
   se_export: ['Экспорт сохранения', 'Export save'], se_import: ['Импорт сохранения', 'Import save'], se_reset: ['Сбросить прогресс', 'Reset progress'],
   se_reset_q: ['Точно удалить весь прогресс? Это нельзя отменить.', 'Delete all progress? This cannot be undone.'],
   se_frame: ['Рамка номера', 'Plate frame'], se_version: ['Версия {v} · удерживайте для отладки', 'Version {v} · long-press for debug'],
@@ -1033,12 +1005,13 @@ function skeleton(s) { return String(s).toUpperCase().replace(/[АВЕКМНОР
      ru_mil    {f, d:'0012', l:'АВ', r:'10'}
      ru_dip    {f, cc:'001', k:'D'|'T', d:'013', r}
      ru_emb    {f, cc:'001', d:'1', r}
-     by_civ    {f, d:'9704', l:'KB', r:'3'}
      kz_civ    {f, d:'336', l:'MSM', r:'18'}
-     ua_civ    {f, r:'BI', d:'8362', l:'II'}
+     az_civ    {f, r:'10', l:'PA', d:'100'}
    ===================================================================== */
 
-const FORMAT_IDS = ['ru_civ', 'ru_taxi', 'ru_police', 'ru_mil', 'ru_dip', 'ru_emb', 'by_civ', 'kz_civ', 'ua_civ'];
+const FORMAT_IDS = ['ru_civ', 'ru_taxi', 'ru_police', 'ru_mil', 'ru_dip', 'ru_emb', 'kz_civ', 'az_civ'];
+/** formats removed from the game (old saves are refunded) */
+const REMOVED_FORMATS = ['by_civ', 'ua_civ'];
 function fmtId(country, type) { return country.toLowerCase() + '_' + type; }
 function fmtCountry(f) { return f.slice(0, 2).toUpperCase(); }
 function fmtType(f) { return f.slice(3); }
@@ -1060,19 +1033,23 @@ const DIP_CODES = Object.keys(CONFIG.ru.dipCodes);
 const DIP_CUM = cumulative(DIP_CODES.map(c => CONFIG.ru.dipCodes[c]));
 const DIP_REGIONS = RU_REGIONS.filter(r => r.codes.some(c => DIP_CODES.includes(c)));
 
-const BY_REG = CONFIG.by.regions;
-const BY_CUM = cumulative(BY_REG.map(r => r.w));
 const KZ_REG = CONFIG.kz.regions.map(([code, ru, en, w]) => ({ id: code, codes: [code], ru, en, w }));
 const KZ_CUM = cumulative(KZ_REG.map(r => r.w));
-const UA_REG = CONFIG.ua.regions.map(([a, b, ru, en, w]) => ({ id: a, codes: [a, b], ru, en, w }));
-const UA_CUM = cumulative(UA_REG.map(r => r.w));
-const UA_CODE = {};
-UA_REG.forEach(r => r.codes.forEach(c => { UA_CODE[c] = r; }));
+const AZ_REG = (() => {
+  const A = CONFIG.az, named = A.regions.map(([code, ru, en, w, cls]) => ({ id: code, codes: [code], ru, en, w, cls }));
+  const taken = new Set(named.map(r => r.id)), out = named.slice();
+  for (let n = 1; n <= A.otherCodes; n++) {
+    const c = pad(n, 2);
+    if (!taken.has(c)) out.push({ id: c, codes: [c], ru: 'Регион ' + c, en: 'Region ' + c, w: A.otherWeight, cls: 'oth' });
+  }
+  return out;
+})();
+const AZ_BY_ID = Object.fromEntries(AZ_REG.map(r => [r.id, r]));
+const AZ_CUM = cumulative(AZ_REG.map(r => r.w));
 
 const LET_RU = CONFIG.ru.letters.split('');
-const LET_BY = CONFIG.by.letters.split('');
 const LET_KZ = CONFIG.kz.letters.split('');
-const LET_UA = CONFIG.ua.letters.split('');
+const LET_AZ = CONFIG.az.letters.split('');
 
 /* notable digit blocks used by the boosted generator (epic/legendary rolls) */
 const NOTABLE3 = [];
@@ -1085,9 +1062,8 @@ function regionsFor(f) {
   switch (f) {
     case 'ru_civ': case 'ru_taxi': case 'ru_police': return RU_REGIONS.map(r => ({ id: r.id, codes: r.codes, name: r.name }));
     case 'ru_dip': case 'ru_emb': return DIP_REGIONS.map(r => ({ id: r.id, codes: r.codes.filter(c => DIP_CODES.includes(c)), name: r.name }));
-    case 'by_civ': return BY_REG.map(r => ({ id: r.r, codes: [r.r], name: tr([r.ru, r.en]) }));
     case 'kz_civ': return KZ_REG.map(r => ({ id: r.id, codes: r.codes, name: tr([r.ru, r.en]) }));
-    case 'ua_civ': return UA_REG.map(r => ({ id: r.id, codes: r.codes, name: tr([r.ru, r.en]) }));
+    case 'az_civ': return AZ_REG.map(r => ({ id: r.id, codes: r.codes, name: tr([r.ru, r.en]) + ' (' + r.id + ')' }));
     default: return [];
   }
 }
@@ -1146,13 +1122,6 @@ const GEN = {
     const cc = (o.boost && rng() < 0.6) ? pick(rng, NOTABLE3.filter(x => +x <= CONFIG.ru.dipCountryMax)) : pad(1 + ri(rng, CONFIG.ru.dipCountryMax), 3);
     return { f: 'ru_emb', cc, d: String(1 + ri(rng, 9)), r };
   },
-  by_civ(rng, o) {
-    const r = o.lock ? o.lock : pickCum(rng, BY_REG, BY_CUM).r;
-    const d = (o.boost && rng() < 0.7) ? pick(rng, NOTABLE4) : randDigits(rng, 4);
-    let l = randLetters(rng, LET_BY, 2);
-    if (o.boost && rng() < 0.5) { const look = CONFIG.by.lookMap[d[3]]; l = (look && rng() < 0.5) ? look + look : l[0] + l[0]; }
-    return { f: 'by_civ', d, l, r };
-  },
   kz_civ(rng, o) {
     const reg = o.lock ? KZ_REG.find(x => x.id === o.lock) : pickCum(rng, KZ_REG, KZ_CUM);
     const all = CONFIG.kz.listA.concat(CONFIG.kz.listB, CONFIG.kz.listC);
@@ -1161,13 +1130,16 @@ const GEN = {
     if (o.boost && rng() < 0.5) l = l[0] + l[0] + l[0];
     return { f: 'kz_civ', d, l, r: reg.id };
   },
-  ua_civ(rng, o) {
-    const reg = o.lock ? UA_REG.find(x => x.id === o.lock) : pickCum(rng, UA_REG, UA_CUM);
-    const r = rng() < 0.75 ? reg.codes[0] : reg.codes[1];
-    const d = (o.boost && rng() < 0.7) ? pick(rng, NOTABLE4.concat(['0001', '0007', '7777', '0006', '6666'])) : randDigits(rng, 4);
-    let l = randLetters(rng, LET_UA, 2);
-    if (o.boost && rng() < 0.2) l = r;
-    return { f: 'ua_civ', r, d, l };
+  az_civ(rng, o) {
+    const A = CONFIG.az;
+    let reg = o.lock && AZ_BY_ID[o.lock] ? AZ_BY_ID[o.lock] : pickCum(rng, AZ_REG, AZ_CUM);
+    let d = (o.boost && rng() < 0.7) ? pick(rng, NOTABLE3.concat(['777', '777', '001'])) : randDigits(rng, 3);
+    let l = randLetters(rng, LET_AZ, 2);
+    if (o.boost && rng() < 0.45) {
+      if (rng() < 0.3) { const sp = pick(rng, A.special); l = sp.letters; if (!o.lock && rng() < 0.7) reg = AZ_BY_ID[pick(rng, sp.home)]; }
+      else l = l[0] + l[0];
+    }
+    return { f: 'az_civ', r: reg.id, l, d };
   },
 };
 
@@ -1189,9 +1161,8 @@ function plateText(p) {
     case 'ru_mil': return p.d + ' ' + p.l + ' ' + p.r;
     case 'ru_dip': return p.cc + ' ' + p.k + ' ' + p.d + ' ' + p.r;
     case 'ru_emb': return p.cc + ' CD ' + p.d + ' ' + p.r;
-    case 'by_civ': return p.d + ' ' + p.l + '-' + p.r;
     case 'kz_civ': return p.d + ' ' + p.l + ' ' + p.r;
-    case 'ua_civ': return p.r + ' ' + p.d + ' ' + p.l;
+    case 'az_civ': return p.r + '-' + p.l + '-' + p.d;
   }
   return '?';
 }
@@ -1205,16 +1176,14 @@ function regionName(p) {
       const r = RU_CODE[p.r]; return r ? r.name : (isEn() ? 'Never-issued code' : 'Несуществующий код');
     }
     case 'ru_mil': return t('d_prestige') + ' ' + p.r;
-    case 'by_civ': { const r = BY_REG.find(x => x.r === p.r); return r ? tr([r.ru, r.en]) : p.r; }
     case 'kz_civ': { const r = KZ_REG.find(x => x.id === p.r); return r ? tr([r.ru, r.en]) : p.r; }
-    case 'ua_civ': { const r = UA_CODE[p.r]; return r ? tr([r.ru, r.en]) : p.r; }
+    case 'az_civ': { const r = AZ_BY_ID[p.r]; return r ? tr([r.ru, r.en]) : p.r; }
   }
   return '';
 }
 /** region id (for locks, quests) */
 function regionIdOf(p) {
   if (p.f.startsWith('ru_') && p.f !== 'ru_mil') { const r = RU_CODE[p.r]; return r ? r.id : null; }
-  if (p.f === 'ua_civ') { const r = UA_CODE[p.r]; return r ? r.id : null; }
   return p.r;
 }
 
@@ -1226,15 +1195,12 @@ function parsePlate(f, text) {
     case 'ru_civ':
       m = s.match(/^([А-ЯЁ])\s*(\d{3})\s*([А-ЯЁ]{2})\s*(\d{2,3})$/); if (!m) return null;
       return { f, l: m[1] + m[3], d: m[2], r: m[4] };
-    case 'by_civ':
-      m = s.match(/^(\d{4})\s*([A-Z]{2})\s*-?\s*(\d)$/); if (!m) return null;
-      return { f, d: m[1], l: m[2], r: m[3] };
     case 'kz_civ':
       m = s.match(/^(\d{3})\s*([A-Z]{3})\s*(\d{2})$/); if (!m) return null;
       return { f, d: m[1], l: m[2], r: m[3] };
-    case 'ua_civ':
-      m = s.match(/^([A-Z]{2})\s*(\d{4})\s*([A-Z]{2})$/); if (!m) return null;
-      return { f, r: m[1], d: m[2], l: m[3] };
+    case 'az_civ':
+      m = s.match(/^(\d{2})\s*-?\s*([A-Z]{2})\s*-?\s*(\d{3})$/); if (!m) return null;
+      return { f, r: m[1], l: m[2], d: m[3] };
   }
   return null;
 }
@@ -1249,9 +1215,8 @@ function validPlate(p) {
     case 'ru_mil': return inSet(p.l, LET_RU) && p.l.length === 2 && /^\d{4}$/.test(p.d) && +p.r >= 10 && +p.r <= 99;
     case 'ru_dip': return /^\d{3}$/.test(p.cc) && /^\d{3}$/.test(p.d) && (p.k === 'D' || p.k === 'T') && DIP_CODES.includes(p.r);
     case 'ru_emb': return /^\d{3}$/.test(p.cc) && /^[1-9]$/.test(p.d) && DIP_CODES.includes(p.r);
-    case 'by_civ': return inSet(p.l, LET_BY) && p.l.length === 2 && /^\d{4}$/.test(p.d) && p.d !== '0000' && /^[1-8]$/.test(p.r);
     case 'kz_civ': return inSet(p.l, LET_KZ) && p.l.length === 3 && /^\d{3}$/.test(p.d) && p.d !== '000' && !!KZ_REG.find(x => x.id === p.r);
-    case 'ua_civ': return inSet(p.l, LET_UA) && p.l.length === 2 && /^\d{4}$/.test(p.d) && p.d !== '0000' && !!UA_CODE[p.r];
+    case 'az_civ': return inSet(p.l, LET_AZ) && p.l.length === 2 && /^\d{3}$/.test(p.d) && p.d !== '000' && !!AZ_BY_ID[p.r];
   }
   return false;
 }
@@ -1432,16 +1397,6 @@ function bodyRU(p) {
     `<g font-family="${FONT_RU}" font-weight="600" fill="none">` + emboss(txt, ink, civ ? '#fff' : 'rgba(255,255,255,.35)') + `</g>` + (civ ? '' : GLOSS);
 }
 
-function bodyBY(p) {
-  const ink = '#111';
-  let orn = '';
-  for (let i = 0; i < 4; i++) orn += `<path d="M${19.5} ${17 + i * 8.5} l2.5 3 -2.5 3 -2.5 -3z" fill="#c8313e"/>`;
-  const flag = `<g><rect x="16" y="14" width="52" height="35" fill="#c8313e" stroke="#333" stroke-width=".8"/><rect x="16" y="37.3" width="52" height="11.7" fill="#4aa657"/><rect x="16" y="14" width="7" height="35" fill="#fff"/>${orn}</g>`;
-  const by = `<text x="42" y="92" font-size="36" font-weight="600" text-anchor="middle" fill="#00843d" textLength="44" lengthAdjust="spacingAndGlyphs">BY</text>`;
-  const main = [...seq(p.d, 70, 46, 8), G_(18), ...seq(p.l, 70, 46, 8), G_(4), { dash: 1, h: 70, w: 26 }, G_(4), { c: p.r, h: 70, w: 46 }];
-  return frameRect('white', ink) + `<g font-family="${FONT_EU}" font-weight="600" fill="${ink}">${flag}${by}${glyphs(main, 78, 512, 92)}</g>` + GLOSS;
-}
-
 function bodyKZ(p) {
   const ink = '#111';
   let rays = '';
@@ -1457,13 +1412,20 @@ function bodyKZ(p) {
     `<line x1="412" y1="5" x2="412" y2="107" stroke="${ink}" stroke-width="3"/>${glyphs(seq(p.r, 66, 40, 6), 414, 512, 90)}</g>` + GLOSS;
 }
 
-function bodyUA(p) {
+function bodyAZ(p) {
   const ink = '#111';
-  const band = `<path d="M6 6 H56 V106 H6 a5 5 0 0 1 -1 -1 Z" fill="#0b4fd1"/>` +
-    `<rect x="15" y="16" width="32" height="22" fill="#0057b7" stroke="#fff" stroke-width="1"/><rect x="15" y="27" width="32" height="11" fill="#ffd700"/>` +
-    `<text x="31" y="92" font-size="34" font-weight="600" text-anchor="middle" fill="#fff" textLength="38" lengthAdjust="spacingAndGlyphs">UA</text>`;
-  const main = [...seq(p.r, 70, 44, 6), G_(16), ...seq(p.d, 70, 44, 6), G_(16), ...seq(p.l, 70, 44, 6)];
-  return frameRect('white', ink) + `<g font-family="${FONT_EU}" font-weight="600" fill="${ink}">${band}${glyphs(main, 60, 512, 92)}</g>` + GLOSS;
+  // flag: blue / red / green with a white crescent and eight-pointed star
+  let star = '';
+  for (let k = 0; k < 16; k++) {
+    const a = -Math.PI / 2 + k * Math.PI / 8, rr = k % 2 ? 1.5 : 3.3;
+    star += (k ? 'L' : 'M') + r1(49.5 + Math.cos(a) * rr) + ' ' + r1(26.5 + Math.sin(a) * rr);
+  }
+  const flag = `<g><rect x="16" y="13" width="50" height="30" fill="#00b5e2" stroke="#333" stroke-width=".8"/><rect x="16" y="23" width="50" height="10" fill="#ef3340"/><rect x="16" y="33" width="50" height="10" fill="#509e2f"/>` +
+    `<circle cx="40.5" cy="28" r="4.4" fill="#fff"/><circle cx="42" cy="28" r="3.6" fill="#ef3340"/><path d="${star}Z" fill="#fff"/></g>`;
+  const az = `<rect x="15" y="54" width="52" height="42" rx="6" fill="#f4f5f7" stroke="#8a8d93" stroke-width="1.4"/>` +
+    `<text x="41" y="88" font-size="34" font-weight="600" text-anchor="middle" fill="${ink}" textLength="40" lengthAdjust="spacingAndGlyphs">AZ</text>`;
+  const main = [...seq(p.r, 72, 44, 6), G_(6), { dash: 1, h: 72, w: 30 }, G_(6), ...seq(p.l, 72, 48, 6), G_(6), { dash: 1, h: 72, w: 30 }, G_(6), ...seq(p.d, 72, 44, 6)];
+  return frameRect('white', ink) + `<g font-family="${FONT_EU}" font-weight="600" fill="${ink}">${flag}${az}${glyphs(main, 74, 512, 93)}</g>` + GLOSS;
 }
 
 /** decorative band under the plate (calendar frames) */
@@ -1493,9 +1455,8 @@ function renderPlate(p, o) {
   o = o || {};
   let body;
   if (p.f.startsWith('ru_')) body = bodyRU(p);
-  else if (p.f === 'by_civ') body = bodyBY(p);
   else if (p.f === 'kz_civ') body = bodyKZ(p);
-  else body = bodyUA(p);
+  else body = bodyAZ(p);
   const fr = o.frame ? frameBand(o.frame) : '';
   const h = fr ? 140 : 112;
   if (o.nested) {
@@ -1741,48 +1702,6 @@ function appraiseRU(p, fast) {
   };
 }
 
-/* ---------- Belarus ---------- */
-function appraiseBY(p, fast) {
-  const B = CONFIG.by, d = p.d, l = p.l, sameL = l[0] === l[1];
-  const dp = pats4(d, null), lp = letPats(l);
-  const ids = dp.concat(lp);
-  const echo = d[0] === p.r && d.split('').every(c => c === p.r || c === '0') && d !== p.r.repeat(4) && !dp.includes('THOUSAND');
-  if (echo) ids.push('ECHO');
-  let row = 'ordinary', v = B.ordinary;
-  if (dp.includes('PAIR') || lp.length) { row = 'choice'; v = B.choice; }
-  if (echo || dp.some(x => ['MIRROR4', 'SEQUENCE4', 'TWO_PAIRS', 'HUNDREDS', 'REPEAT', 'TRIPLE4', 'LEADING00'].includes(x))) { row = 'individual'; v = B.individual; }
-  if (dp.includes('THOUSAND')) { row = 'thousand'; v = B.thousand; }
-  if (dp.includes('FIRST_TEN4') && d !== '0001') { row = 'firstTen'; v = B.firstTen; }
-  if (d === '0001') { row = 'one'; v = B.one; }
-  if (dp.includes('QUAD')) { row = 'quad'; v = B.quad; }
-  if ((dp.includes('QUAD') || d === '0001') && sameL) { row = 'quadSame'; v = B.quadSame; }
-  let core = v.value;
-  const steps = [];
-  const rowNames = {
-    ordinary: ['Обычный номер (2 БВ)', 'Ordinary plate (2 BV)'], choice: ['Выбор из базы (10 БВ)', 'Pick from pool (10 BV)'],
-    individual: ['Индивидуальный номер (60 БВ)', 'Custom plate (60 BV)'], thousand: ['Ровная тысяча — перепродажа', 'Round thousand — resale'],
-    firstTen: ['0002–0009 — перепродажа', '0002–0009 — resale'], one: ['0001 — перепродажа', '0001 — resale'],
-    quad: ['Четыре одинаковые цифры — перепродажа', 'Four of a kind — resale'], quadSame: ['Цифры + одинаковые буквы — перепродажа', 'Digits + same letters — resale'],
-  };
-  fast || steps.push([tr(rowNames[row]), fmtLocal(core, 'BYN')]);
-  if ((row === 'quadSame' || row === 'quad') && sameL && B.lookMap[d[3]] === l[0]) {
-    core *= B.lookalike.value; ids.push('LOOKALIKE');
-    fast || steps.push([patLabel('LOOKALIKE'), '×' + fmtNum(B.lookalike.value, 2)]);
-  }
-  let price = core, est = v.isEstimate, src = v.source, official = v.value <= B.individual.value;
-  if (!official) {
-    const rm = B.regionMult[p.r] != null ? B.regionMult[p.r] : B.regionMult.other;
-    price = Math.max(B.individual.value, core * rm);
-    fast || steps.push([t('d_region') + ': ' + regionName(p), '×' + fmtNum(rm, 1)]);
-    if (rm !== 1) est = true;
-  }
-  price = Math.max(B.ordinary.value, Math.round(price));
-  return {
-    f: p.f, cur: 'BYN', core, kind: 'table', labels: ids.slice(), ids, special: null, home: false, lore: null, steps,
-    local: price, rub: price * CONFIG.rates.BYN, score: mkScore(core, ids), est, src, collector: false, official,
-  };
-}
-
 /* ---------- Kazakhstan ---------- */
 function appraiseKZ(p, fast) {
   const K = CONFIG.kz, d = p.d, l = p.l, same = l[0] === l[1] && l[1] === l[2];
@@ -1803,40 +1722,84 @@ function appraiseKZ(p, fast) {
   };
 }
 
-/* ---------- Ukraine ---------- */
-function appraiseUA(p, fast) {
-  const U = CONFIG.ua, d = p.d;
-  const ids = pats4(d, null).concat(letPats(p.l));
-  let row;
-  if (['0001', '0007', '7777'].includes(d)) row = 0;
-  else if (['0006', '6666'].includes(d)) row = 1;
-  else if (d.includes('66')) row = 2;
-  else if (/^000[2-9]$/.test(d)) row = 3;
-  else if (d[0] === d[1] && d[1] === d[2] && d[2] === d[3]) row = 4;
-  else if (d === '0123' || d === '1234') row = 5;
-  else if (d[0] === d[1] && d[2] === d[3] && d[0] !== d[2]) row = 6;
-  else if (d.startsWith('00')) row = 7;
-  else row = 8;
-  if (row === 1 || row === 2) ids.push('SIX');
-  if (p.l === p.r) ids.push('SERIES_REGION');
-  const rowNames = [
-    ['0001, 0007, 7777', '0001, 0007, 7777'], ['0006, 6666 (льгота «6»)', '0006, 6666 (“6” discount)'], ['Содержит 66 (льгота «6»)', 'Contains 66 (“6” discount)'],
-    ['0002–0009', '0002–0009'], ['Четыре одинаковые цифры', 'Four identical digits'], ['0123, 1234', '0123, 1234'],
-    ['Две пары AABB', 'Two pairs AABB'], ['Два нуля впереди', 'Leading 00'], ['Стандартный выбор', 'Standard choice'],
-  ];
-  const price = U.rows[row].price.value;
+/* ---------- Azerbaijan ---------- */
+function azVal(id, d) {
+  const V = CONFIG.az.v;
+  if (id === 'TRIPLE') return d === '777' ? V.T777 : V.TRIPLE;
+  if (id === 'FIRST_TEN') return d === '001' ? V.F001 : V.FIRST_TEN;
+  return V[id] || 0;
+}
+function azSpecial(l, code) {
+  let best = null;
+  for (const sp of CONFIG.az.special) {
+    if (sp.letters !== l) continue;
+    const home = sp.home.includes(code), S = sp.value.value * (home ? 1 : sp.away);
+    if (!best || S > best.S) best = { s: sp, home, S };
+  }
+  return best;
+}
+function appraiseAZ(p, fast) {
+  const A = CONFIG.az, d = p.d, l = p.l, sameL = l[0] === l[1];
+  const comps = pats3(d, p.r).filter(id => id !== 'ZEROS').map(id => ({ id, v: azVal(id, d) }));
+  if (sameL) comps.push({ id: 'L_SAME2', v: A.v.L_SAME2 });
+  const reg = AZ_BY_ID[p.r], cls = reg ? reg.cls : 'oth';
+  const special = azSpecial(l, p.r);
+  const steps = [];
+  let core = A.ordinary.value, kind = 'core', mainC = null, sideSum = 0;
+  if (comps.length) {
+    const sorted = comps.slice().sort((a, b) => b.v - a.v);
+    mainC = sorted[0]; sideSum = sorted.slice(1).reduce((t, c) => t + c.v, 0);
+    core = Math.max(core, mainC.v + A.side * sideSum);
+  }
+  const big = comps.find(c => c.id === 'TRIPLE' || c.id === 'FIRST_TEN');
+  const lc = comps.find(c => c.id === 'L_SAME2');
+  let fm = 0;
+  if (big && lc) { fm = A.fullMatchK * (big.v + lc.v); if (fm > core) { core = fm; kind = 'full'; } }
+  let p777 = 0;
+  if (d === '777') { p777 = A.prem777.value * (sameL ? A.prem777.letters : 1); if (p777 > core) { core = p777; kind = 'p777'; } }
+  const bestDigit = comps.filter(c => c.id !== 'L_SAME2').reduce((m, c) => Math.max(m, c.v), 0);
+  let sp = 0;
+  if (special) { sp = special.S * (1 + bestDigit / A.specialDigitDiv); if (sp > core) { core = sp; kind = 'special'; } }
+  if (!fast) {
+    if (kind === 'core') {
+      if (mainC && core > A.ordinary.value) { steps.push([t('d_main') + ': ' + patLabel(mainC.id), fmtLocal(mainC.v, 'AZN')]); if (sideSum) steps.push([t('d_side'), '+' + fmtLocal(A.side * sideSum, 'AZN')]); }
+      else steps.push([isEn() ? 'Ordinary plate' : 'Обычный номер', fmtLocal(A.ordinary.value, 'AZN')]);
+    } else if (kind === 'full') steps.push([patLabel('FULL_MATCH') + ': ' + fmtNum(A.fullMatchK, 1) + ' × (' + fmtInt(big.v) + ' + ' + fmtInt(lc.v) + ')', fmtLocal(fm, 'AZN')]);
+    else if (kind === 'p777') {
+      steps.push([isEn() ? 'Premium «777» number' : 'Премиальный номер «777»', fmtLocal(A.prem777.value, 'AZN')]);
+      if (sameL) steps.push([(isEn() ? 'Same letters' : 'Одинаковые буквы') + ' «' + l + '»', '×' + fmtNum(A.prem777.letters, 1)]);
+    } else {
+      steps.push([(special.home ? patLabel('SPECIAL') : patLabel('SPECIAL_AWAY')) + ' «' + special.s.letters + '»' + (special.home ? '' : ' × ' + fmtNum(special.s.away, 2)), fmtLocal(special.S, 'AZN')]);
+      if (bestDigit) steps.push(['× (1 + ' + fmtInt(bestDigit) + ' / ' + fmtInt(A.specialDigitDiv) + ')', fmtLocal(sp, 'AZN')]);
+    }
+  }
+  let price = core;
+  if (kind === 'special' && special.s.top && special.home) {
+    /* top state series at home: the region never discounts it */
+  } else {
+    const rm = A.regionMult[cls];
+    let k = kind === 'p777' ? (cls === 'baku' ? A.prem777.baku : 1) : rm;
+    if (p.r === '10') k *= A.code10;
+    price *= k;
+    fast || steps.push([t('d_region') + ': ' + regionName(p) + ' (' + p.r + ')', '×' + fmtNum(k, 2)]);
+  }
+  price = Math.max(A.ordinary.value, Math.round(price / 10) * 10);
+  const labels = [];
+  if (kind === 'full') labels.push('FULL_MATCH');
+  if (special) labels.push(special.home ? 'SPECIAL' : 'SPECIAL_AWAY');
+  comps.forEach(c => labels.push(c.id));
+  const ids = comps.map(c => c.id);
   return {
-    f: p.f, cur: 'UAH', core: price, kind: 'table', labels: ids.slice(), ids, special: null, home: false, lore: null,
-    steps: fast ? [] : [[tr(rowNames[row]), fmtLocal(price, 'UAH')]], local: price, rub: price * CONFIG.rates.UAH,
-    score: mkScore(price, ids), est: false, src: SRC.ua_mvs, collector: false, official: true, uaRow: row,
+    f: p.f, cur: 'AZN', core, kind, labels, ids, special: special ? special.s : null, home: special ? special.home : false,
+    lore: special ? special.s.lore : null, steps, local: price, rub: price * CONFIG.rates.AZN, score: mkScore(core, ids),
+    est: true, src: kind === 'special' ? special.s.value.source : SRC.az_market, collector: false, official: false,
   };
 }
 
 function appraise(p, fast) {
   if (p.f.startsWith('ru_')) return appraiseRU(p, fast);
-  if (p.f === 'by_civ') return appraiseBY(p, fast);
   if (p.f === 'kz_civ') return appraiseKZ(p, fast);
-  return appraiseUA(p, fast);
+  return appraiseAZ(p, fast);
 }
 
 /* ---------- analyze = appraise + tier + optional market toggles (cached) ---------- */
@@ -1847,7 +1810,7 @@ const PRICE_OVERRIDE = {
   'kz_civ:777ABL07': { usd: 3000000, ru: 'Именной коллекционный номер', en: 'Named collector plate' },
 };
 function analyze(p) {
-  const mk = (typeof G !== 'undefined' && G && G.set) ? (G.set.mkKZ ? 'k' : '') + (G.set.mkUA ? 'u' : '') + (G.lang || '') : '';
+  const mk = (typeof G !== 'undefined' && G && G.set) ? (G.set.mkKZ ? 'k' : '') + (G.lang || '') : '';
   const key = plateKey(p) + '|' + mk;
   let a = _anCache.get(key);
   if (a) return a;
@@ -1865,10 +1828,6 @@ function analyze(p) {
   if (p.f === 'kz_civ' && G && G.set && G.set.mkKZ && a.tier >= 3 && CONFIG.kz.marketRegions.includes(p.r)) {
     const k = CONFIG.kz.marketK.value;
     a.local = Math.round(a.local * k); a.rub = a.local * CONFIG.rates.KZT; a.steps.push([isEn() ? 'Market premium' : 'Рыночная наценка', '×' + fmtNum(k, 1)]); a.est = true; a.official = false;
-  }
-  if (p.f === 'ua_civ' && G && G.set && G.set.mkUA && p.l === p.r) {
-    const k = CONFIG.ua.marketK.value;
-    a.local = Math.round(a.local * k); a.rub = a.local * CONFIG.rates.UAH; a.steps.push([isEn() ? 'Market premium' : 'Рыночная наценка', '×' + fmtNum(k, 1)]); a.est = true; a.official = false;
   }
   if (_anCache.size > 6000) _anCache.clear();
   _anCache.set(key, a);
@@ -2014,10 +1973,11 @@ const _rcfCache = {};
 function regionCostFactor(f, lock) {
   if (!lock) return 1;
   if (!f.startsWith('ru_') || f === 'ru_mil') {
-    if (f === 'by_civ') {
-      const rm = r => (CONFIG.by.regionMult[r] != null ? CONFIG.by.regionMult[r] : CONFIG.by.regionMult.other);
-      const avg = BY_REG.reduce((s, r) => s + r.w * (0.7 + 0.3 * rm(r.r)), 0) / BY_REG.reduce((s, r) => s + r.w, 0);
-      return (0.7 + 0.3 * rm(lock)) / avg; // only resale rows depend on the region
+    if (f === 'az_civ') {
+      const A = CONFIG.az, rm = r => A.regionMult[r.cls] * (r.id === '10' ? A.code10 : 1);
+      const avg = AZ_REG.reduce((t, r) => t + r.w * rm(r), 0) / AZ_REG.reduce((t, r) => t + r.w, 0);
+      const r = AZ_BY_ID[lock];
+      return r ? rm(r) / avg : 1;
     }
     return 1;
   }
@@ -2062,23 +2022,23 @@ function defaultState() {
   return {
     v: 1, created: now, lastSeen: now, lang: 'ru', name: 'Игрок', started: false,
     rub: 0, tok: 0, xp: 0, level: 1,
-    sel: { c: 'RU', type: { RU: 'civ', BY: 'civ', KZ: 'civ', UA: 'civ' }, lock: {} },
+    sel: { c: 'RU', type: { RU: 'civ', KZ: 'civ', AZ: 'civ' }, lock: {} },
     coll: [], safe: [], nid: 1, capI: 0, safeI: 0,
     clicker: 0, autoOn: false,
     as: { lvl: 0, on: false, tiers: [true, false, false, false], trig: 'full', mode: 'new', ceil: 0, special: false },
     favs: [], pin: '', cases: { u: 0, r: 0 }, cars: [],
     q: null, cal: {}, ach: {},
     st: {
-      spins: 0, tiers: [0, 0, 0, 0, 0], fmt: {}, pat: {}, cs: { RU: 0, BY: 0, KZ: 0, UA: 0 }, best: null, sold: 0, soldSum: 0,
+      spins: 0, tiers: [0, 0, 0, 0, 0], fmt: {}, pat: {}, cs: { RU: 0, KZ: 0, AZ: 0 }, best: null, sold: 0, soldSum: 0,
       special: 0, triples: {}, ltriples: {}, fds: {}, cases: 0, days: {}, ill: 0, favHits: 0, fullMatch: 0, guessBest: 0, a777: 0, peak: 0, spent: 0,
     },
     seasons: { cur: monthKey(), data: {}, hist: [] },
     set: {
       sound: true, vol: 0.7, music: false, mvol: 0.35, vib: true, missed: true, skipEpic: false, skipLeg: false, instant: false,
-      fx: true, theme: 'default', mkKZ: false, mkUA: false, calAll: true, frame: '',
+      fx: true, theme: 'default', mkKZ: false, calAll: true, frame: '',
     },
     themes: ['default'], frames: [], found: {}, promo: {},
-    unlocked: { ru_civ: true, by_civ: true, kz_civ: true, ua_civ: true },
+    unlocked: { ru_civ: true, kz_civ: true, az_civ: true },
   };
 }
 
@@ -2102,8 +2062,31 @@ function migrate(s) {
   fill(s, d);
   if (s.name === 'Барон') s.name = 'Игрок'; // old default name from the previous game title
   // repair a hand-edited / corrupted selection so the generator never points at a missing format
-  if (!['RU', 'BY', 'KZ', 'UA'].includes(s.sel.c)) s.sel.c = 'RU';
-  for (const c of ['RU', 'BY', 'KZ', 'UA']) if (!FORMAT_IDS.includes(fmtId(c, s.sel.type[c]))) s.sel.type[c] = 'civ';
+  // Belarus and Ukraine were removed: their plates are sold automatically at their last value
+  const gone = q => q && q.f && REMOVED_FORMATS.includes(q.f);
+  let refund = 0, refundN = 0;
+  for (const k of ['coll', 'safe']) {
+    s[k] = (s[k] || []).filter(it => {
+      if (!gone(it.p)) return true;
+      refund += Math.max(0, +it.r || 0); refundN++;
+      (s.cars || []).forEach(c => { if (c.plate === it.id) c.plate = null; });
+      return false;
+    });
+  }
+  if (refundN) { s.rub = (+s.rub || 0) + refund; s._refund = { n: refundN, rub: refund }; }
+  if (s.st && s.st.best && gone(s.st.best.p)) s.st.best = null;
+  if (s.seasons) {
+    for (const k in s.seasons.data || {}) { const d = s.seasons.data[k]; if (d && d.best && gone(d.best.p)) d.best = null; }
+    (s.seasons.hist || []).forEach(h => { if (h && h.best && gone(h.best.p)) h.best = null; });
+  }
+  if (s.q && JSON.stringify(s.q).match(/"(by|ua)_civ"/)) s.q = null;
+  for (const f of REMOVED_FORMATS) { if (s.unlocked) delete s.unlocked[f]; if (s.sel.lock) delete s.sel.lock[f]; }
+  if (s.sel.type) { delete s.sel.type.BY; delete s.sel.type.UA; }
+  if (s.set) delete s.set.mkUA;
+  // repair a hand-edited / corrupted selection so the generator never points at a missing format
+  const CS = CONFIG.countries.map(c => c.id);
+  if (!CS.includes(s.sel.c)) s.sel.c = 'RU';
+  for (const c of CS) if (!FORMAT_IDS.includes(fmtId(c, s.sel.type[c]))) s.sel.type[c] = 'civ';
   return s;
 }
 function loadState() {
@@ -2144,7 +2127,7 @@ function spinCost(f, lock) {
   f = f || curFmt();
   const cur = fmtCur(f), rate = CONFIG.rates[cur];
   const local = Calib.ensure(f).base * levelFactor() * regionCostFactor(f, lock === undefined ? curLock(f) : lock);
-  const rounded = cur === 'BYN' ? Math.round(local * 100) / 100 : Math.round(local);
+  const rounded = Math.round(local);
   return rounded * rate;
 }
 function xpNeed(level) { return Math.round(CONFIG.economy.xpBase * Math.pow(CONFIG.economy.xpGrowth, level - 1)); }
@@ -2208,6 +2191,7 @@ function plateMain(p) {
     case 'ru_mil': return p.d + p.l;
     case 'ru_dip': return p.cc + p.k + p.d;
     case 'ru_emb': return p.cc + 'CD' + p.d;
+    case 'az_civ': return p.l + p.d;
     default: return p.d + p.l;
   }
 }
@@ -2562,7 +2546,7 @@ function claimable() {
 /** guess-the-price: pick today's plate */
 function guessPlate() {
   const rng = makeRng(hashStr('guess:' + G.q.day));
-  const f = pick(rng, ['ru_civ', 'ru_civ', 'ru_civ', 'by_civ', 'kz_civ', 'ua_civ']);
+  const f = pick(rng, ['ru_civ', 'ru_civ', 'ru_civ', 'kz_civ', 'az_civ', 'az_civ']);
   const k = rollTier(rng) || (rng() < 0.4 ? 2 : 1);
   return sampleTier(f, Math.max(1, k), rng, null) || genPlate(f, rng, {});
 }
@@ -2723,7 +2707,7 @@ const ACH = [
   ['mil100', 100, g => g.st.peak >= 1e6 * CONFIG.rates.USD, ['Миллионер', 'Millionaire'], ['Баланс $1 000 000', 'Balance of $1,000,000']],
   ['sell1', 5, g => g.st.sold >= 1, ['Первая сделка', 'First deal'], ['Продайте номер', 'Sell a plate']],
   ['sell100', 25, g => g.st.sold >= 100, ['Перекупщик', 'Reseller'], ['Продайте 100 номеров', 'Sell 100 plates']],
-  ['countries', 25, g => ['RU', 'BY', 'KZ', 'UA'].every(c => g.st.cs[c] > 0), ['Путешественник', 'Traveller'], ['Номера всех четырёх стран', 'Plates from all four countries']],
+  ['countries', 25, g => ['RU', 'KZ', 'AZ'].every(c => g.st.cs[c] > 0), ['Путешественник', 'Traveller'], ['Номера всех трёх стран', 'Plates from all three countries']],
   ['case1', 10, g => g.st.cases >= 1, ['Сюрприз', 'Surprise'], ['Откройте кейс', 'Open a case']],
   ['guess', 50, g => g.st.guessBest >= 100, ['Оценщик', 'Appraiser'], ['Угадайте цену с точностью ×1,25', 'Guess a price within ×1.25']],
   ['full', 150, g => g.st.fullMatch > 0, ['Полное совпадение', 'Full match'], ['Тройка цифр + тройка букв', 'Triple digits + triple letters']],
@@ -2879,9 +2863,9 @@ const IC = {
 function flagSvg(c, cls) {
   const k = cls || 'flag';
   if (c === 'RU') return `<svg class="${k}" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.7" width="30" height="6.7" fill="#0039a6"/><rect y="13.3" width="30" height="6.7" fill="#d52b1e"/></svg>`;
-  if (c === 'BY') return `<svg class="${k}" viewBox="0 0 30 20"><rect width="30" height="20" fill="#c8313e"/><rect y="13.3" width="30" height="6.7" fill="#4aa657"/><rect width="5" height="20" fill="#fff"/><path d="M2.5 2l1.5 2-1.5 2L1 4zm0 6l1.5 2-1.5 2L1 10zm0 6l1.5 2-1.5 2L1 16z" fill="#c8313e"/></svg>`;
   if (c === 'KZ') return `<svg class="${k}" viewBox="0 0 30 20"><rect width="30" height="20" fill="#00afca"/><circle cx="16" cy="9" r="3.6" fill="#fec50c"/><path d="M10 14q6-3 12 0q-6-1.5-12 0z" fill="#fec50c"/><rect x="1.5" y="1" width="1.6" height="18" fill="#fec50c" opacity=".85"/></svg>`;
-  return `<svg class="${k}" viewBox="0 0 30 20"><rect width="30" height="10" fill="#0057b7"/><rect y="10" width="30" height="10" fill="#ffd700"/></svg>`;
+  // AZ
+  return `<svg class="${k}" viewBox="0 0 30 20"><rect width="30" height="20" fill="#00b5e2"/><rect y="6.67" width="30" height="6.67" fill="#ef3340"/><rect y="13.33" width="30" height="6.67" fill="#509e2f"/><circle cx="14" cy="10" r="2.5" fill="#fff"/><circle cx="14.8" cy="10" r="2.05" fill="#ef3340"/><path d="M18 8.2l.45 1.1 1.15-.2-.75.9.75.9-1.15-.2L18 11.8l-.45-1.1-1.15.2.75-.9-.75-.9 1.15.2z" fill="#fff"/></svg>`;
 }
 
 /* ---------- menu tile illustrations (original, flat-3D navy style) ---------- */
@@ -3215,6 +3199,7 @@ function labelsHtml(a, p, stagger, noRegion) {
   if (p.ill) lines.push(`<div class="ill-lbl">${patLabel('ILLEGAL')}</div>`);
   for (const id of a.labels) {
     if (id === 'SPECIAL' || id === 'SPECIAL_AWAY') lines.push(`<div class="sp-lbl">${patLabel(id)} «${esc(a.special.letters)}»</div>`);
+    if (id === 'SPECIAL' && a.special.id === 'AZ_PA') lines.push(`<div class="sp-lbl">🏛 ${isEn() ? 'Presidential Administration · Republic of Azerbaijan' : 'Аппарат Президента · Азербайджанская Республика'}</div>`);
     else if (id === 'MEME') lines.push(`<div class="sp-lbl">${patLabel(id)} «${esc(a.special.letters)}»</div>`);
     else if (id === 'FULL_MATCH') lines.push(`<div class="sp-lbl">${patLabel(id)}</div>`);
     else lines.push(`<div>${patLabel(id)}</div>`);
@@ -3332,7 +3317,7 @@ function withCalibration(f, then) {
 const SAMPLE = {
   ru_civ: { f: 'ru_civ', l: 'РОЕ', d: '380', r: '89' }, ru_taxi: { f: 'ru_taxi', l: 'АВ', d: '013', r: '77' }, ru_police: { f: 'ru_police', l: 'А', d: '0010', r: '77' },
   ru_mil: { f: 'ru_mil', d: '0012', l: 'АВ', r: '10' }, ru_dip: { f: 'ru_dip', cc: '001', k: 'D', d: '013', r: '77' }, ru_emb: { f: 'ru_emb', cc: '001', d: '1', r: '77' },
-  by_civ: { f: 'by_civ', d: '9704', l: 'KB', r: '3' }, kz_civ: { f: 'kz_civ', d: '336', l: 'MSM', r: '18' }, ua_civ: { f: 'ua_civ', r: 'BI', d: '8362', l: 'II' },
+  kz_civ: { f: 'kz_civ', d: '336', l: 'MSM', r: '18' }, az_civ: { f: 'az_civ', r: '10', l: 'BK', d: '482' },
 };
 let _regSearch = '';
 UI.screens.gensettings = {
@@ -3514,7 +3499,7 @@ UI.act.selFromSafe = () => {
 /* filters modal */
 UI.act.cvFilters = () => {
   const F = CV.f;
-  const cOpts = ['', 'RU', 'BY', 'KZ', 'UA'].map(c => `<option value="${c}" ${F.c === c ? 'selected' : ''}>${c ? t('c_' + c) : t('all')}</option>`).join('');
+  const cOpts = ['', 'RU', 'KZ', 'AZ'].map(c => `<option value="${c}" ${F.c === c ? 'selected' : ''}>${c ? t('c_' + c) : t('all')}</option>`).join('');
   const tOpts = ['', 'civ', 'taxi', 'police', 'mil', 'dip', 'emb'].map(ty => `<option value="${ty}" ${F.ty === ty ? 'selected' : ''}>${ty ? t('ty_' + ty) : t('all')}</option>`).join('');
   const all = G.coll.concat(G.safe);
   const tierChips = CONFIG.tiers.map((x, i) => `<button class="tag ${F.tiers[i] ? 'on' : ''}" data-act="cfTier" data-i="${i}" style="${F.tiers[i] ? `background:color-mix(in srgb, ${x.color} 25%, #1a1b21);color:${x.color}` : ''}">${tierName(i)} · ${all.filter(it => it.t === i).length}</button>`).join('');
@@ -3596,7 +3581,7 @@ const QS = { c: '', ty: '', tiers: [1, 0, 0, 0, 0] };
 function qsItems() { return G.coll.filter(it => (!QS.c || fmtCountry(it.p.f) === QS.c) && (!QS.ty || fmtType(it.p.f) === QS.ty) && QS.tiers[it.t]); }
 function qsSummary() { const items = qsItems(); const sum = items.reduce((s, it) => s + sellValue(it), 0); return { items, sum }; }
 UI.act.quickSell = () => {
-  const cOpts = ['', 'RU', 'BY', 'KZ', 'UA'].map(c => `<option value="${c}" ${QS.c === c ? 'selected' : ''}>${c ? t('c_' + c) : t('all')}</option>`).join('');
+  const cOpts = ['', 'RU', 'KZ', 'AZ'].map(c => `<option value="${c}" ${QS.c === c ? 'selected' : ''}>${c ? t('c_' + c) : t('all')}</option>`).join('');
   const tOpts = ['', 'civ', 'taxi', 'police', 'mil', 'dip', 'emb'].map(ty => `<option value="${ty}" ${QS.ty === ty ? 'selected' : ''}>${ty ? t('ty_' + ty) : t('all')}</option>`).join('');
   const m = openModal(`<h3>${t('quick_sell')}</h3>
     <div class="row"><select data-chg="qsSel" data-k="c">${cOpts}</select><select data-chg="qsSel" data-k="ty">${tOpts}</select></div>
@@ -4049,8 +4034,7 @@ function patternsHtml() {
     <h3>${isEn() ? 'Moscow code multipliers' : 'Множители кодов Москвы'}</h3><div class="card tight">${Object.keys(cm).map(k => `<div class="kv"><span>${k}</span><span>×${fmtNum(cm[k].value, 2)}${cm[k].isEstimate ? ' *' : ''}</span></div>`).join('')}</div>
     <h3>${isEn() ? 'Region multipliers' : 'Множители регионов'}</h3><div class="card tight">${Object.keys(R.regionMult).map(k => `<div class="kv"><span>${{ msk: 'Москва', spb: 'Санкт-Петербург', che: 'Чечня', mo: 'Московская обл.', south: 'Краснодар, Дагестан, Ингушетия, КБР, С. Осетия', mil: 'Регионы-миллионники', oth: 'Остальные', new: 'Регионы с 2022 г.' }[k]}</span><span>×${fmtNum(R.regionMult[k].value, 2)}${R.regionMult[k].isEstimate ? ' *' : ''}</span></div>`).join('')}</div>
     <h3>${t('c_KZ')} · ${isEn() ? 'official, × MCI' : 'официально, × МРП'} (${fmtInt(K.mrp)} ₸)</h3><div class="card tight">${Object.keys(K.k).map(k => `<div class="kv"><span>${k}</span><span>${fmtNum(K.k[k], K.k[k] % 1 ? 1 : 0)} → ${fmtInt(Math.round(K.k[k] * K.mrp))} ₸</span></div>`).join('')}</div>
-    <h3>${t('c_UA')} · ${isEn() ? 'official' : 'официально'}</h3><div class="card tight">${['0001/0007/7777', '0006/6666', '…66…', '0002–0009', 'AAAA', '0123/1234', 'AABB', '00xx', isEn() ? 'other' : 'прочие'].map((n, i) => `<div class="kv"><span>${n}</span><span>${fmtInt(CONFIG.ua.rows[i].price.value)} ₴</span></div>`).join('')}</div>
-    <h3>${t('c_BY')}</h3><div class="card tight">${[['2 БВ', CONFIG.by.ordinary], ['10 БВ', CONFIG.by.choice], ['60 БВ', CONFIG.by.individual], ['1000…9000', CONFIG.by.thousand], ['0002–0009', CONFIG.by.firstTen], ['0001', CONFIG.by.one], ['AAAA', CONFIG.by.quad], ['AAAA + LL', CONFIG.by.quadSame]].map(([n, v]) => `<div class="kv"><span>${n}</span><span>${fmtInt(v.value)} Br${v.isEstimate ? ' *' : ''}</span></div>`).join('')}</div>`;
+    <h3>${t('c_AZ')} · ${isEn() ? 'estimates' : 'оценка'} (₼)</h3><div class="card tight">${[[isEn() ? 'Ordinary' : 'Обычный', CONFIG.az.ordinary.value], ['777', CONFIG.az.prem777.value], ['001', CONFIG.az.v.F001], ['111…999', CONFIG.az.v.TRIPLE], ['002–009', CONFIG.az.v.FIRST_TEN], ['100…900', CONFIG.az.v.ROUND], ['AA, BB…', CONFIG.az.v.L_SAME2], ['10-PA-…', CONFIG.az.special[0].value.value]].map(([n, v]) => `<div class="kv"><span>${n}</span><span>${fmtInt(v)} ₼ *</span></div>`).join('')}</div>`;
 }
 
 /* ---------- stats ---------- */
@@ -4781,7 +4765,7 @@ UI.screens.settings = {
       <div class="card">${sw('missed', t('se_missed'))}${sw('skipEpic', t('se_skip_epic'))}${sw('skipLeg', t('se_skip_leg'))}${sw('instant', t('se_instant'))}</div>
       <div class="card">${sw('fx', t('se_fx'))}<div class="setrow"><span class="lbl">${t('se_theme')}</span></div><div class="seg">${themes}</div>
         <div class="setrow"><span class="lbl">${t('se_frame')}</span></div><div class="seg">${frames}</div>${sw('calAll', t('se_cal_all'))}</div>
-      <div class="card">${sw('mkKZ', t('se_market_kz'))}${sw('mkUA', t('se_market_ua'))}<p class="muted small" style="margin:6px 2px 0">${isEn() ? 'Off = official state prices.' : 'Выкл. = официальные государственные цены.'}</p></div>
+      <div class="card">${sw('mkKZ', t('se_market_kz'))}<p class="muted small" style="margin:6px 2px 0">${isEn() ? 'Off = official state prices.' : 'Выкл. = официальные государственные цены.'}</p></div>
       <div class="card"><div class="btns"><button class="btn ghost" data-act="exportSave">${t('se_export')}</button><button class="btn ghost" data-act="importSave">${t('se_import')}</button><button class="btn red" data-act="resetSave">${t('se_reset')}</button></div></div>
       <p class="muted small center" id="verLbl" style="padding:12px">QE Nomer: ${isEn() ? 'CIS' : 'СНГ'} · ${t('se_version', { v: CONFIG.version })}</p>`;
   },
@@ -4795,7 +4779,7 @@ UI.screens.settings = {
 UI.inp.setBool = el => {
   const k = el.dataset.k; G.set[k] = el.checked;
   if (k === 'music') { Sound.init(); if (el.checked) Sound.startMusic(); else Sound.stopMusic(); }
-  if (k === 'mkKZ' || k === 'mkUA') { clearAnalysisCache(); refreshItems(); }
+  if (k === 'mkKZ') { clearAnalysisCache(); refreshItems(); }
   Sound.applyVolumes(); save(); dirty();
 };
 UI.inp.setVol = el => { G.set[el.dataset.k] = el.value / 100; Sound.applyVolumes(); save(); };
@@ -4898,10 +4882,10 @@ const TEST_ANCHORS = {
     ['А666МР 77', 140000000, 0.1], ['Е001КХ 70', 3100000, 0.5], ['Е095КХ 95', 5500000, 0.5], ['Е248ВК 04', 4500, 0.3],
     ['Е248ВК 80', 3000, 0.3],
   ],
-  by: [['0001 AO-8', 12500, 0.3], ['8888 BB-8', 37500, 0.3], ['4271 KM-3', 90, 0.3]],
   kz: [['777 AAA 02', 1232625], ['001 ABC 01', 986100], ['222 ABC 17', 592525], ['077 ABC 09', 246525], ['101 ABC 05', 64875], ['482 ABC 10', 12110], ['482 AAA 10', 246525]],
-  ua: [['AA 0001 AA', 96000], ['BI 7777 KX', 96000], ['AX 0005 BC', 60000], ['BC 3333 AA', 60000], ['AA 1234 KI', 18000], ['BH 2255 AO', 18000],
-    ['AE 0038 KA', 12000], ['AX 6666 BB', 12000], ['AA 3366 AB', 4800], ['AI 4827 BX', 360]],
+  // Azerbaijan (₼, estimates)
+  az: [['10-PA-100', 11050000, 0.02], ['10-AA-777', 1575000, 0.02], ['90-AA-777', 1125000, 0.02], ['20-KM-777', 500000, 0.02],
+    ['10-BC-001', 56000, 0.02], ['45-BK-482', 150, 0.02], ['50-AA-111', 17820, 0.02]],
 };
 
 function runSelfTests(opts) {
@@ -4915,17 +4899,13 @@ function runSelfTests(opts) {
     const p = parsePlate('ru_civ', s); const a = appraise(p);
     ok('RU', s, within(a.local, target, band), fmtInt(a.local) + ' ₽ (цель ' + fmtInt(target) + ' ±' + band * 100 + '%) · ' + tierName(Calib.tierOf('ru_civ', a.score)));
   }
-  for (const [s, target, band] of TEST_ANCHORS.by) {
-    const p = parsePlate('by_civ', s); const a = appraise(p);
-    ok('BY', s, within(a.local, target, band), fmtInt(a.local) + ' Br (цель ' + fmtInt(target) + ')');
-  }
   for (const [s, target] of TEST_ANCHORS.kz) {
     const p = parsePlate('kz_civ', s); const a = appraise(p);
     ok('KZ', s, a.local === target, fmtInt(a.local) + ' ₸ (точно ' + fmtInt(target) + ')');
   }
-  for (const [s, target] of TEST_ANCHORS.ua) {
-    const p = parsePlate('ua_civ', s); const a = appraise(p);
-    ok('UA', s, a.local === target, fmtInt(a.local) + ' ₴ (точно ' + fmtInt(target) + ')');
+  for (const [s, target, band] of TEST_ANCHORS.az) {
+    const p = parsePlate('az_civ', s); const a = appraise(p);
+    ok('AZ', s, !!p && validPlate(p) && within(a.local, target, band), (p ? fmtInt(a.local) : '?') + ' ₼ (цель ' + fmtInt(target) + ')');
   }
 
   // 2. tier distribution of real spins (exact odds by construction; tolerance = max(0.1 pp, 3σ))
