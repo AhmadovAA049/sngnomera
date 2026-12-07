@@ -1815,6 +1815,8 @@ const _anCache = new Map();
 const PRICE_OVERRIDE = {
   'ru_civ:А999АА999': { usd: 3500000, ru: 'Именной коллекционный номер', en: 'Named collector plate' },
   'kz_civ:777ABL07': { usd: 3000000, ru: 'Именной коллекционный номер', en: 'Named collector plate' },
+  'az_civ:90ZZ900': { usd: 120000, tier: 3, ru: 'Именной коллекционный номер', en: 'Named collector plate',
+    src: ['фиксированная коллекционная цена (именной номер «Peyser»)', 'fixed collector price (named plate “Peyser”)'] },
 };
 function analyze(p) {
   const mk = (typeof G !== 'undefined' && G && G.set) ? (G.set.mkKZ ? 'k' : '') + (G.lang || '') : '';
@@ -1827,10 +1829,11 @@ function analyze(p) {
   a.tier = Calib.tierOf(p.f, a.score);
   const ov = PRICE_OVERRIDE[p.f + ':' + plateCompact(p)];
   if (ov) {
-    a.rub = usdToRub(ov.usd); a.local = a.rub / CONFIG.rates[a.cur || 'RUB']; a.tier = 4;
+    a.rub = usdToRub(ov.usd); a.local = a.rub / CONFIG.rates[a.cur || 'RUB']; a.tier = ov.tier != null ? ov.tier : 4;
     a.steps = [[isEn() ? ov.en : ov.ru, fmtMoney(a.rub)]];
     a.est = true; a.official = false; a.collector = true;
-    a.src = isEn() ? 'fixed collector price (like the top АМР government series)' : 'фиксированная коллекционная цена (на уровне топ-серии АМР)';
+    a.src = ov.src ? ov.src[isEn() ? 1 : 0]
+      : (isEn() ? 'fixed collector price (like the top АМР government series)' : 'фиксированная коллекционная цена (на уровне топ-серии АМР)');
   }
   if (p.f === 'kz_civ' && G && G.set && G.set.mkKZ && a.tier >= 3 && CONFIG.kz.marketRegions.includes(p.r)) {
     const k = CONFIG.kz.marketK.value;
