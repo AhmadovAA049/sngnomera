@@ -2,4 +2,4 @@
 
 Коллекционная игра с автомобильными номерами России, Беларуси, Казахстана и Украины.
 
-Играть: https://ahmadovaa049.github.io/qe-nomer/
+Играть: https://ahmadovaa049.github.io/sngnomera/
