@@ -448,7 +448,7 @@ function pvt(obj, source, isEstimate) {
 
 const CONFIG = {
   version: '1.0.0',
-  calibVersion: 6,           // bump to force recalibration of cached thresholds
+  calibVersion: 7,           // bump to force recalibration of cached thresholds
   saveKey: 'plateBaron.v1',
   // online accounts (Supabase). Empty url/key = accounts off (claude.ai build).
   backend: { url: "https://znmvwvtpxwlznbwubyaz.supabase.co", key: "sb_publishable_hYv-B3oSLhkBtRU9BGzDKw_eWM4xllS", fn: 'account', lib: 'vendor/supabase.js', placeholder: 'players.qe-nomer.invalid' },
@@ -717,13 +717,14 @@ const CONFIG = {
     ultraMin: 500000,                   // Legendary ≥ $100k, Ultra Legendary ≥ $500k (≤ $2M)
     odds: [0.65, 0.23, 0.09, 0.025, 0.005],   // per spin; last = Legendary 0.45 % + Ultra Legendary 0.05 %
     ultraShare: 0.0005,
-    yp: { chance: 0.001, regions: ['10', '90', '99'], usd: 200000 },   // Road Police series: per spin (taken out of the Legendary price band), only these three prefixes, always exactly $200,000
+    yp: { share: { '10': 0.05, '90': 0.10, '99': 0.10 }, regions: ['10', '90', '99'], usd: 200000 },   // Road Police 10/90/99-YP: per-spin chance of each prefix (25% together, 10-YP the hardest), always exactly $200,000; no other YP region exists
+    ppShare: 0.20,                      // 10-PP: 20% per spin
     rareGov: { PA: 0.0003, AA: 0.0003 },   // per spin: the only government / presidential plates a spin can hand out (10-PA and 10-AA; 10-PM stays unobtainable; Road Police 10/90/99-YP has its own roll, see `yp`)
-    pp: 200000,                         // 10-PP — fixed price, open to civilians
+    pp: 150000,                         // 10-PP — fixed price, open to civilians
     gov: [2000000, 3500000],            // Governmental Legendary
     five: { 7: 1500000, 9: 1200000, 8: 1000000, 1: 900000, 6: 800000, 5: 700000, 4: 600000, 3: 600000, 2: 550000 },   // 11-AA-111 … 99-AA-999
     vip: { '10AZ001': 950000, '77AZ777': 800000, '10AZ777': 650000, '77AZ001': 700000 },
-    /* government series: the letters count only in their home regions; spins never generate them, except the rare 10-PA / 10-AA roll in CONFIG.az.rareGov */
+    /* government series: the letters count only in their home regions; spins never generate them, except the dedicated rolls: 10-PA / 10-AA (rareGov), 10-PP (ppShare) and 10/90/99-YP (yp.share) */
     special: [
       { id: 'AZ_AA', letters: 'AA', home: ['10'], cls: 'gov', usd: [2000000, 3500000], value: pv(0, SRC.est, true),
         org: ['Министры, председатели, высшие чиновники', 'Ministers, chairpersons, senior officials'],
@@ -741,10 +742,10 @@ const CONFIG = {
         org: ['Yol Polisi — Дорожная полиция', 'Yol Polisi — Road Police'],
         lore: ['Серия дорожной полиции (Yol Polisi): 10-YP, 90-YP и 99-YP. Любой номер серии стоит ровно $200 000 — фиксированная цена важнее любых бонусов за красивые цифры. Это не легендарный и не бесконечный номер.',
           'Road Police series (Yol Polisi): 10-YP, 90-YP and 99-YP. Every plate of the series is worth exactly $200,000 — the fixed price beats any bonus for special numbers. Not Legendary, and never infinite.'] },
-      { id: 'AZ_PP', letters: 'PP', home: ['10'], cls: 'pp', usd: 200000, value: pv(0, SRC.est, true),
+      { id: 'AZ_PP', letters: 'PP', home: ['10'], cls: 'pp', usd: 150000, value: pv(0, SRC.est, true),
         org: ['Особая легендарная серия', 'Special legendary series'],
-        lore: ['Особая легендарная серия 10-PP: любая цифровая комбинация стоит ровно $200 000. Доступна для гражданского владения и не считается государственной.',
-          'Special legendary series 10-PP: every numerical combination is worth exactly $200,000. Open to civilian ownership and not classified as governmental.'] },
+        lore: ['Особая легендарная серия 10-PP: любая цифровая комбинация стоит ровно $150 000. Доступна для гражданского владения и не считается государственной.',
+          'Special legendary series 10-PP: every numerical combination is worth exactly $150,000. Open to civilian ownership and not classified as governmental.'] },
     ],
     /* authentic codes of the registration departments (Wikipedia / autonet.az) — [code, ru, en, spin weight, price class] */
     regions: [
@@ -1032,14 +1033,23 @@ function spinPlateUnique(f, rng, lock) {
   if (f === 'az_civ') for (let i = 0; i < 40 && azOwned(p); i++) p = spinPlate(f, rng, lock);
   return p;
 }
-/** chance (per spin) of a rarity class: only 10-PA and 10-AA can be spun from the government classes, 10-PM never; Road Police (10/90/99-YP) is its own class at `yp.chance` */
-function azChance(a) {
+/** every plate that comes from its own roll instead of the tier roll: [letters, region, per-spin chance] */
+function azSpinTable() {
   const A = CONFIG.az;
+  return [['PA', '10', A.rareGov.PA], ['AA', '10', A.rareGov.AA], ['PP', '10', A.ppShare]].concat(A.yp.regions.map(r => ['YP', r, A.yp.share[r]]));
+}
+/** share of spins that go through the normal tier roll (all the dedicated rolls above are taken out first) */
+function azOrdinaryShare() { return 1 - azSpinTable().reduce((t, x) => t + x[2], 0); }
+function azYpTotal() { return CONFIG.az.yp.regions.reduce((t, r) => t + CONFIG.az.yp.share[r], 0); }
+/** chance (per spin) of a plate's rarity class. 10-PA / 10-AA: own tiny roll, 10-PM never; 10-PP and each 10/90/99-YP prefix: own roll; everything else shares the ordinary tier roll */
+function azChance(a, p) {
+  const A = CONFIG.az, ord = azOrdinaryShare();
   if (a.azc === 'gov' || a.azc === 'pres') { const id = a.special && a.special.id; return id === 'AZ_PA' ? A.rareGov.PA : id === 'AZ_AA' ? A.rareGov.AA : 0; }
-  if (a.azc === 'ultra') return A.ultraShare;
-  if (a.azc === 'police') return A.yp.chance;
-  if (a.azc === 'legendary') return A.odds[4] - A.ultraShare - A.yp.chance;
-  return A.odds[a.tier];
+  if (a.azc === 'police') return p && A.yp.share[p.r] != null ? A.yp.share[p.r] : azYpTotal();
+  if (a.series && a.series.cls === 'pp') return A.ppShare;
+  if (a.azc === 'ultra') return A.ultraShare * ord;
+  if (a.azc === 'legendary') return (A.odds[4] - A.ultraShare) * ord;
+  return A.odds[a.tier] * ord;
 }
 function presBannerHtml() {
   const lines = isEn() ? ['PRESIDENTIAL LEGENDARY', 'TOP-TIER GOVERNMENT', 'PRICE: ∞', 'CIVILIAN ACCESS: PROHIBITED', 'NOT AVAILABLE FOR PURCHASE']
@@ -1049,7 +1059,7 @@ function presBannerHtml() {
 /** information screen of an Azerbaijani plate (shown for every spin and in the plate card) */
 function azInfoHtml(p, a, o) {
   o = o || {};
-  const civ = a.tradable !== false, pres = a.azc === 'pres', ch = azChance(a);
+  const civ = a.tradable !== false, pres = a.azc === 'pres', ch = azChance(a, p);
   const pats = a.labels.filter(id => id !== 'SPECIAL' && id !== 'FULL_MATCH' && id !== 'L_SAME2' || id === 'FULL_MATCH').slice(0, 3).map(patLabel);
   if (a.special) pats.unshift(patLabel('SPECIAL') + ' «' + a.special.letters + '»');
   const rows = [
@@ -1346,7 +1356,6 @@ function azDraw(rng, o) {
   }
   let reg, l, d;
   if (T === 4) {   // Legendary $100k–500k: prestige region + collector letters + a premium number, or the fixed 10-PP series
-    if ((!locked || locked.id === '10') && rng() < 0.05) return { f, r: '10', l: 'PP', d: randDigits(rng, 3) };
     reg = topReg(); l = pairL(); d = hi();
     if (rng() < 0.15 && reg.id[1] === '0') d = reg.id[0] + '00';
   } else if (T === 3) {   // Epic $25k–100k
@@ -1361,11 +1370,10 @@ function azDraw(rng, o) {
   if (reg.id === '10' && l === 'AA') l = 'BB';
   return { f, r: reg.id, l, d };
 }
-/** letters that a spin must never produce: PA / PM anywhere, and every government series except 10-PP */
+/** letters that the ordinary tier roll must never produce: PA / PM / YP anywhere and every special series (AA, PP, …) — those only come from their own spin rolls */
 function azGovLetters(p) {
-  if (p.l === 'PA' || p.l === 'PM' || p.l === 'YP') return true;   // YP only comes from the Road Police roll (10 / 90 / 99)
-  const s = azSeriesOf(p);
-  return !!s && s.cls !== 'pp';
+  if (p.l === 'PA' || p.l === 'PM' || p.l === 'YP') return true;
+  return !!azSeriesOf(p);
 }
 
 function genPlate(f, rng, opts) { return GEN[f](rng, opts || {}); }
@@ -1441,7 +1449,7 @@ function validPlate(p) {
     case 'ru_dip': return /^\d{3}$/.test(p.cc) && /^\d{3}$/.test(p.d) && (p.k === 'D' || p.k === 'T') && DIP_CODES.includes(p.r);
     case 'ru_emb': return /^\d{3}$/.test(p.cc) && /^[1-9]$/.test(p.d) && DIP_CODES.includes(p.r);
     case 'kz_civ': return inSet(p.l, LET_KZ) && p.l.length === 3 && /^\d{3}$/.test(p.d) && p.d !== '000' && !!KZ_REG.find(x => x.id === p.r);
-    case 'az_civ': return inSet(p.l, LET_AZ) && p.l.length === 2 && /^\d{3}$/.test(p.d) && p.d !== '000' && !!AZ_BY_ID[p.r];
+    case 'az_civ': return inSet(p.l, LET_AZ) && p.l.length === 2 && /^\d{3}$/.test(p.d) && p.d !== '000' && !!AZ_BY_ID[p.r] && (p.l !== 'YP' || CONFIG.az.yp.regions.includes(p.r));   // YP exists only in 10 / 90 / 99
   }
   return false;
 }
@@ -2195,6 +2203,10 @@ const Calib = {
       avg.push(got ? sum / got : 0); mins.push(mn === Infinity ? 0 : mn);
       ev += tierShares(f)[k] * (got ? sum / got : 0);
     }
+    if (f === 'az_civ') {   // ordinary tier roll only happens for the remaining share; PP and YP are sold at their fixed price (PA / AA are locked, as before not counted)
+      ev *= azOrdinaryShare();
+      for (const [l, r, w] of azSpinTable()) if (l === 'PP' || l === 'YP') ev += w * appraise({ f, r, l, d: '123' }, true).rub;
+    }
     const cur = fmtCur(f), rate = CONFIG.rates[cur];
     const base = niceRound(ev / CONFIG.economy.targetMarketEV.value / rate);
     Object.assign(this.data[f], { ev, avg, mins, base, ms: Date.now() - t0 });
@@ -2219,10 +2231,6 @@ function sampleTierAZ(k, rng, lock) {
   const A = CONFIG.az;
   const ultra = k === 4 && rng() < A.ultraShare / A.odds[4];
   const target = k === 4 ? (ultra ? 5 : 4) : k;
-  if (k === 4 && !ultra) {   // Road Police: 10-YP / 90-YP / 99-YP-XXX, any three digits
-    const regs = lock ? (A.yp.regions.includes(lock) ? [lock] : []) : A.yp.regions;
-    if (regs.length && rng() < A.yp.chance / (A.odds[4] - A.ultraShare)) return { f: 'az_civ', r: pick(rng, regs), l: 'YP', d: randDigits(rng, 3) };
-  }
   for (let i = 0; i < 4000; i++) {
     const p = genPlate('az_civ', rng, { lock, target });
     const a = appraise(p, true);
@@ -2235,10 +2243,13 @@ function sampleTierAZ(k, rng, lock) {
 
 /** one real spin: tier roll → plate (RU civilian may roll an illegal plate) */
 function spinPlate(f, rng, lock) {
-  if (f === 'az_civ' && (!lock || lock === '10')) {   // very rare: a presidential 10-PA or a government 10-AA
-    const g = CONFIG.az.rareGov, u = rng();
-    const l = u < g.PA ? 'PA' : u < g.PA + g.AA ? 'AA' : '';
-    if (l) return { f, r: '10', l, d: randDigits(rng, 3) };
+  if (f === 'az_civ') {   // dedicated rolls first: 10-PA / 10-AA (0.03% each), 10-PP (20%), 10-YP (5%), 90-YP (10%), 99-YP (10%); under a region lock only that region's plates can roll
+    let u = rng();
+    for (const [l, r, w] of azSpinTable()) {
+      if (lock && lock !== r) continue;
+      if (u < w) return { f, r, l, d: randDigits(rng, 3) };
+      u -= w;
+    }
   }
   if (f === 'ru_civ' && rng() < CONFIG.illegalShare) {
     const p = genPlate(f, rng, { lock });
@@ -2260,8 +2271,14 @@ function regionCostFactor(f, lock) {
     if (f === 'az_civ') {
       const A = CONFIG.az, rm = r => A.regionMult[r.id === '10' ? 'r10' : r.cls];
       const avg = AZ_REG.reduce((t, r) => t + r.w * rm(r), 0) / AZ_REG.reduce((t, r) => t + r.w, 0);
-      const r = AZ_BY_ID[lock];
-      return r ? rm(r) / avg : 1;
+      const r = AZ_BY_ID[lock], mult = r ? rm(r) / avg : 1;
+      // the dedicated rolls (PP, YP) keep their per-spin chance under a lock, so the lock's cost follows the market value of what that region can actually give
+      const c = Calib.ensure(f);
+      const price = (l, rg) => (l === 'PP' || l === 'YP') ? appraise({ f, r: rg, l, d: '123' }, true).rub : 0;
+      let spec = 0, specL = 0, WL = 0;
+      for (const [l, rg, w] of azSpinTable()) { const v = w * price(l, rg); spec += v; if (rg === lock) { specL += v; WL += w; } }
+      const evOrd = (c.ev - spec) / azOrdinaryShare();   // market value of one ordinary-tier spin
+      return ((1 - WL) * evOrd * mult + specL) / c.ev;
     }
     return 1;
   }
@@ -2359,6 +2376,22 @@ function migrate(s) {
     });
   }
   if (refundN) { s.rub = (+s.rub || 0) + refund; s._refund = { n: refundN, rub: refund }; }
+  // YP plates exist only in 10 / 90 / 99: any other YP plate (e.g. 77-YP) is deleted from the account, no refund
+  const badYP = q => q && q.f === 'az_civ' && q.l === 'YP' && !CONFIG.az.yp.regions.includes(q.r);
+  let purged = 0;
+  for (const k of ['coll', 'safe']) {
+    s[k] = (s[k] || []).filter(it => {
+      if (!it || !badYP(it.p)) return true;
+      purged++; (s.cars || []).forEach(c => { if (c.plate === it.id) c.plate = null; });
+      return false;
+    });
+  }
+  if (s.st && s.st.best && badYP(s.st.best.p)) s.st.best = null;
+  if (s.seasons) {
+    for (const k in s.seasons.data || {}) { const d = s.seasons.data[k]; if (d && d.best && badYP(d.best.p)) d.best = null; }
+    (s.seasons.hist || []).forEach(h => { if (h && h.best && badYP(h.best.p)) h.best = null; });
+  }
+  if (purged) s._ypPurged = purged;
   if (s.st && s.st.best && gone(s.st.best.p)) s.st.best = null;
   if (s.seasons) {
     for (const k in s.seasons.data || {}) { const d = s.seasons.data[k]; if (d && d.best && gone(d.best.p)) d.best = null; }
@@ -2379,6 +2412,7 @@ function loadState() {
   try { const raw = localStorage.getItem(CONFIG.saveKey); if (raw) s = JSON.parse(raw); } catch (e) { s = null; }
   G = s && s.v ? migrate(s) : defaultState();
   refreshItems();
+  if (G._ypPurged) { delete G._ypPurged; save(); }
   if (!G.started) { G.rub = CONFIG.economy.startBalanceS * sRu(); G.started = true; }
   seasonTick();
   ensureQuests();
@@ -2391,6 +2425,7 @@ function importSave(json, silent) {
   G = migrate(s);
   clearAnalysisCache();
   refreshItems();
+  if (G._ypPurged) { delete G._ypPurged; if (silent) save(); }   // the cleaned copy goes back to the account
   if (!silent) { saveNow(); notify('imported'); }
 }
 function resetSave() { G = defaultState(); G.rub = CONFIG.economy.startBalanceS * sRu(); G.started = true; ensureQuests(); saveNow(); }
@@ -4331,7 +4366,7 @@ UI.inp.catR = el => { CAT.lock = el.value; UI.refresh(); };
 UI.act.catCalib = () => withCalibration(CAT.f, () => UI.refresh());
 /** example plates of an Azerbaijani rarity class (Ultra / Governmental / Presidential are shown as fixed examples) */
 function azClassExamples(cls, lock) {
-  const fixed = { ultra: ['11-AA-111', '77-AA-777', '10-AZ-001', '99-AA-999', '55-MM-555'], gov: ['10-AA-777', '10-AA-001', '10-AA-123', '10-AA-555'], police: ['10-YP-777', '90-YP-555', '99-YP-123', '10-YP-001', '99-YP-999'], pres: ['10-PA-100', '10-PM-777', '10-PA-001'] };
+  const fixed = { ultra: ['11-AA-111', '77-AA-777', '10-AZ-001', '99-AA-999', '55-MM-555'], gov: ['10-AA-777', '10-AA-001', '10-AA-123', '10-AA-555'], police: ['10-YP-777', '90-YP-555', '99-YP-123', '10-YP-001', '99-YP-999'], pp: ['10-PP-777', '10-PP-100', '10-PP-482', '10-PP-001'], pres: ['10-PA-100', '10-PM-777', '10-PA-001'] };
   if (fixed[cls]) return fixed[cls].map(s => parsePlate('az_civ', s));
   const k = cls === 'legendary' ? 4 : +cls;
   const ex = examplePlates('az_civ', k, lock || null, 16);
@@ -4339,17 +4374,18 @@ function azClassExamples(cls, lock) {
 }
 function azCatalogCards() {
   const A = CONFIG.az, usd = v => fmtMoney(v * CONFIG.rates.USD);
-  const classes = [['pres', 4], ['gov', 4], ['ultra', 4], ['legendary', 4], ['police', 3], ['3', 3], ['2', 2], ['1', 1], ['0', 0]];
-  const chance = { pres: A.rareGov.PA, gov: A.rareGov.AA, ultra: A.ultraShare, police: A.yp.chance, legendary: A.odds[4] - A.ultraShare - A.yp.chance };
+  const classes = [['pres', 4], ['gov', 4], ['ultra', 4], ['legendary', 4], ['pp', 4], ['police', 3], ['3', 3], ['2', 2], ['1', 1], ['0', 0]];
+  const ord = azOrdinaryShare();
+  const chance = { pres: A.rareGov.PA, gov: A.rareGov.AA, ultra: A.ultraShare * ord, police: CAT.lock ? (A.yp.share[CAT.lock] || 0) : azYpTotal(), pp: A.ppShare, legendary: (A.odds[4] - A.ultraShare) * ord };
   return classes.map(([cls, k]) => {
     const ex = azClassExamples(cls, CAT.lock || null);
-    if (!ex.length || (CAT.lock && (cls === 'pres' || cls === 'gov' || cls === 'ultra' || (cls === 'police' && !A.yp.regions.includes(CAT.lock))))) return '';
+    if (!ex.length || (CAT.lock && (cls === 'pres' || cls === 'gov' || cls === 'ultra' || (cls === 'police' && !A.yp.regions.includes(CAT.lock)) || (cls === 'pp' && CAT.lock !== '10')))) return '';
     const a0 = analyze(ex[0]);
-    const c = rarityColor(a0, k), name = rarityName(a0, k);
-    const ch = cls in chance ? chance[cls] : A.odds[k];
-    const from = cls === 'police' ? tr(['ровно ', 'exactly ']) + usd(A.yp.usd) : cls === 'pres' ? tr(['цена ∞', 'price ∞']) : cls === 'gov' ? t('cat_from', { m: usd(A.gov[0]) }) : cls === 'ultra' ? t('cat_from', { m: usd(A.ultraMin) })
+    const c = rarityColor(a0, k), name = cls === 'pp' ? rarityName(a0, k) + ' · 10-PP' : rarityName(a0, k);
+    const ch = cls in chance ? chance[cls] : A.odds[k] * ord;
+    const from = cls === 'police' ? tr(['ровно ', 'exactly ']) + usd(A.yp.usd) : cls === 'pp' ? tr(['ровно ', 'exactly ']) + usd(A.pp) : cls === 'pres' ? tr(['цена ∞', 'price ∞']) : cls === 'gov' ? t('cat_from', { m: usd(A.gov[0]) }) : cls === 'ultra' ? t('cat_from', { m: usd(A.ultraMin) })
       : cls === 'legendary' ? t('cat_from', { m: usd(A.thr[3]) }) : t('cat_from', { m: fmtLocal(ex.map(p => analyze(p)).reduce((m, a) => a.local < m ? a.local : m, 1e15), 'AZN') });
-    const chTxt = ch ? fmtPct(ch) + (cls === 'pres' ? ' · 10-PA' : cls === 'gov' ? ' · 10-AA' : cls === 'police' ? ' · 10/90/99-YP' : '') : tr(['0% · только особые механики', '0% · special mechanics only']);
+    const chTxt = ch ? fmtPct(ch) + (cls === 'pres' ? ' · 10-PA' : cls === 'gov' ? ' · 10-AA' : cls === 'police' ? (CAT.lock ? ' · ' + CAT.lock + '-YP' : ' · ' + A.yp.regions.map(r => r + '-YP ' + fmtPct(A.yp.share[r])).join(' · ')) : cls === 'pp' ? ' · 10-PP' : '') : tr(['0% · только особые механики', '0% · special mechanics only']);
     return `<div class="item" style="--tc:${c}" data-act="catEx" data-k="${k}" data-cls="${cls}"><div class="pl">${renderPlate(ex[0])}</div><div class="meta"><b style="color:${c}">${name}</b>${tierDashes(k, c)}
       <div class="small muted">${t('cat_chance')}: ${chTxt}</div><div class="small">${from}</div></div></div>`;
   }).join('');
@@ -5478,7 +5514,7 @@ const TEST_ANCHORS = {
   kz: [['777 AAA 02', 1232625], ['001 ABC 01', 986100], ['222 ABC 17', 592525], ['077 ABC 09', 246525], ['101 ABC 05', 64875], ['482 ABC 10', 12110], ['482 AAA 10', 246525]],
   // Azerbaijan: real autonet.az asking prices (Dec 2026), ±50% (asking prices are noisy); last two are fixed game anchors
   // prices in USD (advanced Azerbaijan system): fixed series, five matching digits, regional matches, VIP, ordinary
-  az: [['10-PP-482', 200000, 0.001], ['10-PP-777', 200000, 0.001], ['10-AA-777', 3500000, 0.001], ['90-YP-555', 200000, 0.001], ['10-YP-777', 200000, 0.001], ['99-YP-123', 200000, 0.001], ['11-AA-111', 900000, 0.001],
+  az: [['10-PP-482', 150000, 0.001], ['10-PP-777', 150000, 0.001], ['10-AA-777', 3500000, 0.001], ['90-YP-555', 200000, 0.001], ['10-YP-777', 200000, 0.001], ['99-YP-123', 200000, 0.001], ['11-AA-111', 900000, 0.001],
     ['77-AA-777', 1500000, 0.001], ['99-AA-999', 1200000, 0.001], ['10-BB-100', 184240, 0.03], ['50-AA-500', 131600, 0.03], ['20-MM-200', 92120, 0.03],
     ['10-AZ-001', 950000, 0.001], ['77-AZ-777', 800000, 0.001], ['10-BK-001', 56400, 0.03], ['10-BK-482', 282, 0.03], ['20-BK-482', 176, 0.03]],
   // [plate, expected class]
@@ -5509,25 +5545,35 @@ function runSelfTests(opts) {
     const a = analyze(parsePlate('az_civ', s));
     ok('AZ класс', s, a.azc === cls, a.azc + ' (ожидалось ' + cls + ')' + (a.inf ? ' · ∞' : ''));
   }
-  {   // Road Police: only 10-YP / 90-YP / 99-YP, always exactly $200,000, own category, never Legendary or infinite
-    const rng = makeRng(hashStr('az-yp')); const N = 300000; const byReg = {}; let n = 0, bad = 0, leg = 0, inf = 0, tier4 = 0, wrongReg = 0;
+  {   // Road Police 10-YP / 90-YP / 99-YP (5 / 10 / 10 % per spin) and 10-PP (20 %): own rolls, fixed prices, own categories
+    const rng = makeRng(hashStr('az-yp-pp')); const N = 300000; const A = CONFIG.az;
+    const byReg = {}, ppReg = {}; let ypN = 0, ppN = 0, bad = 0, leg = 0, inf = 0, tier4 = 0, wrongReg = 0, badPP = 0;
     for (let i = 0; i < N; i++) {
       const p = spinPlate('az_civ', rng, null);
-      if (p.l !== 'YP') continue;
-      const a = analyze(p); n++; byReg[p.r] = (byReg[p.r] || 0) + 1;
-      if (!CONFIG.az.yp.regions.includes(p.r)) wrongReg++;
-      if (a.usd !== 200000 || a.azc !== 'police' || a.tradable !== true) bad++;
-      if (a.azc === 'legendary' || a.azc === 'ultra') leg++;
-      if (a.inf) inf++;
-      if (a.tier === 4) tier4++;
+      if (p.l === 'YP') {
+        const a = analyze(p); ypN++; byReg[p.r] = (byReg[p.r] || 0) + 1;
+        if (!A.yp.regions.includes(p.r)) wrongReg++;
+        if (a.usd !== 200000 || a.azc !== 'police' || a.tradable !== true) bad++;
+        if (a.azc === 'legendary' || a.azc === 'ultra') leg++;
+        if (a.inf) inf++;
+        if (a.tier === 4) tier4++;
+      } else if (p.l === 'PP' && p.r === '10') {   // PP letters in other regions are ordinary collector plates
+        const a = analyze(p); ppN++; ppReg[p.r] = (ppReg[p.r] || 0) + 1;
+        if (p.r !== '10' || a.usd !== 150000 || a.azc !== 'legendary' || a.inf || a.tradable !== true) badPP++;
+      }
     }
-    const exp = N * CONFIG.az.yp.chance;
-    ok('AZ', 'YP: только 10/90/99, ровно $200 000, категория Road Police', n > exp * 0.6 && n < exp * 1.5 && wrongReg === 0 && bad === 0 && leg === 0 && inf === 0 && tier4 === 0 && Object.keys(byReg).length === 3, n + ' шт. (ожид. ≈' + Math.round(exp) + ') · ' + JSON.stringify(byReg));
+    const near = (n, share) => Math.abs(n / N - share) <= Math.max(0.003, 4 * Math.sqrt(share * (1 - share) / N));
+    ok('AZ', 'YP: только 10/90/99, ровно $200 000, категория Road Police, не Legendary и не ∞', wrongReg === 0 && bad === 0 && leg === 0 && inf === 0 && tier4 === 0 && Object.keys(byReg).length === 3, ypN + ' шт. · ' + JSON.stringify(byReg));
+    ok('AZ', 'YP: шансы 10-YP 5% / 90-YP 10% / 99-YP 10% (10-YP самый редкий)', near(byReg['10'] || 0, A.yp.share['10']) && near(byReg['90'] || 0, A.yp.share['90']) && near(byReg['99'] || 0, A.yp.share['99']) && (byReg['10'] || 0) < (byReg['90'] || 0) && (byReg['10'] || 0) < (byReg['99'] || 0),
+      ['10', '90', '99'].map(r => r + '-YP ' + fmtPct((byReg[r] || 0) / N)).join(' · '));
+    ok('AZ', '10-PP: 20% за прокрутку, только регион 10, ровно $150 000', near(ppN, A.ppShare) && badPP === 0 && Object.keys(ppReg).join() === '10', ppN + ' шт. = ' + fmtPct(ppN / N));
     const sp = analyze(parsePlate('az_civ', '10-YP-777')), z = analyze(parsePlate('az_civ', '10-YP-001'));
     ok('AZ', 'YP: фикс. цена важнее бонусов за цифры', sp.usd === 200000 && z.usd === 200000 && sp.azc === 'police' && !sp.inf && sp.tier !== 4, '10-YP-777 → ' + sp.usd + ' · 10-YP-001 → ' + z.usd + ' · ' + sp.azc);
-    ok('AZ', 'YP: 77-YP не генерируется', (() => { const r2 = makeRng(5); for (let i = 0; i < 200000; i++) { const q = spinPlate('az_civ', r2, null); if (q.l === 'YP' && q.r === '77') return false; } return true; })(), '');
+    ok('AZ', 'YP в других регионах удалены (77-YP не существует, не выпадает, не создаётся)', !validPlate(parsePlate('az_civ', '77-YP-123')) && !validPlate(parsePlate('az_civ', '20-YP-500')) && validPlate(parsePlate('az_civ', '90-YP-123')), '');
+    const mg = migrate({ v: 1, coll: [{ id: 1, p: { f: 'az_civ', r: '77', l: 'YP', d: '001' } }, { id: 2, p: { f: 'az_civ', r: '10', l: 'YP', d: '001' } }], safe: [{ id: 3, p: { f: 'az_civ', r: '77', l: 'YP', d: '777' } }], cars: [{ plate: 1 }], sel: { c: 'RU', type: { RU: 'civ', KZ: 'civ', AZ: 'civ' }, lock: {} } });
+    ok('AZ', 'миграция удаляет YP чужих регионов из аккаунта', mg.coll.length === 1 && mg.coll[0].p.r === '10' && mg.safe.length === 0 && mg.cars[0].plate === null && mg._ypPurged === 2, 'осталось в коллекции: ' + mg.coll.length);
   }
-  {   // only 10-PA and 10-AA can be spun from the government classes (≈0.03% each); 10-YP / 10-PM never; 10-PP is always exactly $200,000
+  {   // only 10-PA and 10-AA can be spun from the government classes (≈0.03% each); 10-YP / 10-PM never; 10-PP is always exactly $150,000
     const rng = makeRng(hashStr('az-gov')); let aa = 0, pa = 0, other = 0, bad = 0, pp = 0;
     const N = 200000;
     for (let i = 0; i < N; i++) {
@@ -5539,7 +5585,7 @@ function runSelfTests(opts) {
     }
     const exp = N * CONFIG.az.rareGov.PA;
     ok('AZ', 'гос. 10-PA / 10-AA выпадают ≈0,03%; 10-YP, 10-PM — никогда', other === 0 && bad === 0 && pa > exp * 0.5 && pa < exp * 1.6 && aa > exp * 0.5 && aa < exp * 1.6, '10-PA ' + pa + ' · 10-AA ' + aa + ' (ожид. ≈' + Math.round(exp) + ') · прочие гос. ' + other + ' · 10-PP: ' + pp + ' шт.');
-    ok('AZ', '10-PP всегда $200 000', bad === 0, bad ? 'ошибок: ' + bad : 'OK');
+    ok('AZ', '10-PP всегда $150 000', bad === 0, bad ? 'ошибок: ' + bad : 'OK');
   }
 
   // 2. tier distribution of real spins (exact odds by construction; tolerance = max(0.1 pp, 3σ))
@@ -5556,7 +5602,8 @@ function runSelfTests(opts) {
     }
     let worst = 0, pass = true;
     const parts = cnt.map((c, k) => {
-      const sh = c / N, tg = tierShares(f)[k], sd = Math.sqrt(tg * (1 - tg) / N);
+      const sh = c / N, sd0 = tierShares(f)[k];
+      const tg = f === 'az_civ' ? sd0 * azOrdinaryShare() + (k === 4 ? 1 - azOrdinaryShare() : 0) : sd0, sd = Math.sqrt(tg * (1 - tg) / N);
       const tol = Math.max(0.001, 3 * sd), d = Math.abs(sh - tg);
       if (f === 'ru_civ' && k >= 3) { /* illegal plates (0.04%) also land in high tiers */ }
       if (d > tol + (f === 'ru_civ' ? CONFIG.illegalShare : 0)) pass = false;
