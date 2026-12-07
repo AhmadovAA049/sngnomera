@@ -1,6 +1,6 @@
 {
-  "name": "QE Nomer — СНГ генератор номеров",
-  "short_name": "QE Nomer",
+  "name": "SNG Nomera",
+  "short_name": "SNG Nomera",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
