@@ -79,6 +79,30 @@ h3 { margin: 18px 2px 10px; font-size: 13px; letter-spacing: .07em; text-transfo
 .gen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: manipulation; cursor: pointer; }
 .gen.theme-winter { background: radial-gradient(120% 70% at 50% 0%, #121a2c 0%, var(--bg) 60%); }
 .gen.theme-gold { background: radial-gradient(120% 70% at 50% 0%, #221a0c 0%, var(--bg) 60%); }
+/* admin account: gold wallpaper + warm dark palette (only applied when the server says this is the admin) */
+html.admin-bg { --bg: #0d0a05; --card: #1b160d; --card2: #241d12; --border: #3a2d17; }
+.gen.theme-admin {
+  background:
+    radial-gradient(85% 50% at 50% -8%, rgba(255, 205, 80, .30) 0%, rgba(255, 205, 80, 0) 64%),
+    radial-gradient(75% 40% at 50% 112%, rgba(224, 160, 30, .22) 0%, rgba(224, 160, 30, 0) 68%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'><g fill='none' stroke='%23e8b53a' stroke-opacity='.075' stroke-width='1.2'><path d='M36 6l30 30-30 30L6 36z'/><path d='M36 22l14 14-14 14-14-14z'/></g><circle cx='36' cy='36' r='1.6' fill='%23e8b53a' fill-opacity='.14'/></svg>"),
+    #0b0803;
+}
+.gold-txt { background: linear-gradient(180deg, #fff1b8 0%, #f6c445 40%, #b9801c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.admin-splash { position: fixed; inset: 0; z-index: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; cursor: pointer;
+  background: radial-gradient(70% 50% at 50% 45%, rgba(66, 46, 8, .94) 0%, rgba(8, 6, 2, .97) 72%); animation: asIn .5s ease both; }
+.admin-splash.out { animation: asOut .5s ease both; }
+.admin-splash .as-crown { filter: drop-shadow(0 0 18px rgba(255, 200, 70, .65)); animation: asPop .8s cubic-bezier(.2, 1.3, .4, 1) both; }
+.admin-splash .as-title { font-weight: 800; font-size: clamp(28px, 9vw, 54px); letter-spacing: .05em; text-transform: uppercase; line-height: 1.1;
+  background: linear-gradient(100deg, #8a5a0a 0%, #f2b33d 20%, #fff3b8 38%, #f2b33d 52%, #b9801c 70%, #ffe08a 100%); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 14px rgba(255, 190, 50, .45)); animation: asShine 2.6s linear infinite; }
+.admin-splash .as-sub { font-weight: 700; letter-spacing: .3em; text-transform: uppercase; font-size: 14px; color: #d9a43a; opacity: .9; }
+@keyframes asIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes asOut { to { opacity: 0 } }
+@keyframes asPop { from { transform: scale(.4) rotate(-8deg); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes asShine { from { background-position: 0% 0 } to { background-position: -220% 0 } }
+@media (prefers-reduced-motion: reduce) { .admin-splash .as-title { animation: none; } }
 .glow { position: absolute; left: 50%; top: 45%; width: 520px; height: 520px; transform: translate(-50%, -50%); pointer-events: none; z-index: 0; }
 .glow i { position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity .25s ease; background: radial-gradient(closest-side, var(--c) 0%, color-mix(in srgb, var(--c) 35%, transparent) 45%, transparent 100%); }
 .glow i.on { opacity: .45; }
@@ -2267,7 +2291,7 @@ function defaultState() {
     seasons: { cur: monthKey(), data: {}, hist: [] },
     set: {
       sound: true, vol: 0.7, music: false, mvol: 0.35, vib: true, missed: true, skipEpic: false, skipLeg: false, instant: false,
-      fx: true, theme: 'default', mkKZ: false, calAll: true, frame: '',
+      fx: true, theme: 'default', mkKZ: false, calAll: true, frame: '', adminBg: true,
     },
     themes: ['default'], frames: [], found: {}, promo: {},
     unlocked: { ru_civ: true, kz_civ: true, az_civ: true },
@@ -3264,6 +3288,9 @@ function updateHud() {
   const gen = $('#gen');
   gen.classList.toggle('theme-winter', G.set.theme === 'winter');
   gen.classList.toggle('theme-gold', G.set.theme === 'gold');
+  const adminBg = isAdmin() && G.set.adminBg !== false;
+  gen.classList.toggle('theme-admin', adminBg);
+  document.documentElement.classList.toggle('admin-bg', adminBg);
   setSnow(G.set.fx && G.set.theme === 'winter');
 }
 function lockLabel(f) {
@@ -4457,6 +4484,44 @@ UI.act.promoGo = async () => {
 /* ---------- admin: send a plate to another player ----------
    The right to do this is enforced on the server (admins table + admin_send_plate); this screen is only the form. */
 const ADM = { q: '', sel: null, to: '' };
+function showAdminSplash() {
+  if (document.querySelector('.admin-splash')) return;
+  const d = document.createElement('div'); d.className = 'admin-splash';
+  d.innerHTML = `<svg class="as-crown" viewBox="0 0 64 64" width="84" height="84"><defs><linearGradient id="asg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f2b33d"/><stop offset="1" stop-color="#b9801c"/></linearGradient></defs><path d="M8 46L11 20l15 14 6-19 6 19 15-14 3 26z" fill="url(#asg)"/><rect x="8" y="47" width="48" height="8" rx="3" fill="url(#asg)"/><circle cx="11" cy="18" r="3.4" fill="#ffe08a"/><circle cx="32" cy="12" r="3.4" fill="#ffe08a"/><circle cx="53" cy="18" r="3.4" fill="#ffe08a"/></svg><div class="as-title">${L('Добро пожаловать, админ', 'Welcome, admin')}</div><div class="as-sub">${esc(Acc.username || 'admin')}</div>`;
+  const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 520); };
+  d.addEventListener('click', close);
+  document.body.appendChild(d);
+  setTimeout(close, 4200);
+}
+/** "write the plate you want": Azerbaijan 10-PA-100, Kazakhstan 777ABC02, Russia А777АА77 (Latin look-alikes accepted) */
+const LAT2CYR = { A: 'А', B: 'В', E: 'Е', K: 'К', M: 'М', H: 'Н', O: 'О', P: 'Р', C: 'С', T: 'Т', Y: 'У', X: 'Х' };
+function admParse(text) {
+  const raw = String(text || '').trim().toUpperCase();
+  if (!raw) return { empty: true };
+  let p = parsePlate('az_civ', raw) || parsePlate('kz_civ', raw);
+  if (!p) p = parsePlate('ru_civ', raw.replace(/[A-Z]/g, c => LAT2CYR[c] || c));
+  if (!p) return { err: 'format' };
+  if (!validPlate(p)) return { err: 'invalid', p };
+  return { p };
+}
+function admWhy(p) {
+  if (p.d === '000') return L('Цифры 000 не бывают.', 'The digits cannot be 000.');
+  const set = [...(p.f === 'ru_civ' ? LET_RU : p.f === 'kz_civ' ? LET_KZ : LET_AZ)];
+  const bad = p.l.split('').filter(ch => !set.includes(ch));
+  if (bad.length) return L('Такие буквы на номерах не используются: ', 'Letters not used on these plates: ') + bad.join(' ') + '. ' + L('Допустимые: ', 'Allowed: ') + set.join(' ');
+  return L('Такого кода региона нет: ', 'There is no such region code: ') + p.r;
+}
+function admMkPaint() {
+  const box = $('#admMkPrev'), btn = $('#admMkGo'), inp = $('#admMk'); if (!box || !btn || !inp) return;
+  const r = admParse(inp.value);
+  btn.disabled = true;
+  if (r.empty) { box.innerHTML = ''; return; }
+  if (r.err === 'format') { box.innerHTML = `<p class="small" style="color:#e5484d;margin:2px">${L('Не похоже на номер. Примеры: 10-PA-100 (Азербайджан), 777ABC02 (Казахстан), А777АА77 (Россия).', 'That does not look like a plate. Examples: 10-PA-100 (Azerbaijan), 777ABC02 (Kazakhstan), А777АА77 (Russia).')}</p>`; return; }
+  if (r.err === 'invalid') { box.innerHTML = `<p class="small" style="color:#e5484d;margin:2px">${admWhy(r.p)}</p>`; return; }
+  const a = analyze(r.p), owned = ownsKey(plateKey(r.p));
+  box.innerHTML = admRow({ id: -1, p: r.p, t: a.tier, r: a.rub }).replace('data-act="admPick"', '').replace('<i class="ck"></i>', '') + (owned ? `<p class="small" style="color:#e5a23d;margin:6px 2px 0">${L('Этот номер у вас уже есть.', 'You already own this plate.')}</p>` : '');
+  btn.disabled = owned;
+}
 function removeItemEverywhere(id) {
   for (const k of ['coll', 'safe']) { const i = G[k].findIndex(x => x.id === id); if (i >= 0) G[k].splice(i, 1); }
   G.cars.forEach(c => { if (c.plate === id) c.plate = null; });
@@ -4494,7 +4559,15 @@ UI.screens.admin = {
   title: () => '👑 ' + t('m_admin'),
   render() {
     if (!isAdmin()) return `<div class="card center"><p class="muted">${L('Только для администратора.', 'Administrators only.')}</p></div>`;
-    return `<div class="card"><div style="font-weight:700;font-size:17px">👑 ${L('Добро пожаловать, админ!', 'Welcome, admin!')}</div>
+    return `<div class="card"><div class="gold-txt" style="font-weight:800;font-size:19px;letter-spacing:.03em">👑 ${L('Добро пожаловать, админ!', 'Welcome, admin!')}</div>
+      <div class="setrow" style="margin-top:6px"><span class="lbl">${L('Золотые обои админа', 'Admin gold wallpaper')}</span><label class="switch"><input type="checkbox" ${G.set.adminBg !== false ? 'checked' : ''} data-chg="setBool" data-k="adminBg"><i></i></label></div></div>
+      <div class="card"><div style="font-weight:700;font-size:16px">✨ ${L('Получить любой номер', 'Get any plate')}</div>
+      <p class="muted small" style="margin:6px 0 10px">${L('Впишите номер, который хотите, — он появится в вашем Сейфе. Азербайджан: 10-PA-100, Казахстан: 777ABC02, Россия: А777АА77.', 'Type the plate you want and it goes to your Safe. Azerbaijan: 10-PA-100, Kazakhstan: 777ABC02, Russia: А777АА77.')}</p>
+      <input type="text" class="inp" id="admMk" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="10-PA-100" style="width:100%;text-transform:uppercase;letter-spacing:.08em">
+      <div id="admMkPrev" style="margin-top:10px"></div>
+      <div class="btns mt"><button class="btn gold" id="admMkGo" data-act="admMake" disabled>${L('Получить номер', 'Get this plate')}</button></div>
+      <div id="admMkRes"></div></div>
+      <div class="card"><div style="font-weight:700;font-size:16px">🎁 ${L('Отправить номер игроку', 'Send a plate to a player')}</div>
       <p class="muted small" style="margin:6px 0 10px">${L('Отправьте номер другому игроку: он исчезнет из вашего аккаунта и появится в Сейфе получателя.', 'Send a plate to another player: it leaves your account and appears in the recipient\'s Safe.')}</p>
       <input type="text" class="inp" id="admTo" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${L('Ник игрока (например, Mehdi)', 'Player username (e.g. Mehdi)')}" value="${esc(ADM.to)}" style="width:100%">
       <input type="search" class="inp" id="admQ" placeholder="${L('Поиск номера (напр. 10-PA, 777)', 'Search plates (e.g. 10-PA, 777)')}" value="${esc(ADM.q)}" style="width:100%;margin-top:8px">
@@ -4505,11 +4578,42 @@ UI.screens.admin = {
   },
   after() {
     if (!isAdmin()) return;
-    const to = $('#admTo'), q = $('#admQ');
+    const to = $('#admTo'), q = $('#admQ'), mk = $('#admMk');
+    if (mk) mk.addEventListener('input', admMkPaint);
     if (to) to.addEventListener('input', () => { ADM.to = to.value; admSync(); });
     if (q) q.addEventListener('input', () => { ADM.q = q.value; admPaint(); });
     admPaint();
   },
+};
+UI.act.admMake = async () => {
+  if (!isAdmin()) return;
+  const inp = $('#admMk'), r0 = inp ? admParse(inp.value) : {};
+  if (!r0.p) return;
+  const p = Object.assign({}, r0.p);
+  const say = (txt, ok) => { const r = $('#admMkRes'); if (r) r.innerHTML = `<p class="small" style="margin:10px 2px 0;color:${ok ? '#2fb36a' : '#e5484d'}">${txt}</p>`; };
+  if (ownsKey(plateKey(p))) { say(L('Этот номер у вас уже есть.', 'You already own this plate.')); return; }
+  const btn = $('#admMkGo'); if (btn) btn.disabled = true;
+  for (let i = 0; i < 20 && Acc.claiming; i++) await new Promise(r => setTimeout(r, 250));
+  Acc.claiming = true;   // keeps the background gift pick-up from adding the same plate twice
+  try {
+    await Acc.pull();   // never act on a stale copy of the account
+    if (ownsKey(plateKey(p))) { say(L('Этот номер у вас уже есть.', 'You already own this plate.')); return; }
+    const r = await Acc.rpc('admin_make_plate', { p_item: { p } });
+    if (!r || !r.ok) { Sound.error && Sound.error(); say(L('Не удалось создать номер.', 'The plate could not be created.')); return; }
+    const it = newItem(p, analyze(p), 'promo'); it.gid = r.id;
+    G.safe.push(it); markFound(it); checkAch(); localSave();
+    await Acc.pushNow();
+    for (let i = 0; i < 40 && Acc.busy; i++) await new Promise(r2 => setTimeout(r2, 250));
+    const kept = G.safe.some(x => x.gid === r.id);
+    if (kept && !Acc.err && !Acc.offline) { try { await Acc.rpc('ack_gifts', { p_ids: [r.id] }); } catch (e) { /* delivered again later, de-duplicated by id */ } }
+    Sound.levelUp && Sound.levelUp(); vib(30);
+    say('✓ ' + L('Номер в вашем Сейфе: ', 'In your Safe: ') + esc(plateText(p)), true);
+    toast('✨ ' + L('Получен номер ', 'You got ') + '<b>' + esc(plateText(p)) + '</b>', { icon: IC.star, color: '#e6a817' });
+    if (inp) inp.value = '';
+    updateHud(); dirty(); admPaint();
+  } catch (e) {
+    say(/forbidden/.test(e.message) ? L('Нет прав администратора.', 'You do not have admin rights.') : e.message === 'network' ? L('Нет связи с сервером.', 'No connection to the server.') : esc(e.message));
+  } finally { Acc.claiming = false; admMkPaint(); }
 };
 UI.act.admPick = el => { const id = +el.dataset.id; ADM.sel = ADM.sel === id ? null : id; admPaint(); };
 UI.act.admSend = () => {
@@ -4813,6 +4917,7 @@ const Acc = {
     try { this.admin = !!(await this.rpc('is_admin')); } catch (e) { this.admin = false; }
     if (this.admin) this.welcomeAdmin();
     try { UI.refresh(); } catch (e) { /* ignore */ }
+    dirty();
     await this.claimGifts();
   },
   welcomeAdmin() {
@@ -4820,7 +4925,7 @@ const Acc = {
     try { seen = !this._loginWelcome && sessionStorage.getItem('qeNomer.adminWelcome') === this.user.id; sessionStorage.setItem('qeNomer.adminWelcome', this.user.id); } catch (e) { /* ignore */ }
     this._loginWelcome = false;
     if (seen) return;
-    toast('<b>' + L('Добро пожаловать, админ!', 'Welcome, admin!') + '</b><div class="small" style="opacity:.8;margin-top:2px">' + L('Админ-панель — в меню.', 'The admin panel is in the menu.') + '</div>', { icon: IC.star, color: '#e6a817', ms: 6500 });
+    showAdminSplash();
     try { Sound.levelUp && Sound.levelUp(); } catch (e) { /* ignore */ }
   },
   /** plates the admin sent to this account: add them to the Safe, save, and only then confirm receipt to the server */
