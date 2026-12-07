@@ -977,6 +977,7 @@ function rarityColor(a, k) { return a && a.azc && AZ_CLS[a.azc] ? AZ_CLS[a.azc].
 function priceText(a) { return a.inf ? '∞' : fmtLocal(a.local, a.cur); }
 /** government / presidential plates cannot be sold, traded or bought back */
 function isLocked(it) { return analyze(it.p).tradable === false; }
+function markFound(it) { const a = analyze(it.p); if (a.special && a.special.id && !G.found[a.special.id]) G.found[a.special.id] = Date.now(); }
 /** «country · type» — government plates are not «Civilian» */
 function plateTypeName(p, a) { return a && a.tradable === false ? t('c_AZ') + ' · ' + tr(['Государственный', 'Governmental']) : fmtTypeName(p.f); }
 function azOwned(p) {
@@ -2346,6 +2347,7 @@ function refreshItems() {
   for (const it of G.coll.concat(G.safe)) {
     if (it.p && it.p.nm === 'Peyser') delete it.p.nm; // the name was withdrawn from the promo plate; clear it from copies already redeemed
     const a = analyze(it.p); it.t = a.tier; it.r = a.rub;
+    if (a.special && a.special.id && !G.found[a.special.id]) G.found[a.special.id] = it.at || Date.now();   // owning a special-series plate unlocks its encyclopedia entry (promo plates skip acquire)
   }
 }
 
@@ -4406,7 +4408,7 @@ function redeemPromo(code) {
   const items = list.map(p0 => {
     const p = Object.assign({}, p0);
     const it = newItem(p, analyze(p), 'promo');
-    G.safe.push(it);
+    G.safe.push(it); markFound(it);
     return it;
   });
   checkAch();
@@ -4785,7 +4787,7 @@ const Acc = {
     if (!r.ok) return { err: r.error };
     if (!G.promo) G.promo = {};
     G.promo[r.code] = Date.now();
-    const items = r.plates.map(p0 => { const p = Object.assign({}, p0); const it = newItem(p, analyze(p), 'promo'); G.safe.push(it); return it; });
+    const items = r.plates.map(p0 => { const p = Object.assign({}, p0); const it = newItem(p, analyze(p), 'promo'); G.safe.push(it); markFound(it); return it; });
     checkAch(); localSave(); this.pushNow();
     return { items };
   },
