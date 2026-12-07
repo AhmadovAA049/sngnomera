@@ -4373,6 +4373,7 @@ const Acc = {
     } catch (e) { throw new Error('network'); }
     let j = {};
     try { j = await res.json(); } catch (e) { /* ignore */ }
+    Acc.lastDetail = j.detail || '';
     if (!res.ok || j.error) throw new Error(j.error || 'server');
     return j;
   },
@@ -4530,7 +4531,7 @@ const AUTH_ERR = {
   same_password: ['Новый пароль совпадает со старым', 'The new password is the same as the old one'],
   empty: ['Заполните все поля', 'Fill in all fields'],
 };
-function authErr(code) { const m = AUTH_ERR[code]; return m ? L(m[0], m[1]) : L('Ошибка сервера. Попробуйте позже', 'Server error. Please try again later'); }
+function authErr(code) { const m = AUTH_ERR[code]; return m ? L(m[0], m[1]) : L('Ошибка сервера. Попробуйте позже', 'Server error. Please try again later') + (Acc.lastDetail ? ' (' + String(Acc.lastDetail).slice(0, 160) + ')' : ''); }
 
 const EYE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
