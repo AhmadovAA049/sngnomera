@@ -284,6 +284,12 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .toast { display: flex; align-items: center; gap: 10px; background: #1d1f27; border: 1px solid #2d3040; border-radius: 14px; padding: 7px 14px 7px 7px; max-width: 92%; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: toastIn .25s ease-out; font-size: 13.5px; font-weight: 600; }
 .toast .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--ic, #2f7cf6); flex: none; color: #fff; }
 .toast.out { animation: toastOut .3s forwards; }
+.toast.big { pointer-events: auto; cursor: pointer; min-height: 64px; padding: 10px 10px 10px 10px; gap: 12px; font-size: 15px; width: min(92%, 420px); max-width: 92%; }
+.toast.big .ic { width: 40px; height: 40px; border-radius: 12px; }
+.toast.big > div:last-child { flex: 1; display: flex; align-items: center; gap: 12px; }
+.toast.big .tmsg { flex: 1; line-height: 1.3; }
+.toast .act-big { flex: none; min-width: 110px; height: 46px; padding: 0 18px; border-radius: 13px; display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff; background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 6px 18px rgba(34, 197, 94, .35); }
+.toast.big:active .act-big { transform: scale(.96); }
 .toast .act { pointer-events: auto; margin-left: 6px; color: #9cc0ff; font-weight: 700; }
 
 /* cases */
@@ -1220,21 +1226,34 @@ function fmtUsd(v) {
   const dec = a < 100 && Math.abs(a - Math.round(a)) > 0.004 ? 2 : 0;
   return (v < 0 ? '−' : '') + '$' + fmtNum(a, dec);
 }
-/** format an amount given in ₽ (internal unit) — always shown in USD */
-function fmtMoney(rub) { return fmtUsd(toCur(rub, CONFIG.displayCur)); }
-/** format an amount given in a local currency — converted to USD */
-function fmtLocal(v, cur) { return fmtMoney(v * CONFIG.rates[cur || 'RUB']); }
-/** short format: $1.2M */
-function fmtShort(rub) {
-  const v = toCur(rub, CONFIG.displayCur), a = Math.abs(v), sg = v < 0 ? '−$' : '$';
-  const en = isEn();
-  if (a >= 1e9) return sg + fmtNum(a / 1e9, 1) + (en ? 'B' : ' млрд');
-  if (a >= 1e6) return sg + fmtNum(a / 1e6, a >= 1e8 ? 0 : 1) + (en ? 'M' : ' млн');
-  if (a >= 1e5) return sg + fmtNum(a / 1e3, 0) + (en ? 'K' : ' тыс.');
-  return fmtUsd(v);
+/** currency of the moment: the country picked in the generator (₽ Russia, ₸ Kazakhstan, ₼ Azerbaijan) */
+function ctxCur() { try { return (typeof G !== 'undefined' && G && G.sel) ? curCur() : 'RUB'; } catch (e) { return 'RUB'; } }
+/** an amount already in currency cur, e.g. 12 500 ₽ · 6 000 ₸ · 25,50 ₼ · $40 */
+function fmtAmt(v, cur) {
+  if (cur === 'USD') return fmtUsd(v);
+  const a = Math.abs(v), dec = a < 100 && Math.abs(a - Math.round(a)) > 0.004 ? 2 : 0;
+  return (v < 0 ? '−' : '') + fmtNum(a, dec) + NNBSP + CONFIG.curSym[cur];
 }
+/** format an amount given in ₽ (internal unit) in a national currency (default: the selected country's) */
+function fmtMoney(rub, cur) { cur = cur || ctxCur(); return fmtAmt(toCur(rub, cur), cur); }
+/** format an amount given in a local currency — shown in that same currency */
+function fmtLocal(v, cur) { return fmtAmt(v, cur || 'RUB'); }
+/** short format: 1,2 млн ₽ / ₸1.2M */
+function fmtShort(rub, cur) {
+  cur = cur || ctxCur();
+  const v = toCur(rub, cur), a = Math.abs(v), en = isEn(), sym = CONFIG.curSym[cur], usd = cur === 'USD';
+  const wrap = (n, u) => usd ? (v < 0 ? '−$' : '$') + n + u : (v < 0 ? '−' : '') + n + u + NNBSP + sym;
+  if (a >= 1e9) return wrap(fmtNum(a / 1e9, 1), en ? 'B' : ' млрд');
+  if (a >= 1e6) return wrap(fmtNum(a / 1e6, a >= 1e8 ? 0 : 1), en ? 'M' : ' млн');
+  if (a >= 1e5) return wrap(fmtNum(a / 1e3, 0), en ? 'K' : ' тыс.');
+  return fmtAmt(v, cur);
+}
+/** currency of a plate's country */
+function itCur(it) { return fmtCur(it.p.f); }
 /** USD typed by the player → internal ₽ */
 function usdToRub(x) { return x * CONFIG.rates.USD; }
+/** an amount typed by the player in the selected country's currency → internal ₽ */
+function typedToRub(x) { return x * CONFIG.rates[ctxCur()]; }
 function fmtPct(x) {
   const p = x * 100;
   const d = p >= 10 ? 1 : p >= 1 ? 2 : p >= 0.1 ? 2 : 3;
@@ -3373,7 +3392,8 @@ function toast(html, o) {
   const box = $('#toasts');
   if (!box) return;
   const el = document.createElement('div');
-  el.className = 'toast';
+  el.className = 'toast' + (o.cls ? ' ' + o.cls : '');
+  if (o.act) { el.dataset.act = o.act; el.setAttribute('role', 'button'); el.addEventListener('click', () => { el.classList.add('out'); setTimeout(() => el.remove(), 200); }); }
   el.innerHTML = `<div class="ic" style="--ic:${o.color || '#2f7cf6'}">${o.icon || IC.info}</div><div>${html}</div>`;
   box.appendChild(el);
   while (box.children.length > 2) box.firstChild.remove();
@@ -3669,8 +3689,11 @@ function spinTap() {
 
 function spinBlocked(reason) {
   Sound.error(); vib(30);
-  if (reason === 'full') toast(t('coll_full') + ` <button class="act" data-act="nav" data-to="coll">${t('sell')} →</button>`, { icon: IC.box, color: '#d23a3a', ms: 3500 });
-  else toast(t('not_enough') + ` <button class="act" data-act="nav" data-to="coll">${t('sell')} →</button>`, { icon: IC.coin, color: '#d23a3a', ms: 3500 });
+  // big button + the whole notice is tappable (the small link was hard to hit)
+  $$('#toasts .toast.big').forEach(x => x.remove());
+  const btn = `<span class="act-big">${t('sell')}</span>`;
+  if (reason === 'full') toast(`<span class="tmsg">${t('coll_full')}</span>` + btn, { icon: IC.box, color: '#d23a3a', ms: 6000, act: 'quickSell', cls: 'big' });
+  else toast(`<span class="tmsg">${t('not_enough')}</span>` + btn, { icon: IC.coin, color: '#d23a3a', ms: 6000, act: 'quickSell', cls: 'big' });
   if (G.autoOn) { G.autoOn = false; dirty(); }
 }
 
@@ -3879,8 +3902,8 @@ function fmtTypeName(f) { return t('c_' + fmtCountry(f)) + ' · ' + t('ty_' + fm
 
 function filteredItems(list) {
   const F = CV.f, q = skeleton(CV.q.replace(/[\s-]/g, ''));
-  const from = usdToRub(parseFloat(String(F.from).replace(/\s/g, '').replace(',', '.')) || 0);
-  const to = usdToRub(parseFloat(String(F.to).replace(/\s/g, '').replace(',', '.')) || 0);
+  const from = typedToRub(parseFloat(String(F.from).replace(/\s/g, '').replace(',', '.')) || 0);
+  const to = typedToRub(parseFloat(String(F.to).replace(/\s/g, '').replace(',', '.')) || 0);
   let arr = list.filter(it => {
     if (F.c && fmtCountry(it.p.f) !== F.c) return false;
     if (F.ty && fmtType(it.p.f) !== F.ty) return false;
@@ -4001,7 +4024,7 @@ UI.act.cvFilters = () => {
     <div class="row"><select data-chg="cfSel" data-k="c">${cOpts}</select><select data-chg="cfSel" data-k="ty">${tOpts}</select></div>
     <div class="chiprow mt" id="cfTiers">${tierChips}</div>
     ${sw('dups', t('c_dups'))}${sw('ill', t('c_illegal'))}${sw('nf', t('c_noflag'))}
-    <div class="row mt"><input type="number" inputmode="numeric" placeholder="${t('c_from')}, $" value="${esc(F.from)}" data-inp="cfNum" data-k="from"><input type="number" inputmode="numeric" placeholder="${t('c_to')}, $" value="${esc(F.to)}" data-inp="cfNum" data-k="to"></div>
+    <div class="row mt"><input type="number" inputmode="numeric" placeholder="${t('c_from')}, ${CONFIG.curSym[ctxCur()]}" value="${esc(F.from)}" data-inp="cfNum" data-k="from"><input type="number" inputmode="numeric" placeholder="${t('c_to')}, ${CONFIG.curSym[ctxCur()]}" value="${esc(F.to)}" data-inp="cfNum" data-k="to"></div>
     <div class="btns h"><button class="btn ghost" data-act="cfReset">${t('c_reset')}</button><button class="btn" data-act="close-modal">${t('done')}</button></div>`, { onClose: () => UI.refresh() });
 };
 UI.inp.cfSel = el => { CV.f[el.dataset.k] = el.value; };
@@ -4043,8 +4066,8 @@ function openDetail(id) {
   if (safe) btns.push(`<button class="btn" data-act="dFromSafe" data-id="${id}">${t('from_safe')}</button>`);
   else {
     btns.push(`<button class="btn ghost" data-act="dToSafe" data-id="${id}">${IC.lock} ${t('to_safe')} (${G.safe.length}/${safeCap()})</button>`);
-    if (a.tradable !== false) btns.push(`<button class="btn green" data-act="dSell" data-id="${id}">${t('d_sell_comm', { m: fmtMoney(sellValue(it), curCur()) })}</button>`);
-    if (a.tradable !== false && CONFIG.economy.commission > 0) btns.push(`<button class="btn purple ${G.tok < CONFIG.economy.noCommissionTokens ? 'dis' : ''}" data-act="dSellFree" data-id="${id}">${t('d_sell_free', { m: fmtMoney(sellValue(it, true), curCur()) })}</button>`);
+    if (a.tradable !== false) btns.push(`<button class="btn green" data-act="dSell" data-id="${id}">${t('d_sell_comm', { m: fmtMoney(sellValue(it), itCur(it)) })}</button>`);
+    if (a.tradable !== false && CONFIG.economy.commission > 0) btns.push(`<button class="btn purple ${G.tok < CONFIG.economy.noCommissionTokens ? 'dis' : ''}" data-act="dSellFree" data-id="${id}">${t('d_sell_free', { m: fmtMoney(sellValue(it, true), itCur(it)) })}</button>`);
     if (it.t === 4 && a.tradable !== false) btns.push(`<button class="btn gold" data-act="dBuyback" data-id="${id}">${t('m_buyback')} → ${buybackTokens(it)}◆</button>`);
   }
   if (a.tradable === false) btns.push(`<div class="muted small" style="flex:1 0 100%;text-align:center">🔒 ${tr(['Государственный номер: нельзя продать, обменять или выкупить', 'Government plate: cannot be sold, traded or bought back'])}</div>`);
@@ -4058,7 +4081,7 @@ UI.act.dFromSafe = el => { if (G.coll.length >= collCap()) { toast(t('coll_full'
 UI.act.dSell = el => {
   const it = findItem(+el.dataset.id);
   const go = () => { sellItems([it]); afterItemChange(); };
-  if (it.t >= 3) confirmBox((isEn() ? 'Sell ' : 'Продать ') + plateText(it.p) + (isEn() ? ' for ' : ' за ') + fmtMoney(sellValue(it), curCur()) + '?', go); else go();
+  if (it.t >= 3) confirmBox((isEn() ? 'Sell ' : 'Продать ') + plateText(it.p) + (isEn() ? ' for ' : ' за ') + fmtMoney(sellValue(it), itCur(it)) + '?', go); else go();
 };
 UI.act.dSellFree = el => { const it = findItem(+el.dataset.id); if (sellOneNoComm(it)) afterItemChange(); else toast(t('not_enough_tok')); };
 UI.act.dBuyback = el => {
@@ -4082,7 +4105,7 @@ UI.act.quickSell = () => {
   const m = openModal(`<h3>${t('quick_sell')}</h3>
     <div class="row"><select data-chg="qsSel" data-k="c">${cOpts}</select><select data-chg="qsSel" data-k="ty">${tOpts}</select></div>
     <div class="chiprow mt" id="qsTiers"></div>
-    <div class="card tight mt"><div class="kv"><span>${isEn() ? 'Plates' : 'Номеров'}</span><span id="qsN"></span></div><div class="kv total"><span>${isEn() ? 'You get (−50%)' : 'Вы получите (−50%)'}</span><span id="qsSum"></span></div></div>
+    <div class="card tight mt"><div class="kv"><span>${isEn() ? 'Plates' : 'Номеров'}</span><span id="qsN"></span></div><div class="kv total"><span>${isEn() ? 'You get' : 'Вы получите'}${CONFIG.economy.commission > 0 ? ' (−' + Math.round(CONFIG.economy.commission * 100) + '%)' : ''}</span><span id="qsSum"></span></div></div>
     <div class="btns"><button class="btn green" data-act="qsGo" id="qsGo">${t('sell')}</button></div>`);
   qsUpdate(m);
 };
@@ -4131,7 +4154,7 @@ UI.screens.buyback = {
   render() {
     const legs = G.coll.filter(it => it.t === 4 && !isLocked(it)).sort((a, b) => b.r - a.r);
     return `<div class="card small muted">${t('b_help', { s: fmtMoney(CONFIG.economy.buybackSPerToken * sRu(), 'RUB') })}</div>` +
-      (legs.length ? legs.map(it => `<div class="item" style="--tc:${CONFIG.tiers[4].color};cursor:default"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><div class="ct">${fmtTypeName(it.p.f)}</div><div class="pr">${fmtShort(it.r, 'RUB')}</div><button class="btn sm gold" data-act="bbGo" data-id="${it.id}">${t('b_trade', { n: buybackTokens(it) })}</button></div></div>`).join('')
+      (legs.length ? legs.map(it => `<div class="item" style="--tc:${CONFIG.tiers[4].color};cursor:default"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><div class="ct">${fmtTypeName(it.p.f)}</div><div class="pr">${fmtShort(it.r, itCur(it))}</div><button class="btn sm gold" data-act="bbGo" data-id="${it.id}">${t('b_trade', { n: buybackTokens(it) })}</button></div></div>`).join('')
         : `<div class="empty">${t('b_none')}</div>`);
   },
 };
@@ -4212,7 +4235,7 @@ UI.act.caseOpen = el => {
   } else {
     const cells = out.map(r => {
       const k = r.kind === 'plate' ? r.res.a.tier : 4;
-      return `<div class="cell" style="--tc:${CONFIG.tiers[k].color}">${caseResultHtml(r)}<div class="row" style="margin-top:4px"><span style="color:${CONFIG.tiers[k].color}">${r.kind === 'plate' ? tierName(k) : t('k_key')}</span><span class="sp"></span>${r.kind === 'plate' ? `<span class="num">${fmtShort(r.res.a.rub, curCur())}</span>` : ''}</div></div>`;
+      return `<div class="cell" style="--tc:${CONFIG.tiers[k].color}">${caseResultHtml(r)}<div class="row" style="margin-top:4px"><span style="color:${CONFIG.tiers[k].color}">${r.kind === 'plate' ? tierName(k) : t('k_key')}</span><span class="sp"></span>${r.kind === 'plate' ? `<span class="num">${fmtShort(r.res.a.rub, r.res.a.cur)}</span>` : ''}</div></div>`;
     }).join('');
     const best = Math.max(...out.map(r => r.kind === 'plate' ? r.res.a.tier : 4));
     openModal(`<h3>${caseName(kind)} ×10</h3><div class="grid10">${cells}</div><div class="btns"><button class="btn" data-act="close-modal">${t('done')}</button></div>`);
@@ -4290,7 +4313,7 @@ UI.screens.garage = {
 UI.act.carRemove = el => { G.cars.find(c => c.id === el.dataset.car).plate = null; save(); UI.refresh(); };
 UI.act.carPick = el => {
   const items = G.coll.concat(G.safe).sort((a, b) => b.r - a.r).slice(0, 60);
-  openModal(`<h3>${t('g_pick')}</h3>${items.length ? items.map(it => `<div class="item" style="--tc:${CONFIG.tiers[it.t].color}" data-act="carSet" data-car="${el.dataset.car}" data-id="${it.id}"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><div class="ct">${fmtTypeName(it.p.f)}</div><div class="pr">${fmtShort(it.r, curCur())}</div></div></div>`).join('') : `<div class="empty">${t('c_empty')}</div>`}`);
+  openModal(`<h3>${t('g_pick')}</h3>${items.length ? items.map(it => `<div class="item" style="--tc:${CONFIG.tiers[it.t].color}" data-act="carSet" data-car="${el.dataset.car}" data-id="${it.id}"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><div class="ct">${fmtTypeName(it.p.f)}</div><div class="pr">${fmtShort(it.r, itCur(it))}</div></div></div>`).join('') : `<div class="empty">${t('c_empty')}</div>`}`);
 };
 UI.act.carSet = el => { G.cars.find(c => c.id === el.dataset.car).plate = +el.dataset.id; save(); closeModal(); UI.refresh(); };
 
@@ -4332,7 +4355,7 @@ UI.screens.autosell = {
       <h3>${t('as_trigger')}</h3>${seg('trig', [['full', t('as_t_full'), 1], ['every', t('as_t_every'), A.lvl >= 6], ['money', t('as_t_money'), A.lvl >= 9]])}
       ${A.lvl >= 2 ? `<h3>${t('as_mode')}</h3>${seg('mode', [['new', t('as_m_new'), 1], ['old', t('as_m_old'), 1], ['cheap', t('as_m_cheap'), A.lvl >= 7]])}` : ''}
       <h3>${t('as_tiers')}</h3><div class="chiprow">${tierChip(0, 1)}${tierChip(1, 4)}${tierChip(2, 8)}${tierChip(3, 10)}</div>
-      ${A.lvl >= 3 ? `<h3>${t('as_ceiling')}, $</h3><input type="number" inputmode="numeric" value="${A.ceil ? Math.round(A.ceil / CONFIG.rates.USD) : ''}" placeholder="0 = ${isEn() ? 'off' : 'выкл'}" data-inp="asCeil">` : ''}
+      ${A.lvl >= 3 ? `<h3>${t('as_ceiling')}, ${CONFIG.curSym[ctxCur()]}</h3><input type="number" inputmode="numeric" value="${A.ceil ? Math.round(A.ceil / CONFIG.rates[ctxCur()]) : ''}" placeholder="0 = ${isEn() ? 'off' : 'выкл'}" data-inp="asCeil">` : ''}
       ${A.lvl >= 5 ? `<div class="setrow"><span class="lbl">${t('as_special')}</span><label class="switch"><input type="checkbox" ${A.special ? 'checked' : ''} data-chg="asSpecial"><i></i></label></div>` : ''}
       <p class="muted small">${isEn() ? 'Plates in the safe and plates matching your Favourites are never sold.' : 'Номера в сейфе и совпадающие с «Избранными» никогда не продаются.'}</p></div>
       <div class="card">${steps}</div>`;
@@ -4343,7 +4366,7 @@ UI.act.asSet = el => { G.as[el.dataset.k] = el.dataset.v; save(); UI.refresh(); 
 UI.act.asTier = el => { const i = +el.dataset.i; G.as.tiers[i] = !G.as.tiers[i]; save(); UI.refresh(); };
 UI.inp.asOn = el => { G.as.on = el.checked; save(); };
 UI.inp.asSpecial = el => { G.as.special = el.checked; save(); };
-UI.inp.asCeil = el => { G.as.ceil = usdToRub(Math.max(0, +el.value || 0)); save(); };
+UI.inp.asCeil = el => { G.as.ceil = typedToRub(Math.max(0, +el.value || 0)); save(); };
 
 /* ---------- favourites ---------- */
 UI.screens.fav = {
@@ -4534,7 +4557,7 @@ function rarityGuideHtml() {
     <ul class="small" style="margin:4px 0 0 18px;padding:0">${feats.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
 }
 function azCatalogCards() {
-  const A = CONFIG.az, usd = v => fmtMoney(v * CONFIG.rates.USD);
+  const A = CONFIG.az, usd = v => fmtMoney(v * CONFIG.rates.USD, 'AZN');
   const classes = [['pres', 4], ['gov', 4], ['ultra', 4], ['legendary', 4], ['pp', 3], ['police', 3], ['3', 3], ['2', 2], ['1', 1], ['0', 0]];
   const cz = Calib.ensure('az_civ');
   const chance = { pres: A.rareGov.PA, gov: A.rareGov.AA, ultra: A.ultraShare, police: CAT.lock ? (A.yp.share[CAT.lock] || 0) : azYpTotal(), pp: A.ppShare, legendary: A.odds[4] - A.ultraShare };
@@ -4544,7 +4567,7 @@ function azCatalogCards() {
     const a0 = analyze(ex[0]);
     const c = rarityColor(a0, k), name = cls === 'pp' ? rarityName(a0, k) + ' · 10-PP' : rarityName(a0, k);
     const ch = cls in chance ? chance[cls] : A.odds[k];
-    const gk = CONFIG.economy.fixedScale, from = cls === 'police' ? tr(['ровно ', 'exactly ']) + usd(A.yp.usd * gk) : cls === 'pp' ? tr(['ровно ', 'exactly ']) + usd(A.pp * gk) : cls === 'pres' ? tr(['цена ∞', 'price ∞']) : cls === 'gov' ? t('cat_from', { m: usd(A.gov[0] * gk) }) : cls === 'ultra' ? t('cat_from', { m: fmtMoney(ladderRub('az_civ', 4, A.ultraMin * CONFIG.rates.USD)) })
+    const gk = CONFIG.economy.fixedScale, from = cls === 'police' ? tr(['ровно ', 'exactly ']) + usd(A.yp.usd * gk) : cls === 'pp' ? tr(['ровно ', 'exactly ']) + usd(A.pp * gk) : cls === 'pres' ? tr(['цена ∞', 'price ∞']) : cls === 'gov' ? t('cat_from', { m: usd(A.gov[0] * gk) }) : cls === 'ultra' ? t('cat_from', { m: fmtMoney(ladderRub('az_civ', 4, A.ultraMin * CONFIG.rates.USD), 'AZN') })
       : cls === 'legendary' ? bandText('az_civ', 4) : bandText('az_civ', k);
     const chTxt = ch ? fmtOdds(ch) + (cls === 'pres' ? ' · 10-PA' : cls === 'gov' ? ' · 10-AA' : cls === 'police' ? (CAT.lock ? ' · ' + CAT.lock + '-YP' : ' · ' + A.yp.regions.map(r => r + '-YP ' + oneIn(A.yp.share[r])).join(' · ')) : cls === 'pp' ? ' · 10-PP' : '') : tr(['0% · только особые механики', '0% · special mechanics only']);
     return `<div class="item" style="--tc:${c}" data-act="catEx" data-k="${k}" data-cls="${cls}"><div class="pl">${renderPlate(ex[0])}</div><div class="meta"><b style="color:${c}">${name}</b>${tierDashes(k, c)}
@@ -4561,7 +4584,7 @@ function encyHtml() {
     const az = s.id.startsWith('AZ_');
     const found = !!G.found[s.id];
     const home = s.home && s.home.length ? s.home.join(', ') : t('cat_anycode');
-    const usdF = v => fmtMoney(v * CONFIG.rates.USD);
+    const usdF = v => fmtMoney(v * CONFIG.rates.USD, 'AZN');
     const val = az && s.cls ? (s.cls === 'pres' ? '∞' : s.cls === 'pp' || s.cls === 'police' ? usdF(s.usd * CONFIG.economy.fixedScale) : usdF(s.usd[0] * CONFIG.economy.fixedScale) + ' – ' + usdF(s.usd[1] * CONFIG.economy.fixedScale)) + ' · ' + t('tier_' + (s.cls === 'pp' ? 'legendary' : s.cls === 'police' ? 'police' : s.cls === 'gov' ? 'gov' : 'pres'))
       : s.value ? fmtShort(s.value.value * (az ? CONFIG.rates.AZN : 1), 'RUB') + (s.value.isEstimate ? ' · ' + t('d_estimate') : '') : patLabel('L_TRIPLE');
     return `<div class="card" style="${found ? '' : 'opacity:.5'}"><div class="row">${flagSvg(az ? 'AZ' : 'RU', 'flag')}<b style="font-size:20px;letter-spacing:.12em;font-family:'Roboto Condensed',sans-serif">${esc(s.letters)}</b><span class="sp"></span>${found ? `<span class="tag gold">${IC.check}</span>` : `<span class="tag">${t('cat_unknown')}</span>`}</div>
@@ -4711,7 +4734,7 @@ UI.act.promoGo = async () => {
   toast((isEn() ? 'Promo code activated: ' : 'Промокод активирован: ') + res.items.map(it => esc(plateText(it.p))).join(', '), { icon: IC.star, color: '#e6a817' });
   UI.refresh(); updateHud(); dirty();
   const box2 = $('#promoRes');
-  if (box2) box2.innerHTML = `<h3>${isEn() ? 'You got' : 'Вы получили'}</h3>` + res.items.map(it => `<div class="item" style="--tc:${CONFIG.tiers[it.t].color};cursor:default"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><b style="color:${CONFIG.tiers[it.t].color}">${tierName(it.t)}</b><div class="pr">${fmtShort(it.r)}</div></div></div>`).join('');
+  if (box2) box2.innerHTML = `<h3>${isEn() ? 'You got' : 'Вы получили'}</h3>` + res.items.map(it => `<div class="item" style="--tc:${CONFIG.tiers[it.t].color};cursor:default"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><b style="color:${CONFIG.tiers[it.t].color}">${tierName(it.t)}</b><div class="pr">${fmtShort(it.r, itCur(it))}</div></div></div>`).join('');
 };
 
 /* ---------- admin: send a plate to another player ----------
