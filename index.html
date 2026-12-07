@@ -49,7 +49,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 /* laptop / desktop (landscape, 16:9 etc.): game on the left, menus in a panel on the right */
 body.wide { --pw: clamp(400px, 32vw, 540px); }
 body.wide #app { max-width: none; border: 0; box-shadow: none; }
-body.wide .gen { right: var(--pw); }
 body.wide .stage { padding: 0 32px; }
 body.wide .stage > * { max-width: min(760px, calc((100dvh - 330px) * 2.6)); }
 body.wide .tier-card { padding: 14px 20px; }
@@ -59,10 +58,9 @@ body.wide .gen-top, body.wide .gen-bottom { padding-left: 24px; padding-right: 2
 body.wide .gen-bottom { padding-bottom: 22px; }
 body.wide .gen-bottom .mid { max-width: 520px; margin: 0 auto; }
 body.wide .lvl { margin: 12px 24px 0; }
-body.wide .sheet { left: auto; width: var(--pw); transform: none; transition: none; border-left: 1px solid var(--border); box-shadow: -20px 0 60px rgba(0,0,0,.35); }
-body.wide .sheet.base .sh-head .back { display: none; }
-body.wide .toasts { right: var(--pw); }
-body.wide #menuBtn { display: none; }
+body.wide .sheet { left: auto; width: var(--pw); border-left: 1px solid var(--border); box-shadow: -30px 0 80px rgba(0,0,0,.5); transform: translateX(104%); transition: transform .26s cubic-bezier(.2,.8,.2,1); }
+body.wide .sheet.open { transform: none; }
+body.wide .sheet .sh-body { overflow-y: auto; overscroll-behavior: contain; }
 @media (min-width: 1500px) { body.wide .tiles { grid-template-columns: 1fr 1fr 1fr; } body.wide .tile.wide { grid-column: 1 / -1; } }
 .chip.login { background: var(--accent); border-color: var(--accent); color: #fff; }
 .num { font-variant-numeric: tabular-nums; }
@@ -194,6 +192,8 @@ svg.plate.pres { filter: drop-shadow(0 0 7px rgba(255, 205, 60, .55)); }
 .sheet.open { transform: none; }
 .sh-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); min-height: 66px; }
 .sh-head .back { width: 42px; height: 42px; border-radius: 13px; background: var(--card); border: 1px solid var(--border); display: grid; place-items: center; flex: none; }
+.sh-head .shx { width: 42px; height: 42px; border-radius: 13px; background: var(--card); border: 1px solid var(--border); display: grid; place-items: center; flex: none; color: var(--text); }
+.sheet.base .sh-head .back { display: none; }
 .sh-head h2 { font-size: 18px; margin: 0; font-weight: 800; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sh-body { flex: 1; overflow-y: auto; padding: 14px 14px calc(24px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
 .sh-foot { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: #121318; display: flex; gap: 8px; }
@@ -414,6 +414,57 @@ textarea { height: auto; min-height: 120px; padding: 10px 12px; -webkit-user-sel
 .auth-guest { display: block; width: 100%; margin-top: 12px; padding: 12px 0 4px; border: 0; background: none; color: var(--muted); font: 500 13.5px/1 inherit; cursor: pointer; }
 .auth-ok { width: 56px; height: 56px; border-radius: 50%; margin: 4px auto 12px; display: grid; place-items: center; font-size: 26px; color: #3ecf6e; background: rgba(62,207,110,.12); }
 .auth-body .auth-h, .auth-ok + .auth-h { text-align: left; }
+
+/* ================= polish (Dec 2026): premium, calm, one clear action ================= */
+:root { --bg: #090a0f; --card: #15171f; --card2: #1b1e28; --border: rgba(255,255,255,.07); }
+.gen { background:
+  radial-gradient(90% 60% at 50% 38%, rgba(70, 90, 255, .10) 0%, transparent 60%),
+  radial-gradient(60% 40% at 85% 0%, rgba(164, 92, 255, .10) 0%, transparent 70%),
+  linear-gradient(180deg, #0c0e16 0%, #08090d 100%); }
+.gen::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
+.menu-btn, .chip, .pill, .side .round-btn { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.05); }
+.menu-btn { border-radius: 14px; transition: transform .12s, background .2s; }
+.menu-btn:hover, .chip:hover, .pill:hover { background: rgba(255,255,255,.08); }
+.menu-btn:active, .chip:active, .pill:active { transform: scale(.96); }
+.chip { height: 40px; border-radius: 20px; padding: 0 16px; font-size: 15px; letter-spacing: .01em; }
+.chip#balChip { color: #7dffb0; }
+.chip.login { background: linear-gradient(135deg, #3b82f6, #6d4dff); border: 0; color: #fff; box-shadow: 0 8px 24px rgba(80, 90, 255, .35); }
+.lvl { margin: 12px 16px 0; gap: 10px; }
+.lvl #lvlN { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #c9b8ff; background: rgba(164,92,255,.12); border: 1px solid rgba(164,92,255,.25); padding: 3px 9px; border-radius: 999px; }
+.lvl .bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.06); }
+.lvl .bar i { background: linear-gradient(90deg, #5b7cff, #a45cff, #ff7ad9); box-shadow: 0 0 10px rgba(164,92,255,.6); }
+#lvlXp { display: none; }
+.tier-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.tier-card .price { font-size: 24px; letter-spacing: -.01em; }
+.labels { font-size: 14.5px; min-height: 70px; }
+.hint { display: none !important; }
+.gen-bottom { flex-direction: column; gap: 10px; padding-top: 4px; }
+.gen-bottom .mid { width: 100%; max-width: 460px; margin: 0 auto; }
+.gen-bottom .side { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom)); }
+.gen-bottom .side:first-child { left: 14px; }
+.gen-bottom .side:last-child { right: 14px; }
+.gen-bottom .side:first-child { width: 58px; height: 58px; border-radius: 18px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); justify-content: center; color: #c8cbd6; }
+.pill { height: 38px; font-size: 13.5px; color: #c8cbd6; }
+.spin-btn { position: relative; width: calc(100% - 150px); max-width: 360px; height: 62px; border-radius: 20px; border: 0; cursor: pointer; color: #fff;
+  background: linear-gradient(135deg, #3b82f6 0%, #6d4dff 55%, #a45cff 100%);
+  box-shadow: 0 14px 40px rgba(90, 90, 255, .45), inset 0 1px 0 rgba(255,255,255,.25);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: transform .08s, box-shadow .2s, filter .2s; user-select: none; -webkit-user-select: none; overflow: hidden; }
+.spin-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.22) 45%, transparent 60%); transform: translateX(-120%); animation: sheen 3.2s ease-in-out infinite; }
+.spin-btn b { font-size: 17px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.spin-btn small { font-size: 12.5px; opacity: .85; font-variant-numeric: tabular-nums; }
+.spin-btn:hover { filter: brightness(1.08); }
+.spin-btn:active, .spin-btn.press { transform: scale(.965); box-shadow: 0 6px 20px rgba(90, 90, 255, .4); }
+.spin-btn.poor { background: linear-gradient(135deg, #3a3d4a, #2a2c36); box-shadow: none; }
+@keyframes sheen { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.cost { display: none; }
+.toasts { bottom: calc(160px + env(safe-area-inset-bottom)); gap: 6px; }
+.toast { font-size: 13px; padding: 8px 14px 8px 8px; border-radius: 14px; background: rgba(20,22,30,.88); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+.toast .ic { width: 28px; height: 28px; border-radius: 9px; }
+.sheet { background: linear-gradient(180deg, #0f1118, #0a0b10); }
+.sh-head { border-bottom: 1px solid rgba(255,255,255,.06); }
+body.wide .gen-bottom { padding-bottom: 26px; }
+body.wide .spin-btn { height: 66px; max-width: 380px; }
+@media (prefers-reduced-motion: reduce) { .spin-btn::before { animation: none; } }
 </style>
 </head>
 <body>
@@ -448,7 +499,7 @@ function pvt(obj, source, isEstimate) {
 
 const CONFIG = {
   version: '1.0.0',
-  calibVersion: 11,           // bump to force recalibration of cached thresholds
+  calibVersion: 13,           // bump to force recalibration of cached thresholds
   saveKey: 'plateBaron.v1',
   // online accounts (Supabase). Empty url/key = accounts off (claude.ai build).
   backend: { url: "https://znmvwvtpxwlznbwubyaz.supabase.co", key: "sb_publishable_hYv-B3oSLhkBtRU9BGzDKw_eWM4xllS", fn: 'account', lib: 'vendor/supabase.js', placeholder: 'players.qe-nomer.invalid' },
@@ -475,15 +526,16 @@ const CONFIG = {
        Every tier has its own price band, measured in units of the price of one spin of its format (S); inside a tier the plates keep their
        market order (the better plate gets the higher price). The bands do not overlap, so a higher rarity is always worth clearly more:
        Common loses money, Uncommon roughly pays for the spin, a Rare is a real win (about 45 spins), Epic and Legendary are jackpots. */
-    bands: [[0.2, 1.0], [1.3, 3.6], [18, 90], [140, 520], [700, 5600]],
-    spinUSD: { ru_civ: 200, ru_taxi: 17.5, ru_police: 58.75, ru_mil: 300, ru_dip: 462.5, ru_emb: 2750, kz_civ: 37.5, az_civ: 500 },   // price of one spin (level 1, no region lock)
+    bands: [[0.4, 1.0], [1.3, 3.6], [18, 90], [140, 520], [700, 5600]],
+    spinUSD: { ru_civ: 2, kz_civ: 4, az_civ: 6, ru_taxi: 10, ru_police: 20, ru_mil: 35, ru_dip: 70, ru_emb: 140 },   // cheap spins (Dec 2026 economy: start $1,000 → ~$200k after an hour)   // price of one spin (level 1, no region lock)
     caseTargetEV: pv(1.25, SRC.game, true), // case price = expected market value of its contents / 1.25 (≈62% back in cash after commission)
-    startBalanceS: 50,
+    startUsd: 1000,
+    fixedScale: 0.012,              // fixed-price plates (10-PP, YP, AA, named collector plates) cost this share of their real price in the game — the same ratio as the spin prices (old AZ spin $500 → $6)                 // a new player starts with $1,000 and 0◆
     levelRewardS: 10,               // × new level
     levelTokensEvery: 5, levelTokens: 25,
     xpBase: 100, xpGrowth: 1.5,
-    levelCostGrowth: 1.05,
-    commission: 0.5,
+    levelCostGrowth: 1.0,           // spin price does not grow with level (plate values don't either)
+    commission: 0,                  // you get the full price when selling
     noCommissionTokens: 50,
     buybackSPerToken: 250,          // legendary plate → 1◆ per 250 S_RU of market value
     collCaps: [50, 75, 100, 150, 200, 300],
@@ -493,7 +545,7 @@ const CONFIG = {
     clicker: { max: 20, first: 100, step: 50 },
     autosellCosts: [25, 50, 100, 150, 200, 250, 300, 400, 500, 750],
     favSlotCost: 100, favMaxSlots: 5,
-    unlocks: { taxi: 1000, police: 5000, mil: 10000, dip: 25000, emb: 50000 },
+    unlocks: { taxi: 3, police: 5, mil: 7, dip: 9, emb: 11 },   // player level
   },
 
   rates: { RUB: 1, KZT: 0.2, AZN: 47, USD: 80 },  // ₽ per 1 unit
@@ -747,8 +799,8 @@ const CONFIG = {
           'Series of the Presidential Protection service. Highest government level: the plate cannot be bought, traded or sold.'] },
       { id: 'AZ_YP', letters: 'YP', home: ['10', '90', '99'], cls: 'police', usd: 200000, value: pv(0, SRC.est, true),
         org: ['Yol Polisi — Дорожная полиция', 'Yol Polisi — Road Police'],
-        lore: ['Серия дорожной полиции (Yol Polisi): 10-YP, 90-YP и 99-YP. Любой номер серии стоит ровно $200 000 — фиксированная цена важнее любых бонусов за красивые цифры. Это не легендарный и не бесконечный номер.',
-          'Road Police series (Yol Polisi): 10-YP, 90-YP and 99-YP. Every plate of the series is worth exactly $200,000 — the fixed price beats any bonus for special numbers. Not Legendary, and never infinite.'] },
+        lore: ['Серия дорожной полиции (Yol Polisi): 10-YP, 90-YP и 99-YP. У всех номеров серии одна фиксированная цена — она важнее любых бонусов за красивые цифры. Это не легендарный и не бесконечный номер.',
+          'Road Police series (Yol Polisi): 10-YP, 90-YP and 99-YP. Every plate of the series has the same fixed price, which beats any bonus for special numbers. Not Legendary, and never infinite.'] },
       { id: 'AZ_PP', letters: 'PP', home: ['10'], cls: 'pp', usd: 150000, value: pv(0, SRC.est, true),
         org: ['Особая легендарная серия', 'Special legendary series'],
         lore: ['Особая легендарная серия 10-PP: любая цифровая комбинация стоит ровно $150 000. Доступна для гражданского владения и не считается государственной.',
@@ -877,7 +929,7 @@ const I18N = {
   m_catalog: ['Каталог редкостей', 'Rarity catalogue'], m_stats: ['Статистика', 'Statistics'], m_ach: ['Достижения', 'Achievements'],
   m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_admin: ['Админ', 'Admin'], m_getplate: ['Получить номер', 'Get plate'], m_promo: ['Промокод', 'Promo code'],
   // toasts
-  t_unlocked: ['Открыто новое: {x}', 'Unlocked: {x}'], t_level: ['Уровень {n} · +{m}', 'Level {n} · +{m}'],
+  t_unlocked: ['Открыто новое: {x}', 'Unlocked: {x}'], lvl_need: ['Откроется на {n} уровне', 'Unlocks at level {n}'], t_level: ['Уровень {n} · +{m}', 'Level {n} · +{m}'],
   t_sold: ['Продано номеров: {n} на сумму {m}', 'Sold {n} {n:plate|plates} for {m}'], t_missed: ['В коллекции: {x} (пролистали быстро)', 'Added to collection: {x} (you tapped past it)'],
   t_fav: ['Номер мечты! {x} отправлен в сейф', 'Dream plate! {x} went to the safe'], t_ach: ['Достижение: {x}', 'Achievement: {x}'],
   t_quest: ['Задание выполнено: {x}', 'Quest complete: {x}'], t_lock_type: ['Откроется за {n} {n:номер|номера|номеров} ({c})', 'Unlocks after {n} {n:plate|plates} ({c})'],
@@ -2032,8 +2084,8 @@ function appraiseAZ(p, fast) {
   else if (ser && ser.cls === 'gov') {
     const q = clamp(Math.log(core / A.ordinary.value) / Math.log(A.v.F001 / A.ordinary.value), 0, 1);
     usd = round(ser.usd[0] + q * (ser.usd[1] - ser.usd[0]), 10000); kind = 'series';
-    fixed = isEn() ? 'Governmental Legendary · $2M–$3.5M by number' : 'Государственная легендарная · $2 млн–$3,5 млн по номеру';
-  } else if (ser && ser.cls === 'police') { usd = ser.usd; kind = 'series'; fixed = isEn() ? 'Road Police series · fixed $200,000' : 'Серия дорожной полиции · фиксированные $200 000'; }
+    fixed = isEn() ? 'Governmental Legendary · price by number' : 'Государственная легендарная · цена по номеру';
+  } else if (ser && ser.cls === 'police') { usd = ser.usd; kind = 'series'; fixed = isEn() ? 'Road Police series · fixed price' : 'Серия дорожной полиции · фиксированная цена'; }
   else if (ser && ser.cls === 'pp') { usd = ser.usd; kind = 'series'; fixed = isEn() ? 'Series 10-PP · fixed price' : 'Серия 10-PP · фиксированная цена'; }
   else if (vip) { usd = vip; kind = 'vip'; fixed = isEn() ? 'VIP combination' : 'VIP-комбинация'; }
   else if (five) { usd = A.five[p.r[0]] * (l === 'AA' ? 1 : 0.92); usd = round(usd, 10000); kind = 'five'; fixed = isEn() ? 'Five matching digits' : 'Пять совпадающих цифр'; }
@@ -2092,6 +2144,12 @@ function analyze(p) {
     const v = ladderRub(p.f, a.tier, a.rub);
     a.rub = v; a.local = v / CONFIG.rates[a.cur || 'RUB']; if (a.usd != null) a.usd = v / CONFIG.rates.USD;
     if (a.steps) a.steps = a.steps.concat([[isEn() ? 'In-game value (rarity band)' : 'Игровая ценность (диапазон редкости)', fmtMoney(v)]]);
+  }
+  // fixed-price plates follow the game's (cheaper) price level like everything else
+  if ((ov || (p.f === 'az_civ' && a.series)) && !a.inf) {
+    const k = CONFIG.economy.fixedScale;
+    a.rub *= k; a.local *= k; if (a.usd != null) a.usd *= k;
+    if (a.steps) a.steps = a.steps.concat([[isEn() ? 'In-game value' : 'Игровая цена', fmtMoney(a.rub)]]);
   }
   if (p.f === 'kz_civ' && G && G.set && G.set.mkKZ && a.tier >= 3 && CONFIG.kz.marketRegions.includes(p.r)) {
     const k = CONFIG.kz.marketK.value;
@@ -2250,7 +2308,7 @@ const Calib = {
     const avgGame = vals.map((v, k) => v.length ? v.reduce((t, lr) => t + valOf(k, lr), 0) / v.length : (lo[k] + hi[k]) / 2);
     let ev = 0;
     for (let k = 0; k < 5; k++) ev += tierShares(f)[k] * avgGame[k];
-    if (f === 'az_civ') for (const [l, r, w] of azSpinTable()) if (l === 'PP' || l === 'YP') ev += w * appraise({ f, r, l, d: '123' }, true).rub;   // fixed-price series (PA / AA are locked and not counted)
+    if (f === 'az_civ') for (const [l, r, w] of azSpinTable()) if (l === 'PP' || l === 'YP') ev += w * appraise({ f, r, l, d: '123' }, true).rub * E.fixedScale;   // fixed-price series (PA / AA are locked and not counted)
     Object.assign(this.data[f], { ev, avg: avgGame, mkt: avg, Q, lo, hi, mins: lo.slice(), base, ms: Date.now() - t0 });
     return this.data[f];
   },
@@ -2379,7 +2437,7 @@ function defaultState() {
     rub: 0, tok: 0, xp: 0, level: 1,
     sel: { c: 'RU', type: { RU: 'civ', KZ: 'civ', AZ: 'civ' }, lock: {} },
     coll: [], safe: [], nid: 1, capI: 0, safeI: 0,
-    clicker: 0, autoOn: false,
+    clicker: 0, autoOn: false, econ: 2,
     as: { lvl: 0, on: false, tiers: [true, false, false, false], trig: 'full', mode: 'new', ceil: 0, special: false },
     favs: [], pin: '', cases: { u: 0, r: 0 }, cars: [],
     q: null, cal: {}, ach: {},
@@ -2414,6 +2472,15 @@ function saveNow() {
 }
 function migrate(s) {
   const d = defaultState();
+  // economy v2 (Dec 2026): game prices are ~100× lower; scale old balances, refund the removed autoclicker
+  if (!s.econ) {
+    s.rub = Math.max(CONFIG.economy.startUsd * CONFIG.rates.USD, Math.round((+s.rub || 0) * 0.01));
+    if (s.st) { s.st.peak = Math.round((+s.st.peak || 0) * 0.01); s.st.spent = Math.round((+s.st.spent || 0) * 0.01); s.st.soldSum = Math.round((+s.st.soldSum || 0) * 0.01); }
+    const c = CONFIG.economy.clicker; let back = 0;
+    for (let i = 0; i < (+s.clicker || 0); i++) back += c.first + c.step * i;
+    s.tok = (+s.tok || 0) + back; s.clicker = 0; s.autoOn = false;
+    s.econ = 2;
+  }
   const fill = (dst, src) => { for (const k in src) { if (dst[k] === undefined) dst[k] = src[k]; else if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k]) && dst[k] && typeof dst[k] === 'object') fill(dst[k], src[k]); } };
   fill(s, d);
   if (s.name === 'Барон') s.name = 'Игрок'; // old default name from the previous game title
@@ -2483,7 +2550,7 @@ function loadState() {
   G = s && s.v ? migrate(s) : defaultState();
   refreshItems();
   if (G._purged) { delete G._purged; save(); }
-  if (!G.started) { G.rub = CONFIG.economy.startBalanceS * sRu(); G.started = true; }
+  if (!G.started) { G.rub = startRub(); G.started = true; }
   seasonTick();
   ensureQuests();
   return G;
@@ -2498,7 +2565,7 @@ function importSave(json, silent) {
   if (G._purged) { delete G._purged; if (silent) save(); }   // the cleaned copy goes back to the account
   if (!silent) { saveNow(); notify('imported'); }
 }
-function resetSave() { G = defaultState(); G.rub = CONFIG.economy.startBalanceS * sRu(); G.started = true; ensureQuests(); saveNow(); }
+function resetSave() { G = defaultState(); G.rub = startRub(); G.started = true; ensureQuests(); saveNow(); }
 function stateHash(g) { return hashStr(stableStringify(g)).toString(16); }
 
 /** recompute tier & price of stored items (after config/calibration changes) */
@@ -2529,6 +2596,7 @@ function collCap() { const c = CONFIG.economy.collCaps[G.capI]; return isCreator
 function safeCap() { const c = CONFIG.economy.safeCaps[G.safeI]; return isCreator() ? Math.max(c, 1000) : c; }
 function clickerCost() { const c = CONFIG.economy.clicker; return c.first + c.step * G.clicker; }
 function collValue() { let s = 0; for (const it of G.coll) s += it.r; for (const it of G.safe) s += it.r; return s; }
+function startRub() { return CONFIG.economy.startUsd * CONFIG.rates.USD; }
 function sellValue(it, noComm) { return noComm ? it.r : it.r * (1 - CONFIG.economy.commission); }
 
 function addMoney(rub) {
@@ -2563,7 +2631,7 @@ function checkUnlocks() {
   const u = CONFIG.economy.unlocks;
   for (const ty in u) {
     const f = 'ru_' + ty;
-    if (!G.unlocked[f] && G.st.cs.RU >= u[ty]) { G.unlocked[f] = true; notify('unlock', { f }); }
+    if (!G.unlocked[f] && G.level >= u[ty]) { G.unlocked[f] = true; notify('unlock', { f }); }
   }
 }
 
@@ -3308,7 +3376,7 @@ function toast(html, o) {
   el.className = 'toast';
   el.innerHTML = `<div class="ic" style="--ic:${o.color || '#2f7cf6'}">${o.icon || IC.info}</div><div>${html}</div>`;
   box.appendChild(el);
-  while (box.children.length > 3) box.firstChild.remove();
+  while (box.children.length > 2) box.firstChild.remove();
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, o.ms || 2600);
   return el;
 }
@@ -3344,18 +3412,13 @@ const UI = {
   open(name, arg) { this.stack.push({ name, arg }); this.render(true); },
   replace(name, arg) { this.stack[this.stack.length - 1] = { name, arg }; this.render(true); },
   back() {
-    if (Wide.on && this.stack.length === 1 && this.stack[0].name === 'menu') return;
     const top = this.stack.pop();
     if (top && this.screens[top.name] && this.screens[top.name].leave) this.screens[top.name].leave();
     if (!this.stack.length) this.closeSheet(); else this.render(true);
   },
-  home() { while (this.stack.length > this.base()) this.back(); if (Wide.on && !this.stack.length) this.closeSheet(); },
-  // on a wide screen the menu is always shown in the side panel and is the bottom of the stack
-  base() { return Wide.on && this.stack.length && this.stack[0].name === 'menu' ? 1 : 0; },
-  closeSheet() {
-    if (Wide.on) { this.stack = [{ name: 'menu' }]; this.render(true); dirty(); return; }
-    $('#sheet').classList.remove('open'); dirty();
-  },
+  home() { while (this.stack.length) this.back(); },
+  base() { return 0; },
+  closeSheet() { $('#sheet').classList.remove('open'); dirty(); },
   top() { return this.stack[this.stack.length - 1]; },
   render(fresh) {
     const top = this.top(); if (!top) return;
@@ -3384,8 +3447,6 @@ const Wide = {
     this.on = on;
     document.body.classList.toggle('wide', on);
     if (!$('#sheet')) return;
-    if (on && !UI.stack.length) UI.closeSheet();
-    else if (!on && UI.stack.length === 1 && UI.stack[0].name === 'menu') { UI.stack = []; UI.closeSheet(); }
   },
   init() {
     const f = () => this.apply();
@@ -3417,6 +3478,8 @@ function updateHud() {
   $('#cnt').textContent = G.coll.length + '/' + collCap();
   $('#cnt').style.color = G.coll.length >= collCap() ? 'var(--ill)' : '';
   $('#cost').textContent = t('spin_cost') + ': ' + fmtMoney(spinCost(f), cur) + (curLock(f) ? ' · ' + (lockLabel(f) || '') : '');
+  $('#spinCost').textContent = fmtMoney(spinCost(f), cur) + (curLock(f) ? ' · ' + (lockLabel(f) || '') : '');
+  $('#spinBtn').classList.toggle('poor', G.rub < spinCost(f));
   $('#pillFlag').innerHTML = flagSvg(G.sel.c);
   const open = CONFIG.countries.find(c => c.id === G.sel.c).types.filter(ty => typeUnlocked(fmtId(G.sel.c, ty))).length;
   $('#pillTxt').textContent = t('c_' + G.sel.c) + ' · ' + t('ty_' + fmtType(f)) + (open > 1 ? ' · ' + t('gs_types_open', { a: open, b: CONFIG.countries.find(c => c.id === G.sel.c).types.length }) : '');
@@ -3519,7 +3582,7 @@ function buildShell() {
       <div class="chips">
         <button class="chip login" id="loginChip" data-act="accOpen" data-v="login" hidden>${L('Войти', 'Log in')}</button>
         <button class="chip user" id="userChip" data-act="nav" data-to="account" hidden><span id="userName"></span></button>
-        <button class="chip num" data-act="nav" data-to="stats"><span id="bal">0</span></button>
+        <button class="chip num" id="balChip" data-act="nav" data-to="stats"><span id="bal">0</span></button>
         <button class="chip num" data-act="nav" data-to="upg"><span class="gem">◆</span><span id="tok">0</span></button>
       </div>
     </header>
@@ -3537,19 +3600,21 @@ function buildShell() {
       <div class="mid">
         <button class="pill" data-act="gensettings"><span id="pillFlag"></span><span id="pillTxt"></span></button>
         <div class="cost" id="cost"></div>
+        <button class="spin-btn" id="spinBtn" type="button" tabindex="-1"><b>${L('Сгенерировать', 'Generate')}</b><small id="spinCost"></small></button>
       </div>
       <div class="side"><button class="round-btn" id="autoBtn" data-act="auto"></button></div>
     </footer>
   </div>
   <div id="sheet" class="sheet">
-    <div class="sh-head"><button class="back" data-act="back" aria-label="back">${IC.back}</button><h2 id="shTitle"></h2></div>
+    <div class="sh-head"><button class="back" data-act="back" aria-label="back">${IC.back}</button><h2 id="shTitle"></h2><button class="shx" data-act="shClose" aria-label="close">${IC.x}</button></div>
     <div class="sh-body" id="shBody"></div>
     <div class="sh-foot" id="shFoot"></div>
   </div>
   <div id="toasts" class="toasts"></div>`;
 }
 
-UI.act.menu = () => { if (Wide.on) UI.home(); else UI.open('menu'); };
+UI.act.menu = () => { if (UI.stack.length) UI.home(); else UI.open('menu'); };
+UI.act.shClose = () => UI.home();
 UI.act.back = () => UI.back();
 UI.act['close-modal'] = el => closeModal(el.closest('.modal-back'));
 
@@ -3570,8 +3635,13 @@ function bindEvents() {
     e.preventDefault();
     spinTap();
   });
+  const sb = $('#spinBtn');
+  sb.addEventListener('pointerdown', e => { if (e.button && e.button !== 0) return; e.preventDefault(); e.stopPropagation(); sb.classList.add('press'); setTimeout(() => sb.classList.remove('press'), 110); spinTap(); });
+  sb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (topModal()) closeModal(); else if (UI.stack.length) UI.back(); return; }
+    // one press = one plate: holding the key does not repeat
+    if ((e.key === ' ' || e.key === 'Enter') && e.repeat) { e.preventDefault(); return; }
     if ((e.key === ' ' || e.key === 'Enter') && UI.onGen() && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); spinTap(); }
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { saveNow(); if (Cloud.timer) { clearTimeout(Cloud.timer); Cloud.timer = 0; Cloud.push(); } } });
@@ -3751,7 +3821,7 @@ UI.screens.gensettings = {
     const types = CONFIG.countries.find(x => x.id === c).types.map(ty => {
       const ff = fmtId(c, ty), un = typeUnlocked(ff);
       const need = CONFIG.economy.unlocks[ty];
-      const sub = !un ? `${IC.lock} ${t('locked')} · ${fmtInt(G.st.cs.RU)}/${fmtInt(need)}` : (Calib.has(ff) ? t('spin_cost') + ': ' + fmtMoney(spinCost(ff, null), cur) : '—');
+      const sub = !un ? `${IC.lock} ${t('lvl_need', { n: need })}` : (Calib.has(ff) ? t('spin_cost') + ': ' + fmtMoney(spinCost(ff, null), cur) : '—');
       return `<div class="typecard ${ff === f ? 'on' : ''} ${un ? '' : 'locked'}" data-act="gsType" data-ty="${ty}"><div class="pl">${renderPlate(SAMPLE[ff])}</div><div><b>${t('ty_' + ty)}</b><div class="muted small" style="margin-top:4px">${sub}</div></div></div>`;
     }).join('');
     const regs = regionsFor(f);
@@ -3787,7 +3857,7 @@ UI.act.gsCountry = el => {
 };
 UI.act.gsType = el => {
   const ty = el.dataset.ty, f = fmtId(G.sel.c, ty);
-  if (!typeUnlocked(f)) { toast(t('t_lock_type', { n: fmtInt(CONFIG.economy.unlocks[ty]), c: t('c_RU') }), { icon: IC.lock }); return; }
+  if (!typeUnlocked(f)) { toast(t('lvl_need', { n: CONFIG.economy.unlocks[ty] }), { icon: IC.lock }); return; }
   G.sel.type[G.sel.c] = ty; _regSearch = '';
   withCalibration(f, () => { save(); UI.refresh(); dirty(); });
 };
@@ -3974,7 +4044,7 @@ function openDetail(id) {
   else {
     btns.push(`<button class="btn ghost" data-act="dToSafe" data-id="${id}">${IC.lock} ${t('to_safe')} (${G.safe.length}/${safeCap()})</button>`);
     if (a.tradable !== false) btns.push(`<button class="btn green" data-act="dSell" data-id="${id}">${t('d_sell_comm', { m: fmtMoney(sellValue(it), curCur()) })}</button>`);
-    if (a.tradable !== false) btns.push(`<button class="btn purple ${G.tok < CONFIG.economy.noCommissionTokens ? 'dis' : ''}" data-act="dSellFree" data-id="${id}">${t('d_sell_free', { m: fmtMoney(sellValue(it, true), curCur()) })}</button>`);
+    if (a.tradable !== false && CONFIG.economy.commission > 0) btns.push(`<button class="btn purple ${G.tok < CONFIG.economy.noCommissionTokens ? 'dis' : ''}" data-act="dSellFree" data-id="${id}">${t('d_sell_free', { m: fmtMoney(sellValue(it, true), curCur()) })}</button>`);
     if (it.t === 4 && a.tradable !== false) btns.push(`<button class="btn gold" data-act="dBuyback" data-id="${id}">${t('m_buyback')} → ${buybackTokens(it)}◆</button>`);
   }
   if (a.tradable === false) btns.push(`<div class="muted small" style="flex:1 0 100%;text-align:center">🔒 ${tr(['Государственный номер: нельзя продать, обменять или выкупить', 'Government plate: cannot be sold, traded or bought back'])}</div>`);
@@ -4236,9 +4306,7 @@ UI.screens.upg = {
         ${cc ? `<button class="btn sm ${G.rub < cc ? 'dis' : ''}" data-act="upColl">${fmtShort(cc, cur)}</button>` : `<span class="tag">${t('max')}</span>`}</div></div>
       <div class="card"><h4>${t('u_safe')}</h4><div class="row"><span class="muted">${safeCap()}${sc ? ' → ' + E.safeCaps[G.safeI + 1] : ''}</span><span class="sp"></span>
         ${sc ? `<button class="btn sm purple ${G.tok < sc ? 'dis' : ''}" data-act="upSafe">${sc}◆</button>` : `<span class="tag">${t('max')}</span>`}</div></div>
-      <div class="card"><h4>${t('u_clicker')} · ${t('u_level', { n: G.clicker + '/' + E.clicker.max })}</h4><p class="muted small" style="margin:0 0 8px">${t('u_clicker_d')}</p>
-        <div class="progress mb"><i style="width:${G.clicker / E.clicker.max * 100}%;background:var(--t1)"></i></div>
-        <div class="row"><span class="muted small">${G.clicker} ${isEn() ? 'spins/s' : 'спин/с'}</span><span class="sp"></span>${ck ? `<button class="btn sm purple ${G.tok < ck ? 'dis' : ''}" data-act="upClick">${ck}◆</button>` : `<span class="tag">${t('max')}</span>`}</div></div>
+
       <div class="row"><button class="btn ghost" style="flex:1" data-act="nav" data-to="autosell">${t('m_autosell')} · ${G.as.lvl}/10</button><button class="btn ghost" style="flex:1" data-act="nav" data-to="fav">${t('m_fav')}</button></div>
       <p class="muted small center mt2">◆ ${isEn() ? 'Tokens come from quests, the calendar, achievements, level-ups, seasons and buyback.' : 'Жетоны дают задания, календарь, достижения, уровни, сезоны и скупка.'}</p>`;
   },
@@ -4476,7 +4544,7 @@ function azCatalogCards() {
     const a0 = analyze(ex[0]);
     const c = rarityColor(a0, k), name = cls === 'pp' ? rarityName(a0, k) + ' · 10-PP' : rarityName(a0, k);
     const ch = cls in chance ? chance[cls] : A.odds[k];
-    const from = cls === 'police' ? tr(['ровно ', 'exactly ']) + usd(A.yp.usd) : cls === 'pp' ? tr(['ровно ', 'exactly ']) + usd(A.pp) : cls === 'pres' ? tr(['цена ∞', 'price ∞']) : cls === 'gov' ? t('cat_from', { m: usd(A.gov[0]) }) : cls === 'ultra' ? t('cat_from', { m: fmtMoney(ladderRub('az_civ', 4, A.ultraMin * CONFIG.rates.USD)) })
+    const gk = CONFIG.economy.fixedScale, from = cls === 'police' ? tr(['ровно ', 'exactly ']) + usd(A.yp.usd * gk) : cls === 'pp' ? tr(['ровно ', 'exactly ']) + usd(A.pp * gk) : cls === 'pres' ? tr(['цена ∞', 'price ∞']) : cls === 'gov' ? t('cat_from', { m: usd(A.gov[0] * gk) }) : cls === 'ultra' ? t('cat_from', { m: fmtMoney(ladderRub('az_civ', 4, A.ultraMin * CONFIG.rates.USD)) })
       : cls === 'legendary' ? bandText('az_civ', 4) : bandText('az_civ', k);
     const chTxt = ch ? fmtOdds(ch) + (cls === 'pres' ? ' · 10-PA' : cls === 'gov' ? ' · 10-AA' : cls === 'police' ? (CAT.lock ? ' · ' + CAT.lock + '-YP' : ' · ' + A.yp.regions.map(r => r + '-YP ' + oneIn(A.yp.share[r])).join(' · ')) : cls === 'pp' ? ' · 10-PP' : '') : tr(['0% · только особые механики', '0% · special mechanics only']);
     return `<div class="item" style="--tc:${c}" data-act="catEx" data-k="${k}" data-cls="${cls}"><div class="pl">${renderPlate(ex[0])}</div><div class="meta"><b style="color:${c}">${name}</b>${tierDashes(k, c)}
@@ -4494,7 +4562,7 @@ function encyHtml() {
     const found = !!G.found[s.id];
     const home = s.home && s.home.length ? s.home.join(', ') : t('cat_anycode');
     const usdF = v => fmtMoney(v * CONFIG.rates.USD);
-    const val = az && s.cls ? (s.cls === 'pres' ? '∞' : s.cls === 'pp' || s.cls === 'police' ? usdF(s.usd) : usdF(s.usd[0]) + ' – ' + usdF(s.usd[1])) + ' · ' + t('tier_' + (s.cls === 'pp' ? 'legendary' : s.cls === 'police' ? 'police' : s.cls === 'gov' ? 'gov' : 'pres'))
+    const val = az && s.cls ? (s.cls === 'pres' ? '∞' : s.cls === 'pp' || s.cls === 'police' ? usdF(s.usd * CONFIG.economy.fixedScale) : usdF(s.usd[0] * CONFIG.economy.fixedScale) + ' – ' + usdF(s.usd[1] * CONFIG.economy.fixedScale)) + ' · ' + t('tier_' + (s.cls === 'pp' ? 'legendary' : s.cls === 'police' ? 'police' : s.cls === 'gov' ? 'gov' : 'pres'))
       : s.value ? fmtShort(s.value.value * (az ? CONFIG.rates.AZN : 1), 'RUB') + (s.value.isEstimate ? ' · ' + t('d_estimate') : '') : patLabel('L_TRIPLE');
     return `<div class="card" style="${found ? '' : 'opacity:.5'}"><div class="row">${flagSvg(az ? 'AZ' : 'RU', 'flag')}<b style="font-size:20px;letter-spacing:.12em;font-family:'Roboto Condensed',sans-serif">${esc(s.letters)}</b><span class="sp"></span>${found ? `<span class="tag gold">${IC.check}</span>` : `<span class="tag">${t('cat_unknown')}</span>`}</div>
       <div class="muted small" style="margin:6px 0">${t('cat_home')}: ${home} · ${val}</div><div class="small">${found ? esc(tr(s.lore)) : '•••'}</div></div>`;
@@ -5229,7 +5297,7 @@ const Acc = {
 /** keep the language and settings, start the game over (used on logout / switching accounts) */
 function freshGame() {
   const set = G && G.set, lang = G && G.lang;
-  G = defaultState(); G.rub = CONFIG.economy.startBalanceS * sRu(); G.started = true;
+  G = defaultState(); G.rub = startRub(); G.started = true;
   if (set) { G.set = set; G.lang = lang; }
   clearAnalysisCache(); ensureQuests(); localSave();
 }
@@ -5646,13 +5714,13 @@ function runSelfTests(opts) {
       if (p.l === 'YP') {
         const a = analyze(p); ypN++; byReg[p.r] = (byReg[p.r] || 0) + 1;
         if (!A.yp.regions.includes(p.r)) wrongReg++;
-        if (a.usd !== 200000 || a.azc !== 'police' || a.tradable !== true) bad++;
+        if (a.usd !== 200000 * CONFIG.economy.fixedScale || a.azc !== 'police' || a.tradable !== true) bad++;
         if (a.azc === 'legendary' || a.azc === 'ultra') leg++;
         if (a.inf) inf++;
         if (a.tier === 4) tier4++;
       } else if (p.l === 'PP' && p.r === '10') {   // PP letters in other regions are ordinary collector plates
         const a = analyze(p); ppN++; ppReg[p.r] = (ppReg[p.r] || 0) + 1;
-        if (p.r !== '10' || a.usd !== 150000 || a.azc !== 'epic' || a.tier !== 3 || a.inf || a.tradable !== true) badPP++;
+        if (p.r !== '10' || a.usd !== 150000 * CONFIG.economy.fixedScale || a.azc !== 'epic' || a.tier !== 3 || a.inf || a.tradable !== true) badPP++;
       }
     }
     const near = (n, share) => Math.abs(n - N * share) <= 5 * Math.sqrt(N * share) + 3;
@@ -5661,7 +5729,7 @@ function runSelfTests(opts) {
       ['10', '90', '99'].map(r => r + '-YP ' + fmtPct((byReg[r] || 0) / N)).join(' · '));
     ok('AZ', '10-PP: 1 из 2 000 за прокрутку, только регион 10, Epic, ровно $150 000', near(ppN, A.ppShare) && badPP === 0 && Object.keys(ppReg).join() === '10', ppN + ' шт. = ' + fmtPct(ppN / N));
     const sp = analyze(parsePlate('az_civ', '10-YP-777')), z = analyze(parsePlate('az_civ', '10-YP-001'));
-    ok('AZ', 'YP: фикс. цена важнее бонусов за цифры', sp.usd === 200000 && z.usd === 200000 && sp.azc === 'police' && !sp.inf && sp.tier !== 4, '10-YP-777 → ' + sp.usd + ' · 10-YP-001 → ' + z.usd + ' · ' + sp.azc);
+    ok('AZ', 'YP: фикс. цена важнее бонусов за цифры', sp.usd === 200000 * CONFIG.economy.fixedScale && z.usd === 200000 * CONFIG.economy.fixedScale && sp.azc === 'police' && !sp.inf && sp.tier !== 4, '10-YP-777 → ' + sp.usd + ' · 10-YP-001 → ' + z.usd + ' · ' + sp.azc);
     ok('AZ', 'YP в других регионах удалены (77-YP не существует, не выпадает, не создаётся)', !validPlate(parsePlate('az_civ', '77-YP-123')) && !validPlate(parsePlate('az_civ', '20-YP-500')) && validPlate(parsePlate('az_civ', '90-YP-123')), '');
     const mg = migrate({ v: 1, coll: [{ id: 1, p: { f: 'az_civ', r: '77', l: 'YP', d: '001' } }, { id: 2, p: { f: 'az_civ', r: '10', l: 'YP', d: '001' } }], safe: [{ id: 3, p: { f: 'az_civ', r: '77', l: 'YP', d: '777' } }], cars: [{ plate: 1 }], sel: { c: 'RU', type: { RU: 'civ', KZ: 'civ', AZ: 'civ' }, lock: {} } });
     ok('AZ', 'миграция удаляет YP чужих регионов из аккаунта', mg.coll.length === 1 && mg.coll[0].p.r === '10' && mg.safe.length === 0 && mg.cars[0].plate === null && mg._purged === 2, 'осталось в коллекции: ' + mg.coll.length);
@@ -5674,7 +5742,7 @@ function runSelfTests(opts) {
       const r3 = makeRng(hashStr('az-w')); let w = 0;
       for (let i = 0; i < 150000; i++) { const q = i % 3 ? spinPlate('az_civ', r3, null) : genPlate('az_civ', r3, { target: i % 6 === 0 ? 4 : 5 }); if (q.l.indexOf('W') >= 0) w++; }
       ok('AZ', 'буква W не используется: не выпадает, номер с W недействителен', w === 0 && !validPlate({ f: 'az_civ', r: '10', l: 'AW', d: '123' }) && !validPlate({ f: 'az_civ', r: '20', l: 'WW', d: '777' }) && validPlate({ f: 'az_civ', r: '10', l: 'AV', d: '123' }), 'с W выпало: ' + w);
-      const m2 = migrate({ v: 1, rub: 1000, coll: [{ id: 1, r: 5000, p: { f: 'az_civ', r: '10', l: 'AW', d: '123' } }, { id: 2, r: 700, p: { f: 'az_civ', r: '20', l: 'BK', d: '482' } }], safe: [{ id: 3, r: 300, p: { f: 'az_civ', r: '77', l: 'WW', d: '777' } }], cars: [{ plate: 3 }], sel: { c: 'RU', type: { RU: 'civ', KZ: 'civ', AZ: 'civ' }, lock: {} } });
+      const m2 = migrate({ v: 1, econ: 2, rub: 1000, coll: [{ id: 1, r: 5000, p: { f: 'az_civ', r: '10', l: 'AW', d: '123' } }, { id: 2, r: 700, p: { f: 'az_civ', r: '20', l: 'BK', d: '482' } }], safe: [{ id: 3, r: 300, p: { f: 'az_civ', r: '77', l: 'WW', d: '777' } }], cars: [{ plate: 3 }], sel: { c: 'RU', type: { RU: 'civ', KZ: 'civ', AZ: 'civ' }, lock: {} } });
       ok('AZ', 'миграция удаляет номера с W и возвращает их рыночную стоимость', m2.coll.length === 1 && m2.coll[0].p.l === 'BK' && m2.safe.length === 0 && m2.cars[0].plate === null && m2.rub === 6300, 'осталось ' + m2.coll.length + ' · баланс ' + m2.rub);
     }
   }
@@ -5688,7 +5756,7 @@ function runSelfTests(opts) {
       if (p.r === '10' && p.l === 'PA') { pa++; if (a.azc !== 'pres') bad++; }
       else if (p.r === '10' && p.l === 'AA') { aa++; if (a.azc !== 'gov') bad++; }
       else if (p.l === 'PM' || p.l === 'YP' && a.azc !== 'police' || (a.series && a.series.cls !== 'pp' && a.series.cls !== 'police')) other++;
-      if (a.series && a.series.cls === 'pp') { pp++; if (a.usd !== CONFIG.az.pp) bad++; }
+      if (a.series && a.series.cls === 'pp') { pp++; if (a.usd !== CONFIG.az.pp * CONFIG.economy.fixedScale) bad++; }
     }
     const exp = N * CONFIG.az.rareGov.PA, tolG = 5 * Math.sqrt(exp) + 2;
     ok('AZ', 'гос. 10-PA и 10-AA: по 1 из 20 000 (вместе 1 из 10 000); 10-YP, 10-PM — не гос.', other === 0 && bad === 0 && Math.abs(pa - exp) <= tolG && Math.abs(aa - exp) <= tolG, '10-PA ' + pa + ' · 10-AA ' + aa + ' (ожид. ≈' + Math.round(exp) + ') · прочие гос. ' + other + ' · 10-PP: ' + pp + ' шт.');
