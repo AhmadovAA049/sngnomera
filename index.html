@@ -1414,6 +1414,9 @@ const _anCache = new Map();
 const PRICE_OVERRIDE = {
   'az_civ:90ZZ900': { usd: 120000, tier: 3, ru: 'Именной коллекционный номер', en: 'Named collector plate',
     src: ['фиксированная коллекционная цена', 'fixed collector price'] },
+  // exactly 1 000 000 ₼, Legendary (azn = price in manat, exact = not touched by the in-game price scale)
+  'az_civ:88AY888': { azn: 1000000, exact: true, tier: 4, ru: 'Именной коллекционный номер', en: 'Named collector plate' },
+  'az_civ:77AV777': { azn: 1000000, exact: true, tier: 4, ru: 'Именной коллекционный номер', en: 'Named collector plate' },
 };
 function analyze(p) {
   const mk = (typeof G !== 'undefined' && G) ? (G.lang || '') : '';
@@ -1427,9 +1430,11 @@ function analyze(p) {
   a.tier = Calib.tierOf(p.f, a.score);
   const ov = PRICE_OVERRIDE[p.f + ':' + plateCompact(p)];
   if (ov) {
-    a.rub = usdToRub(ov.usd); a.local = a.rub / CONFIG.rates[a.cur || 'AZN']; a.tier = ov.tier != null ? ov.tier : 4;
+    if (ov.azn != null) { a.rub = ov.azn * CONFIG.rates.AZN; a.local = ov.azn; a.usd = a.rub / CONFIG.rates.USD; a.cur = 'AZN'; }
+    else { a.rub = usdToRub(ov.usd); a.local = a.rub / CONFIG.rates[a.cur || 'AZN']; a.usd = ov.usd; }
+    a.tier = ov.tier != null ? ov.tier : 4;
     a.steps = [[isEn() ? ov.en : ov.ru, fmtMoney(a.rub)]];
-    a.est = true; a.official = false; a.collector = true; a.usd = ov.usd; a.inf = false;
+    a.est = true; a.official = false; a.collector = true; a.inf = false;
     a.src = ov.src ? ov.src[isEn() ? 1 : 0]
       : (isEn() ? 'fixed collector price' : 'фиксированная коллекционная цена');
   }
@@ -1442,7 +1447,7 @@ function analyze(p) {
     if (a.steps) a.steps = a.steps.concat([[isEn() ? 'In-game value (rarity band)' : 'Игровая ценность (диапазон редкости)', fmtMoney(v)]]);
   }
   // fixed-price plates follow the game's (cheaper) price level like everything else
-  if ((ov || (p.f === 'az_civ' && a.series)) && !a.inf) {
+  if ((ov || (p.f === 'az_civ' && a.series)) && !a.inf && !(ov && ov.exact)) {
     const k = CONFIG.economy.fixedScale;
     a.rub *= k; a.local *= k; if (a.usd != null) a.usd *= k;
     if (a.steps) a.steps = a.steps.concat([[isEn() ? 'In-game value' : 'Игровая цена', fmtMoney(a.rub)]]);
