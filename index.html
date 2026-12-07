@@ -35,6 +35,7 @@
   --r: 14px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }   /* the hidden attribute must win over display rules (the Log in chip used to stay visible after signing in) */
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 15px; }
 body { overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -79,6 +80,16 @@ h3 { margin: 18px 2px 10px; font-size: 13px; letter-spacing: .07em; text-transfo
 .gen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; touch-action: manipulation; cursor: pointer; }
 .gen.theme-winter { background: radial-gradient(120% 70% at 50% 0%, #121a2c 0%, var(--bg) 60%); }
 .gen.theme-gold { background: radial-gradient(120% 70% at 50% 0%, #221a0c 0%, var(--bg) 60%); }
+/* nicknames: gold for the admin, silver for everyone else */
+.nm-gold { background: linear-gradient(180deg, #fff1b8 0%, #f6c445 45%, #b9801c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-weight: 800; filter: drop-shadow(0 0 6px rgba(255, 190, 50, .35)); }
+.nm-silver { background: linear-gradient(180deg, #ffffff 0%, #d3d8e2 45%, #8e95a3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-weight: 700; }
+.chip.user { max-width: 118px; padding: 0 12px; }
+.chip.user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip.user.gold { border-color: #8a6a1e; background: linear-gradient(180deg, #2a2111, var(--card)); }
+.avatar.av-gold { background: linear-gradient(135deg, #fff1b8, #e0a21e 55%, #8a5a0a); color: #2a1c04; box-shadow: 0 0 18px rgba(255, 190, 50, .35); }
+.avatar.av-silver { background: linear-gradient(135deg, #f4f6fa, #aeb5c3 55%, #6b7280); color: #1b1d24; }
+.tile.adm { border-color: #8a6a1e; background: linear-gradient(155deg, #2e2412 0%, #17130b 70%); }
+.tile.adm span.lb { color: #f6c445; }
 /* admin account: gold wallpaper + warm dark palette (only applied when the server says this is the admin) */
 html.admin-bg { --bg: #0d0a05; --card: #1b160d; --card2: #241d12; --border: #3a2d17; }
 .gen.theme-admin {
@@ -97,7 +108,8 @@ html.admin-bg { --bg: #0d0a05; --card: #1b160d; --card2: #241d12; --border: #3a2
   background: linear-gradient(100deg, #8a5a0a 0%, #f2b33d 20%, #fff3b8 38%, #f2b33d 52%, #b9801c 70%, #ffe08a 100%); background-size: 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 0 14px rgba(255, 190, 50, .45)); animation: asShine 2.6s linear infinite; }
-.admin-splash .as-sub { font-weight: 700; letter-spacing: .3em; text-transform: uppercase; font-size: 14px; color: #d9a43a; opacity: .9; }
+.admin-splash .as-title span { display: block; font-size: 1.3em; letter-spacing: .08em; margin-top: 4px; text-transform: none; }
+.admin-splash .as-hint { font-weight: 600; font-size: 12.5px; color: #c9993a; opacity: .85; max-width: 280px; line-height: 1.4; margin-top: 10px; }
 @keyframes asIn { from { opacity: 0 } to { opacity: 1 } }
 @keyframes asOut { to { opacity: 0 } }
 @keyframes asPop { from { transform: scale(.4) rotate(-8deg); opacity: 0 } to { transform: none; opacity: 1 } }
@@ -853,7 +865,7 @@ const I18N = {
   m_safe: ['Сейф', 'Safe'], m_garage: ['Гараж', 'Garage'], m_cases: ['Кейсы', 'Cases'], m_upg: ['Улучшения', 'Upgrades'],
   m_autosell: ['Автопродажа', 'Auto-sell'], m_fav: ['Избранные номера', 'Favourite plates'], m_buyback: ['Скупка', 'Buyback'],
   m_catalog: ['Каталог редкостей', 'Rarity catalogue'], m_stats: ['Статистика', 'Statistics'], m_ach: ['Достижения', 'Achievements'],
-  m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_admin: ['Админ', 'Admin'], m_promo: ['Промокод', 'Promo code'],
+  m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_admin: ['Админ', 'Admin'], m_getplate: ['Получить номер', 'Get plate'], m_promo: ['Промокод', 'Promo code'],
   // toasts
   t_unlocked: ['Открыто новое: {x}', 'Unlocked: {x}'], t_level: ['Уровень {n} · +{m}', 'Level {n} · +{m}'],
   t_sold: ['Продано номеров: {n} на сумму {m}', 'Sold {n} {n:plate|plates} for {m}'], t_missed: ['В коллекции: {x} (пролистали быстро)', 'Added to collection: {x} (you tapped past it)'],
@@ -986,6 +998,8 @@ function patLabel(id) { return t('p_' + id); }
 const CREATOR_USER = 'ahmadov', CREATOR_RUB = 1e15, CREATOR_TOK = 1e9;
 /** UI gate only: the server (admins table) decides who may really use admin functions */
 function isAdmin() { try { return !!(Acc && Acc.user && Acc.admin); } catch (e) { return false; } }
+function isAdminName(n) { return String(n || '').toLowerCase() === CREATOR_USER; }
+function nameHtml(n) { return `<span class="${isAdminName(n) ? 'nm-gold' : 'nm-silver'}">${esc(n)}</span>`; }
 function isCreator() { try { return !!(Acc && Acc.user && String(Acc.username || '').toLowerCase() === CREATOR_USER); } catch (e) { return false; } }
 /** the balance never runs out: topped up before every spin, save and screen update */
 function creatorTopUp() {
@@ -3140,6 +3154,7 @@ function iconDefs() {
 const TILE_ART = {
   account: '<path d="M18 46a12 12 0 01-1-24 16 16 0 0130-3 11 11 0 011 22z" fill="url(#ig-blue)"/><circle cx="32" cy="30" r="6" fill="#eaf2ff"/><path d="M22 46a10 8 0 0120 0z" fill="#eaf2ff"/><path d="M32 50v8M27 54l5 5 5-5" stroke="url(#ig-gold)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   admin: '<path d="M8 46L11 20l15 14 6-19 6 19 15-14 3 26z" fill="url(#ig-gold)"/><rect x="8" y="47" width="48" height="8" rx="3" fill="#c98512"/><circle cx="11" cy="18" r="3.4" fill="#ffe08a"/><circle cx="32" cy="12" r="3.4" fill="#ffe08a"/><circle cx="53" cy="18" r="3.4" fill="#ffe08a"/>',
+  getplate: '<rect x="5" y="22" width="54" height="26" rx="5" fill="#f4f4f6"/><rect x="8.5" y="25.5" width="47" height="19" rx="3" fill="none" stroke="#1b1b22" stroke-width="2"/><text x="32" y="40" text-anchor="middle" font-size="15" font-weight="800" fill="#1b1b22" font-family="Arial,sans-serif">777</text><path d="M50 4l2.6 6L59 12.6 52.6 15.2 50 21.4 47.4 15.2 41 12.6l6.4-2.6z" fill="url(#ig-gold)"/>',
   promo: '<path d="M6 20a4 4 0 014-4h44a4 4 0 014 4v6a6 6 0 000 12v6a4 4 0 01-4 4H10a4 4 0 01-4-4v-6a6 6 0 000-12z" fill="url(#ig-gold)"/><path d="M40 18v28" stroke="#8a5a0a" stroke-width="2" stroke-dasharray="3 3"/><text x="22" y="37" font-size="12" font-weight="900" text-anchor="middle" fill="#5a3a06" font-family="Inter,sans-serif">777</text><path d="M49 26l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff6d6"/>',
   gen: '<g transform="rotate(-9 32 34)"><rect x="5" y="22" width="54" height="22" rx="3.5" fill="url(#ig-white)" stroke="#121826" stroke-width="2"/><line x1="46" y1="24" x2="46" y2="42" stroke="#121826" stroke-width="1.5"/><text x="8" y="38.5" font-size="13" font-weight="800" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#121826" font-family="Inter,sans-serif">А777АА</text><rect x="48.5" y="35" width="8" height="5" fill="#0039a6"/></g><path d="M50 8l2.2 5 5 2.2-5 2.2L50 22l-2.2-4.6-5-2.2 5-2.2z" fill="url(#ig-gold)"/><circle cx="12" cy="13" r="2.2" fill="#9cc0ff"/>',
   quests: '<rect x="12" y="8" width="40" height="50" rx="6" fill="url(#ig-navy)"/><rect x="17" y="14" width="30" height="40" rx="3" fill="url(#ig-white)"/><rect x="24" y="5" width="16" height="8" rx="3" fill="url(#ig-steel)"/><path d="M21 25l3 3 5-6M21 37l3 3 5-6" stroke="#1f9a55" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="32" y="24" width="11" height="3" rx="1.5" fill="#9aa3b8"/><rect x="32" y="36" width="11" height="3" rx="1.5" fill="#9aa3b8"/><rect x="21" y="47" width="22" height="3" rx="1.5" fill="#c6ccd8"/>',
@@ -3268,6 +3283,12 @@ function updateHud() {
   if (!G || !$('#gen')) return;
   const cur = curCur(), f = curFmt();
   $('#loginChip').hidden = !(Acc.enabled && !Acc.user);
+  const uc = $('#userChip');
+  if (uc) {
+    const nm = Acc.enabled && Acc.user ? (Acc.username || '') : '';
+    uc.hidden = !nm;
+    if (nm) { const gold = isAdminName(nm); uc.classList.toggle('gold', gold); const sp = $('#userName'); sp.textContent = nm; sp.className = gold ? 'nm-gold' : 'nm-silver'; }
+  }
   creatorTopUp();
   $('#bal').textContent = isCreator() ? '∞' : fmtMoney(G.rub, cur);
   $('#tok').textContent = isCreator() ? '∞' : fmtInt(G.tok);
@@ -3351,8 +3372,8 @@ UI.screens.menu = {
       autosell: G.as.lvl ? G.as.lvl + '/10' : '', upg: '',
     };
     const red = { quests: claimable() > 0 };
-    return `<div class="tiles">${(isAdmin() ? MENU.concat([['admin', 'm_admin']]) : MENU).map(([id, key, wide]) => `
-      <button class="tile${wide ? ' wide' : ''}" data-act="nav" data-to="${id}">
+    return `<div class="tiles">${(isAdmin() ? [MENU[0], ['getplate', 'm_getplate'], ['admin', 'm_admin']].concat(MENU.slice(1)) : MENU).map(([id, key, wide]) => `
+      <button class="tile${wide ? ' wide' : ''}${id === 'admin' || id === 'getplate' ? ' adm' : ''}" data-act="nav" data-to="${id}">
         <svg class="ic" viewBox="0 0 64 64">${TILE_ART[id]}</svg>
         ${badges[id] ? `<span class="badge${red[id] ? ' red' : ''}">${badges[id]}</span>` : ''}
         <span class="lb">${t(key)}</span>
@@ -3378,6 +3399,7 @@ function buildShell() {
       <button class="menu-btn" id="menuBtn" data-act="menu" aria-label="menu">${IC.menu}<span class="dot"></span></button>
       <div class="chips">
         <button class="chip login" id="loginChip" data-act="accOpen" data-v="login" hidden>${L('Войти', 'Log in')}</button>
+        <button class="chip user" id="userChip" data-act="nav" data-to="account" hidden><span id="userName"></span></button>
         <button class="chip num" data-act="nav" data-to="stats"><span id="bal">0</span></button>
         <button class="chip num" data-act="nav" data-to="upg"><span class="gem">◆</span><span id="tok">0</span></button>
       </div>
@@ -4487,11 +4509,11 @@ const ADM = { q: '', sel: null, to: '' };
 function showAdminSplash() {
   if (document.querySelector('.admin-splash')) return;
   const d = document.createElement('div'); d.className = 'admin-splash';
-  d.innerHTML = `<svg class="as-crown" viewBox="0 0 64 64" width="84" height="84"><defs><linearGradient id="asg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f2b33d"/><stop offset="1" stop-color="#b9801c"/></linearGradient></defs><path d="M8 46L11 20l15 14 6-19 6 19 15-14 3 26z" fill="url(#asg)"/><rect x="8" y="47" width="48" height="8" rx="3" fill="url(#asg)"/><circle cx="11" cy="18" r="3.4" fill="#ffe08a"/><circle cx="32" cy="12" r="3.4" fill="#ffe08a"/><circle cx="53" cy="18" r="3.4" fill="#ffe08a"/></svg><div class="as-title">${L('Добро пожаловать, админ', 'Welcome, admin')}</div><div class="as-sub">${esc(Acc.username || 'admin')}</div>`;
+  d.innerHTML = `<svg class="as-crown" viewBox="0 0 64 64" width="84" height="84"><defs><linearGradient id="asg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f2b33d"/><stop offset="1" stop-color="#b9801c"/></linearGradient></defs><path d="M8 46L11 20l15 14 6-19 6 19 15-14 3 26z" fill="url(#asg)"/><rect x="8" y="47" width="48" height="8" rx="3" fill="url(#asg)"/><circle cx="11" cy="18" r="3.4" fill="#ffe08a"/><circle cx="32" cy="12" r="3.4" fill="#ffe08a"/><circle cx="53" cy="18" r="3.4" fill="#ffe08a"/></svg><div class="as-title">${L('Добро пожаловать, админ', 'Welcome, admin')}<span>${esc(Acc.username || 'admin')}</span></div><div class="as-hint">${L('Админ-панель и «Получить номер» — вверху меню.', 'The admin panel and Get plate are at the top of the menu.')}</div>`;
   const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 520); };
   d.addEventListener('click', close);
   document.body.appendChild(d);
-  setTimeout(close, 4200);
+  setTimeout(close, 5200);
 }
 /** "write the plate you want": Azerbaijan 10-PA-100, Kazakhstan 777ABC02, Russia А777АА77 (Latin look-alikes accepted) */
 const LAT2CYR = { A: 'А', B: 'В', E: 'Е', K: 'К', M: 'М', H: 'Н', O: 'О', P: 'Р', C: 'С', T: 'Т', Y: 'У', X: 'Х' };
@@ -4561,12 +4583,7 @@ UI.screens.admin = {
     if (!isAdmin()) return `<div class="card center"><p class="muted">${L('Только для администратора.', 'Administrators only.')}</p></div>`;
     return `<div class="card"><div class="gold-txt" style="font-weight:800;font-size:19px;letter-spacing:.03em">👑 ${L('Добро пожаловать, админ!', 'Welcome, admin!')}</div>
       <div class="setrow" style="margin-top:6px"><span class="lbl">${L('Золотые обои админа', 'Admin gold wallpaper')}</span><label class="switch"><input type="checkbox" ${G.set.adminBg !== false ? 'checked' : ''} data-chg="setBool" data-k="adminBg"><i></i></label></div></div>
-      <div class="card"><div style="font-weight:700;font-size:16px">✨ ${L('Получить любой номер', 'Get any plate')}</div>
-      <p class="muted small" style="margin:6px 0 10px">${L('Впишите номер, который хотите, — он появится в вашем Сейфе. Азербайджан: 10-PA-100, Казахстан: 777ABC02, Россия: А777АА77.', 'Type the plate you want and it goes to your Safe. Azerbaijan: 10-PA-100, Kazakhstan: 777ABC02, Russia: А777АА77.')}</p>
-      <input type="text" class="inp" id="admMk" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="10-PA-100" style="width:100%;text-transform:uppercase;letter-spacing:.08em">
-      <div id="admMkPrev" style="margin-top:10px"></div>
-      <div class="btns mt"><button class="btn gold" id="admMkGo" data-act="admMake" disabled>${L('Получить номер', 'Get this plate')}</button></div>
-      <div id="admMkRes"></div></div>
+      <div class="btns" style="margin:0 0 12px"><button class="btn gold" data-act="nav" data-to="getplate">✨ ${L('Получить любой номер', 'Get any plate')}</button></div>
       <div class="card"><div style="font-weight:700;font-size:16px">🎁 ${L('Отправить номер игроку', 'Send a plate to a player')}</div>
       <p class="muted small" style="margin:6px 0 10px">${L('Отправьте номер другому игроку: он исчезнет из вашего аккаунта и появится в Сейфе получателя.', 'Send a plate to another player: it leaves your account and appears in the recipient\'s Safe.')}</p>
       <input type="text" class="inp" id="admTo" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${L('Ник игрока (например, Mehdi)', 'Player username (e.g. Mehdi)')}" value="${esc(ADM.to)}" style="width:100%">
@@ -4578,11 +4595,28 @@ UI.screens.admin = {
   },
   after() {
     if (!isAdmin()) return;
-    const to = $('#admTo'), q = $('#admQ'), mk = $('#admMk');
-    if (mk) mk.addEventListener('input', admMkPaint);
+    const to = $('#admTo'), q = $('#admQ');
     if (to) to.addEventListener('input', () => { ADM.to = to.value; admSync(); });
     if (q) q.addEventListener('input', () => { ADM.q = q.value; admPaint(); });
     admPaint();
+  },
+};
+UI.screens.getplate = {
+  title: () => '✨ ' + t('m_getplate'),
+  render() {
+    if (!isAdmin()) return `<div class="card center"><p class="muted">${L('Только для администратора.', 'Administrators only.')}</p></div>`;
+    return `      <div class="card"><div style="font-weight:700;font-size:16px">✨ ${L('Получить любой номер', 'Get any plate')}</div>
+      <p class="muted small" style="margin:6px 0 10px">${L('Впишите номер, который хотите, — он появится в вашем Сейфе. Азербайджан: 10-PA-100, Казахстан: 777ABC02, Россия: А777АА77.', 'Type the plate you want and it goes to your Safe. Azerbaijan: 10-PA-100, Kazakhstan: 777ABC02, Russia: А777АА77.')}</p>
+      <input type="text" class="inp" id="admMk" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="10-PA-100" style="width:100%;text-transform:uppercase;letter-spacing:.08em">
+      <div id="admMkPrev" style="margin-top:10px"></div>
+      <div class="btns mt"><button class="btn gold" id="admMkGo" data-act="admMake" disabled>${L('Получить номер', 'Get this plate')}</button></div>
+      <div id="admMkRes"></div></div>`;
+  },
+  after() {
+    if (!isAdmin()) return;
+    const mk = $('#admMk');
+    if (mk) mk.addEventListener('input', admMkPaint);
+    admMkPaint();
   },
 };
 UI.act.admMake = async () => {
@@ -4608,6 +4642,8 @@ UI.act.admMake = async () => {
     if (kept && !Acc.err && !Acc.offline) { try { await Acc.rpc('ack_gifts', { p_ids: [r.id] }); } catch (e) { /* delivered again later, de-duplicated by id */ } }
     Sound.levelUp && Sound.levelUp(); vib(30);
     say('✓ ' + L('Номер в вашем Сейфе: ', 'In your Safe: ') + esc(plateText(p)), true);
+    const rr = $('#admMkRes');
+    if (rr) rr.insertAdjacentHTML('beforeend', '<div style="margin-top:8px">' + admRow({ id: -1, p, t: it.t, r: it.r }).replace('data-act="admPick"', '').replace('<i class="ck"></i>', '') + '</div><div class="btns"><button class="btn ghost" data-act="nav" data-to="safe">' + L('Открыть Сейф', 'Open the Safe') + '</button></div>');
     toast('✨ ' + L('Получен номер ', 'You got ') + '<b>' + esc(plateText(p)) + '</b>', { icon: IC.star, color: '#e6a817' });
     if (inp) inp.value = '';
     updateHud(); dirty(); admPaint();
@@ -4637,7 +4673,7 @@ UI.act.admSend = () => {
       ADM.sel = null; save(); updateHud(); dirty();
       Sound.levelUp && Sound.levelUp(); vib(30);
       msg('✓ ' + L('Отправлено: ', 'Sent: ') + esc(plateText(it.p)) + ' → ' + esc(r.username), true);
-      toast('🎁 ' + L('Номер отправлен игроку ', 'Plate sent to ') + '<b>' + esc(r.username) + '</b>', { icon: IC.check, color: '#1f7a45' });
+      toast('🎁 ' + L('Номер отправлен игроку ', 'Plate sent to ') + '<b>' + nameHtml(r.username) + '</b>', { icon: IC.check, color: '#1f7a45' });
       admPaint();
       Acc.pushNow();
     } catch (e) {
@@ -4958,7 +4994,7 @@ const Acc = {
         const shown = fresh.filter(f => now.has(f.it.gid));
         if (shown.length) {
           try { Sound.levelUp && Sound.levelUp(); } catch (e) { /* ignore */ } vib(40);
-          if (shown.length <= 2) shown.forEach(f => toast('🎁 <b>' + esc(f.from) + '</b> ' + L('отправил вам номер: ', 'sent you a plate: ') + esc(plateText(f.it.p)), { icon: IC.star, color: '#e6a817', ms: 5200 }));
+          if (shown.length <= 2) shown.forEach(f => toast('🎁 <b>' + nameHtml(f.from) + '</b> ' + L('отправил вам номер: ', 'sent you a plate: ') + esc(plateText(f.it.p)), { icon: IC.star, color: '#e6a817', ms: 5200 }));
           else toast('🎁 ' + L('Получено номеров: ', 'Plates received: ') + shown.length + ' · ' + L('смотрите в Сейфе', 'see your Safe'), { icon: IC.star, color: '#e6a817', ms: 5200 });
           updateHud(); dirty(); try { UI.refresh(); } catch (e) { /* ignore */ }
         }
@@ -5259,7 +5295,7 @@ const AccScreen = {
     }
     const mail = Acc.email(), pend = Acc.pendingEmail();
     const status = Acc.busy ? L('сохранение…', 'saving…') : Acc.offline ? L('офлайн', 'offline') : Acc.lastAt ? new Date(Acc.lastAt).toLocaleTimeString(en ? 'en-GB' : 'ru-RU') : L('всё сохранено', 'up to date');
-    return `<div class="card row"><div class="avatar">${esc((Acc.username || '?').charAt(0).toUpperCase())}</div><div style="flex:1;min-width:0"><b id="accName"></b><div class="muted small">${L('Аккаунт QE Nomer', 'QE Nomer account')}</div></div></div>
+    return `<div class="card row"><div class="avatar ${isAdminName(Acc.username) ? 'av-gold' : 'av-silver'}">${esc((Acc.username || '?').charAt(0).toUpperCase())}</div><div style="flex:1;min-width:0"><b id="accName"></b><div class="muted small">${L('Аккаунт QE Nomer', 'QE Nomer account')}</div></div></div>
       <div class="card"><div class="kv"><span>${L('Облачное сохранение', 'Cloud save')}</span><span class="tag ${Acc.offline ? '' : 'gold'}">${Acc.offline ? L('Офлайн', 'Offline') : L('Вкл.', 'On')}</span></div>
         <div class="kv"><span>${L('Последнее сохранение', 'Last saved')}</span><span>${status}</span></div>
         ${Acc.err ? `<p class="small" style="color:#e5484d;margin:6px 2px">${esc(Acc.err)}</p>` : ''}
@@ -5273,7 +5309,7 @@ const AccScreen = {
       <div class="card"><div class="btns"><button class="btn ghost" data-act="accPass">${L('Сменить пароль', 'Change password')}</button><button class="btn red" data-act="accOut">${L('Выйти из аккаунта', 'Log out')}</button></div></div>`;
   },
   after() {
-    const n = $('#accName'); if (n) n.textContent = Acc.username || L('Игрок', 'Player');
+    const n = $('#accName'); if (n) { n.textContent = Acc.username || L('Игрок', 'Player'); n.className = isAdminName(Acc.username) ? 'nm-gold' : 'nm-silver'; n.style.fontSize = '20px'; }
     const m = $('#accMail'); if (m) m.textContent = Acc.email();
     const p = $('#accPend'); if (p) p.textContent = Acc.pendingEmail();
   },
