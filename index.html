@@ -448,7 +448,7 @@ function pvt(obj, source, isEstimate) {
 
 const CONFIG = {
   version: '1.0.0',
-  calibVersion: 8,           // bump to force recalibration of cached thresholds
+  calibVersion: 9,           // bump to force recalibration of cached thresholds
   saveKey: 'plateBaron.v1',
   // online accounts (Supabase). Empty url/key = accounts off (claude.ai build).
   backend: { url: "https://znmvwvtpxwlznbwubyaz.supabase.co", key: "sb_publishable_hYv-B3oSLhkBtRU9BGzDKw_eWM4xllS", fn: 'account', lib: 'vendor/supabase.js', placeholder: 'players.qe-nomer.invalid' },
@@ -717,8 +717,9 @@ const CONFIG = {
     ultraMin: 500000,                   // Legendary ≥ $100k, Ultra Legendary ≥ $500k (≤ $2M)
     odds: [0.65, 0.23, 0.09, 0.025, 0.005],   // per spin; last = Legendary 0.45 % + Ultra Legendary 0.05 %
     ultraShare: 0.0005,
-    yp: { share: { '10': 0.05, '90': 0.10, '99': 0.10 }, regions: ['10', '90', '99'], usd: 200000 },   // Road Police 10/90/99-YP: per-spin chance of each prefix (25% together, 10-YP the hardest), always exactly $200,000; no other YP region exists
-    ppShare: 0.10,                      // 10-PP: 10% per spin
+    yp: { share: { '10': 0.01, '90': 0.02, '99': 0.02 }, regions: ['10', '90', '99'], usd: 200000 },   // Road Police 10/90/99-YP: per-spin chance of each prefix (5% together, 10-YP the hardest), always exactly $200,000; no other YP region exists
+    ppShare: 0.05,                      // 10-PP: 5% per spin
+    pretty: [0, 0.3, 0.55, 0.85, 1],    // per tier: share of draws that use a beautiful number (001…009, 111…999, 100/200/300/500, 123/321); the rest get a random one, so beautiful numbers are rarer
     rareGov: { PA: 0.0003, AA: 0.0003 },   // per spin: the only government / presidential plates a spin can hand out (10-PA and 10-AA; 10-PM stays unobtainable; Road Police 10/90/99-YP has its own roll, see `yp`)
     pp: 150000,                         // 10-PP — fixed price, open to civilians
     gov: [2000000, 3500000],            // Governmental Legendary
@@ -1347,7 +1348,7 @@ function azDraw(rng, o) {
   const topReg = () => locked || AZ_BY_ID[pick(rng, ['10', '10', '10', '77', '88', '90', '99'])];
   const pairL = () => rng() < 0.2 ? (() => { const c = pick(rng, LET_AZ); return c + c; })() : pick(rng, A.specialLetters.concat(['AA', 'AA', 'AA']));
   const randL = () => randLetters(rng, LET_AZ, 2);
-  const hi = () => pick(rng, ['001', '002', '003', '004', '005', '006', '007', '008', '009', '111', '222', '333', '444', '555', '666', '777', '777', '888', '999', '100', '200', '300', '500', '123', '321']);
+  const hi = () => pick(rng, ['001', '002', '003', '004', '005', '006', '007', '008', '009', '111', '222', '333', '444', '555', '666', '777', '888', '999', '100', '200', '300', '500', '123', '321']);
   const f = 'az_civ';
   if (T >= 5) {   // Ultra Legendary: five matching digits (11-AA-111 … 99-AA-999) or a VIP combination
     if (!locked && rng() < 0.12) { const k = pick(rng, Object.keys(A.vip)); return { f, r: k.slice(0, 2), l: k.slice(2, 4), d: k.slice(4) }; }
@@ -1360,12 +1361,12 @@ function azDraw(rng, o) {
     if (rng() < 0.15 && reg.id[1] === '0') d = reg.id[0] + '00';
   } else if (T === 3) {   // Epic $25k–100k
     reg = anyReg(); const u = rng();
-    l = u < 0.55 ? pairL() : u < 0.7 ? 'AZ' : randL(); d = hi();
+    l = u < 0.55 ? pairL() : u < 0.7 ? 'AZ' : randL(); d = rng() < A.pretty[3] ? hi() : randDigits(rng, 3);
     if (rng() < 0.2 && reg.id[1] === '0') d = reg.id[0] + '00';
   } else if (T === 2) {   // Rare $5k–25k
-    reg = anyReg(); l = rng() < 0.3 ? pairL() : randL(); d = rng() < 0.85 ? hi() : randDigits(rng, 3);
+    reg = anyReg(); l = rng() < 0.3 ? pairL() : randL(); d = rng() < A.pretty[2] ? hi() : randDigits(rng, 3);
   } else if (T === 1) {   // Uncommon $1k–5k
-    reg = anyReg(); l = rng() < 0.4 ? pairL() : randL(); d = rng() < 0.5 ? hi() : randDigits(rng, 3);
+    reg = anyReg(); l = rng() < 0.4 ? pairL() : randL(); d = rng() < A.pretty[1] ? hi() : randDigits(rng, 3);
   } else { reg = anyReg(); l = randL(); d = randDigits(rng, 3); }
   if (reg.id === '10' && l === 'AA') l = 'BB';
   return { f, r: reg.id, l, d };
@@ -2243,7 +2244,7 @@ function sampleTierAZ(k, rng, lock) {
 
 /** one real spin: tier roll → plate (RU civilian may roll an illegal plate) */
 function spinPlate(f, rng, lock) {
-  if (f === 'az_civ') {   // dedicated rolls first: 10-PA / 10-AA (0.03% each), 10-PP (10%), 10-YP (5%), 90-YP (10%), 99-YP (10%); under a region lock only that region's plates can roll
+  if (f === 'az_civ') {   // dedicated rolls first: 10-PA / 10-AA (0.03% each), 10-PP (5%), 10-YP (1%), 90-YP (2%), 99-YP (2%); under a region lock only that region's plates can roll
     let u = rng();
     for (const [l, r, w] of azSpinTable()) {
       if (lock && lock !== r) continue;
@@ -5561,7 +5562,7 @@ function runSelfTests(opts) {
     const a = analyze(parsePlate('az_civ', s));
     ok('AZ класс', s, a.azc === cls, a.azc + ' (ожидалось ' + cls + ')' + (a.inf ? ' · ∞' : ''));
   }
-  {   // Road Police 10-YP / 90-YP / 99-YP (5 / 10 / 10 % per spin) and 10-PP (10 %): own rolls, fixed prices, own categories
+  {   // Road Police 10-YP / 90-YP / 99-YP (1 / 2 / 2 % per spin, 5 % together) and 10-PP (5 %): own rolls, fixed prices, own categories
     const rng = makeRng(hashStr('az-yp-pp')); const N = 300000; const A = CONFIG.az;
     const byReg = {}, ppReg = {}; let ypN = 0, ppN = 0, bad = 0, leg = 0, inf = 0, tier4 = 0, wrongReg = 0, badPP = 0;
     for (let i = 0; i < N; i++) {
@@ -5580,14 +5581,19 @@ function runSelfTests(opts) {
     }
     const near = (n, share) => Math.abs(n / N - share) <= Math.max(0.003, 4 * Math.sqrt(share * (1 - share) / N));
     ok('AZ', 'YP: только 10/90/99, ровно $200 000, категория Road Police, не Legendary и не ∞', wrongReg === 0 && bad === 0 && leg === 0 && inf === 0 && tier4 === 0 && Object.keys(byReg).length === 3, ypN + ' шт. · ' + JSON.stringify(byReg));
-    ok('AZ', 'YP: шансы 10-YP 5% / 90-YP 10% / 99-YP 10% (10-YP самый редкий)', near(byReg['10'] || 0, A.yp.share['10']) && near(byReg['90'] || 0, A.yp.share['90']) && near(byReg['99'] || 0, A.yp.share['99']) && (byReg['10'] || 0) < (byReg['90'] || 0) && (byReg['10'] || 0) < (byReg['99'] || 0),
+    ok('AZ', 'YP: шансы 10-YP 1% / 90-YP 2% / 99-YP 2% (10-YP самый редкий, вместе 5%)', near(byReg['10'] || 0, A.yp.share['10']) && near(byReg['90'] || 0, A.yp.share['90']) && near(byReg['99'] || 0, A.yp.share['99']) && (byReg['10'] || 0) < (byReg['90'] || 0) && (byReg['10'] || 0) < (byReg['99'] || 0),
       ['10', '90', '99'].map(r => r + '-YP ' + fmtPct((byReg[r] || 0) / N)).join(' · '));
-    ok('AZ', '10-PP: 10% за прокрутку, только регион 10, ровно $150 000', near(ppN, A.ppShare) && badPP === 0 && Object.keys(ppReg).join() === '10', ppN + ' шт. = ' + fmtPct(ppN / N));
+    ok('AZ', '10-PP: 5% за прокрутку, только регион 10, ровно $150 000', near(ppN, A.ppShare) && badPP === 0 && Object.keys(ppReg).join() === '10', ppN + ' шт. = ' + fmtPct(ppN / N));
     const sp = analyze(parsePlate('az_civ', '10-YP-777')), z = analyze(parsePlate('az_civ', '10-YP-001'));
     ok('AZ', 'YP: фикс. цена важнее бонусов за цифры', sp.usd === 200000 && z.usd === 200000 && sp.azc === 'police' && !sp.inf && sp.tier !== 4, '10-YP-777 → ' + sp.usd + ' · 10-YP-001 → ' + z.usd + ' · ' + sp.azc);
     ok('AZ', 'YP в других регионах удалены (77-YP не существует, не выпадает, не создаётся)', !validPlate(parsePlate('az_civ', '77-YP-123')) && !validPlate(parsePlate('az_civ', '20-YP-500')) && validPlate(parsePlate('az_civ', '90-YP-123')), '');
     const mg = migrate({ v: 1, coll: [{ id: 1, p: { f: 'az_civ', r: '77', l: 'YP', d: '001' } }, { id: 2, p: { f: 'az_civ', r: '10', l: 'YP', d: '001' } }], safe: [{ id: 3, p: { f: 'az_civ', r: '77', l: 'YP', d: '777' } }], cars: [{ plate: 1 }], sel: { c: 'RU', type: { RU: 'civ', KZ: 'civ', AZ: 'civ' }, lock: {} } });
     ok('AZ', 'миграция удаляет YP чужих регионов из аккаунта', mg.coll.length === 1 && mg.coll[0].p.r === '10' && mg.safe.length === 0 && mg.cars[0].plate === null && mg._purged === 2, 'осталось в коллекции: ' + mg.coll.length);
+    {   // beautiful numbers are rarer: Uncommon / Rare / Epic draws use them only at CONFIG.az.pretty, the tier odds stay exact
+      const rr = makeRng(hashStr('az-pretty')); let trip = 0, n = 0;
+      for (let i = 0; i < 100000; i++) { const q = spinPlate('az_civ', rr, null); if (q.l === 'PP' || q.l === 'YP' || q.l === 'PA' || q.l === 'AA') continue; n++; if (q.d[0] === q.d[1] && q.d[1] === q.d[2]) trip++; }
+      ok('AZ', 'красивые номера реже (тройки ≈6%, раньше ≈9%)', trip / n < 0.085 && trip / n > 0.03, fmtPct(trip / n) + ' тройных цифр в обычных прокрутках');
+    }
     {   // no letter W in Azerbaijan
       const r3 = makeRng(hashStr('az-w')); let w = 0;
       for (let i = 0; i < 150000; i++) { const q = i % 3 ? spinPlate('az_civ', r3, null) : genPlate('az_civ', r3, { target: i % 6 === 0 ? 4 : 5 }); if (q.l.indexOf('W') >= 0) w++; }
