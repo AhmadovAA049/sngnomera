@@ -35,7 +35,7 @@
   --r: 14px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 15px; }
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 15px; }
 body { overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 input, select, textarea { font: inherit; color: inherit; }
@@ -99,7 +99,10 @@ h3 { margin: 18px 2px 10px; font-size: 13px; letter-spacing: .07em; text-transfo
 .dashes i { width: 13px; height: 4px; border-radius: 2px; background: #2c2e37; }
 .dashes i.on { background: var(--tc); box-shadow: 0 0 6px color-mix(in srgb, var(--tc) 60%, transparent); }
 .tier-card .price { margin-left: auto; font-weight: 800; font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.plate-wrap { width: 92%; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .6)); transform-origin: 50% 50%; }
+.plate-wrap { width: 92%; position: relative; isolation: isolate; transform-origin: 50% 50%; will-change: transform; }
+/* static shadow layer: a CSS filter on the wrapper was re-rasterised on every spin (slow on iPhone) */
+.plate-wrap::before { content: ''; position: absolute; left: 1%; top: 0; width: 98%; aspect-ratio: 520 / 112; border-radius: 2% / 9%; box-shadow: 0 12px 22px rgba(0, 0, 0, .6); z-index: -1; pointer-events: none; }
+.plate-wrap.ghost::before { opacity: .25; }
 .plate-wrap svg { width: 100%; height: auto; display: block; }
 .plate-wrap.pop { animation: pop .18s ease-out; }
 .plate-wrap.shake { animation: shake .5s ease-in-out; }
@@ -374,7 +377,7 @@ const SRC = {
   ru_listing: 'Конкретные объявления о продаже 2025–2026 (777nomera.ru, Авито)',
   ru_duty: 'Госпошлина за номерные знаки (НК РФ ст. 333.33)',
   kz_tax: 'Налоговый кодекс РК, ст. 667; МРП 2026 = 4 325 ₸',
-  az_market: 'ориентир — объявления о продаже номеров в Азербайджане',
+  az_market: 'autonet.az — 257 объявлений о продаже номеров, декабрь 2026 (медианы цен)',
   est: 'Оценка автора игры (открытого рынка или данных нет)',
   game: 'Игровой баланс (настраивается)',
 };
@@ -642,27 +645,26 @@ const CONFIG = {
 
   /* ---------- Azerbaijan (market estimates, prices in manat ₼) ---------- */
   az: {
-    letters: 'ABCDEFGHIJKLMNOPQRSTUVXYZ',
-    ordinary: pv(150, SRC.az_market, true),
-    // digit / letter components (₼), all estimates
-    v: { T777: 60000, TRIPLE: 15000, F001: 40000, FIRST_TEN: 15000, ROUND: 6000, TENS: 3000, MATCH_CODE: 4000, MIRROR: 1500, SEQUENCE: 2000, PAIR: 400, L_SAME2: 3000 },
+    letters: 'ABCDEFGHJKLMNOPQRSTUVWXYZ',
+    ordinary: pv(300, SRC.az_market, true),
+    // digit / letter components in ₼, from autonet.az asking prices (Dec 2026)
+    v: { T777: 18000, T111: 35000, TRIPLE: 8000, F001: 60000, FIRST_TEN: 20000, R100: 30000, ROUND: 9000, TENS: 5000, LOW: 2000,
+      MIRROR: 2000, SEQUENCE: 3000, S123: 15000, PAIR: 1500, MATCH_CODE: 3000, L_SAME2: 3000, L_AA: 30000 },
     side: 0.35,
-    fullMatchK: 2.2,                 // same letters + 777/111…/001…
-    prem777: { value: 500000, letters: 1.5, baku: 1.5 },   // every 777 number is premium (≈ $300k+)
-    code10: 1.4,                     // code 10 (Baku) is the most prestigious
-    regionMult: { baku: 1, city: 0.45, oth: 0.25 },
+    fullMatchK: 1.5,                 // same letters + 111…/777/001…
+    regionMult: { r10: 1.6, baku: 1.0, abs: 1.2, city: 0.8, oth: 0.7 },
     specialDigitDiv: 20000,
     special: [
-      { id: 'AZ_PA', letters: 'PA', home: ['10'], value: pv(8500000, SRC.est, true), away: 0.03, top: true,
+      { id: 'AZ_PA', letters: 'PA', home: ['10'], value: pv(1000000, SRC.est, true), away: 0.05, top: true,
         lore: ['Серия Аппарата Президента Азербайджанской Республики. Государственный номер — обычным гражданам не выдаётся, только высшим должностным лицам и Администрации Президента.',
           'Series of the Presidential Administration of the Republic of Azerbaijan. A state plate — never issued to ordinary citizens, only to top officials and the Presidential Administration.'] },
     ],
     // [code, ru, en, weight, class]; other codes 01–72 are shown as "Регион NN"
     regions: [
       ['10', 'Баку', 'Baku', 4, 'baku'], ['90', 'Баку', 'Baku', 3, 'baku'], ['99', 'Баку', 'Baku', 2.5, 'baku'], ['77', 'Баку', 'Baku', 2, 'baku'],
-      ['01', 'Абшерон', 'Absheron', 1.2, 'city'], ['20', 'Гянджа', 'Ganja', 1.2, 'city'], ['50', 'Сумгаит', 'Sumgait', 1.2, 'city'], ['85', 'Нахчыван', 'Nakhchivan', 0.8, 'city'],
+      ['01', 'Абшерон', 'Absheron', 1.2, 'abs'], ['20', 'Гянджа', 'Ganja', 1.2, 'city'], ['50', 'Сумгаит', 'Sumgait', 1.2, 'city'], ['85', 'Нахчыван', 'Nakhchivan', 0.8, 'city'],
     ],
-    otherCodes: 72, otherWeight: 0.2,
+    otherCodes: 99, otherWeight: 0.15,
   },
 
   /* generic minor-pattern weights used only for tier tie-breaks (unitless) */
@@ -726,7 +728,7 @@ const I18N = {
   ty_civ: ['Гражданский', 'Civilian'], ty_taxi: ['Такси', 'Taxi'], ty_police: ['Полиция', 'Police'], ty_mil: ['Военный', 'Military'],
   ty_dip: ['Дипломатический', 'Diplomatic'], ty_emb: ['Посольский', 'Embassy'],
   // patterns
-  p_TRIPLE: ['Три одинаковые цифры', 'Three identical digits'], p_FIRST_TEN: ['Первая десятка', 'First ten'],
+  p_TRIPLE: ['Три одинаковые цифры', 'Three identical digits'], p_LOW: ['Номер с нулём впереди', 'Leading zero'], p_L_AA: ['Буквы AA', 'Letters AA'], p_FIRST_TEN: ['Первая десятка', 'First ten'],
   p_ROUND: ['Ровная сотня', 'Round hundred'], p_TENS: ['Круглый десяток', 'Round ten'],
   p_MATCH_CODE: ['Цифры совпадают с регионом', 'Digits match the region'], p_MIRROR: ['Зеркальные цифры', 'Mirror digits'],
   p_SEQUENCE: ['Цифры подряд', 'Sequential digits'], p_PAIR: ['Две одинаковые цифры', 'Two identical digits'],
@@ -759,7 +761,7 @@ const I18N = {
   m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_promo: ['Промокод', 'Promo code'],
   // toasts
   t_unlocked: ['Открыто новое: {x}', 'Unlocked: {x}'], t_level: ['Уровень {n} · +{m}', 'Level {n} · +{m}'],
-  t_sold: ['Продано номеров: {n} на сумму {m}', 'Sold {n} {n:plate|plates} for {m}'], t_missed: ['Пропущен: {x}', 'Skipped: {x}'],
+  t_sold: ['Продано номеров: {n} на сумму {m}', 'Sold {n} {n:plate|plates} for {m}'], t_missed: ['В коллекции: {x} (пролистали быстро)', 'Added to collection: {x} (you tapped past it)'],
   t_fav: ['Номер мечты! {x} отправлен в сейф', 'Dream plate! {x} went to the safe'], t_ach: ['Достижение: {x}', 'Achievement: {x}'],
   t_quest: ['Задание выполнено: {x}', 'Quest complete: {x}'], t_lock_type: ['Откроется за {n} {n:номер|номера|номеров} ({c})', 'Unlocks after {n} {n:plate|plates} ({c})'],
   t_car: ['Новая машина в гараже: {x}', 'New car in the garage: {x}'], t_saved: ['Сохранение загружено', 'Save loaded'],
@@ -1425,8 +1427,16 @@ function bodyAZ(p) {
     `<circle cx="40.5" cy="28" r="4.4" fill="#fff"/><circle cx="42" cy="28" r="3.6" fill="#ef3340"/><path d="${star}Z" fill="#fff"/></g>`;
   const az = `<rect x="15" y="54" width="52" height="42" rx="6" fill="#f4f5f7" stroke="#8a8d93" stroke-width="1.4"/>` +
     `<text x="41" y="88" font-size="34" font-weight="600" text-anchor="middle" fill="${ink}" textLength="40" lengthAdjust="spacingAndGlyphs">AZ</text>`;
-  const main = [...seq(p.r, 72, 44, 6), G_(6), { dash: 1, h: 72, w: 30 }, G_(6), ...seq(p.l, 72, 48, 6), G_(6), { dash: 1, h: 72, w: 30 }, G_(6), ...seq(p.d, 72, 44, 6)];
-  return frameRect('white', ink) + `<g font-family="${FONT_EU}" font-weight="600" fill="${ink}">${flag}${az}${glyphs(main, 74, 512, 93)}</g>` + GLOSS;
+  // three text runs (code, letters, digits) + two dashes: far cheaper for Safari than 7 separately stretched glyphs
+  const fs = r1(72 / CAP), parts = [[p.r, 84], 26, [p.l, 92], 26, [p.d, 128]], gap = 10;
+  let total = 0; for (const it of parts) total += (typeof it === 'number' ? it : it[1]) + gap; total -= gap;
+  let x = 74 + (512 - 74 - total) / 2, out = '';
+  for (const it of parts) {
+    if (typeof it === 'number') out += `<rect x="${r1(x + it * 0.15)}" y="${r1(93 - 72 * 0.56)}" width="${r1(it * 0.7)}" height="${r1(72 * 0.13)}"/>`;
+    else out += `<text x="${r1(x)}" y="93" font-size="${fs}" textLength="${it[1]}" lengthAdjust="spacingAndGlyphs">${it[0]}</text>`;
+    x += (typeof it === 'number' ? it : it[1]) + gap;
+  }
+  return frameRect('white', ink) + `<g font-family="${FONT_EU}" font-weight="600" fill="${ink}">${flag}${az}${out}</g>` + GLOSS;
 }
 
 /** decorative band under the plate (calendar frames) */
@@ -1726,8 +1736,10 @@ function appraiseKZ(p, fast) {
 /* ---------- Azerbaijan ---------- */
 function azVal(id, d) {
   const V = CONFIG.az.v;
-  if (id === 'TRIPLE') return d === '777' ? V.T777 : V.TRIPLE;
+  if (id === 'TRIPLE') return d === '777' ? V.T777 : d === '111' ? V.T111 : V.TRIPLE;
   if (id === 'FIRST_TEN') return d === '001' ? V.F001 : V.FIRST_TEN;
+  if (id === 'ROUND') return d === '100' ? V.R100 : V.ROUND;
+  if (id === 'SEQUENCE') return d === '123' ? V.S123 : V.SEQUENCE;
   return V[id] || 0;
 }
 function azSpecial(l, code) {
@@ -1742,8 +1754,9 @@ function azSpecial(l, code) {
 function appraiseAZ(p, fast) {
   const A = CONFIG.az, d = p.d, l = p.l, sameL = l[0] === l[1];
   const comps = pats3(d, p.r).filter(id => id !== 'ZEROS').map(id => ({ id, v: azVal(id, d) }));
-  if (sameL) comps.push({ id: 'L_SAME2', v: A.v.L_SAME2 });
-  const reg = AZ_BY_ID[p.r], cls = reg ? reg.cls : 'oth';
+  if (d[0] === '0' && !comps.length) comps.push({ id: 'LOW', v: A.v.LOW });
+  if (sameL) comps.push({ id: 'L_SAME2', v: l === 'AA' ? A.v.L_AA : A.v.L_SAME2 });
+  const reg = AZ_BY_ID[p.r], cls = p.r === '10' ? 'r10' : reg ? reg.cls : 'oth';
   const special = azSpecial(l, p.r);
   const steps = [];
   let core = A.ordinary.value, kind = 'core', mainC = null, sideSum = 0;
@@ -1756,8 +1769,6 @@ function appraiseAZ(p, fast) {
   const lc = comps.find(c => c.id === 'L_SAME2');
   let fm = 0;
   if (big && lc) { fm = A.fullMatchK * (big.v + lc.v); if (fm > core) { core = fm; kind = 'full'; } }
-  let p777 = 0;
-  if (d === '777') { p777 = A.prem777.value * (sameL ? A.prem777.letters : 1); if (p777 > core) { core = p777; kind = 'p777'; } }
   const bestDigit = comps.filter(c => c.id !== 'L_SAME2').reduce((m, c) => Math.max(m, c.v), 0);
   let sp = 0;
   if (special) { sp = special.S * (1 + bestDigit / A.specialDigitDiv); if (sp > core) { core = sp; kind = 'special'; } }
@@ -1766,10 +1777,7 @@ function appraiseAZ(p, fast) {
       if (mainC && core > A.ordinary.value) { steps.push([t('d_main') + ': ' + patLabel(mainC.id), fmtLocal(mainC.v, 'AZN')]); if (sideSum) steps.push([t('d_side'), '+' + fmtLocal(A.side * sideSum, 'AZN')]); }
       else steps.push([isEn() ? 'Ordinary plate' : 'Обычный номер', fmtLocal(A.ordinary.value, 'AZN')]);
     } else if (kind === 'full') steps.push([patLabel('FULL_MATCH') + ': ' + fmtNum(A.fullMatchK, 1) + ' × (' + fmtInt(big.v) + ' + ' + fmtInt(lc.v) + ')', fmtLocal(fm, 'AZN')]);
-    else if (kind === 'p777') {
-      steps.push([isEn() ? 'Premium «777» number' : 'Премиальный номер «777»', fmtLocal(A.prem777.value, 'AZN')]);
-      if (sameL) steps.push([(isEn() ? 'Same letters' : 'Одинаковые буквы') + ' «' + l + '»', '×' + fmtNum(A.prem777.letters, 1)]);
-    } else {
+    else {
       steps.push([(special.home ? patLabel('SPECIAL') : patLabel('SPECIAL_AWAY')) + ' «' + special.s.letters + '»' + (special.home ? '' : ' × ' + fmtNum(special.s.away, 2)), fmtLocal(special.S, 'AZN')]);
       if (bestDigit) steps.push(['× (1 + ' + fmtInt(bestDigit) + ' / ' + fmtInt(A.specialDigitDiv) + ')', fmtLocal(sp, 'AZN')]);
     }
@@ -1778,9 +1786,7 @@ function appraiseAZ(p, fast) {
   if (kind === 'special' && special.s.top && special.home) {
     /* top state series at home: the region never discounts it */
   } else {
-    const rm = A.regionMult[cls];
-    let k = kind === 'p777' ? (cls === 'baku' ? A.prem777.baku : 1) : rm;
-    if (p.r === '10') k *= A.code10;
+    const k = A.regionMult[cls];
     price *= k;
     fast || steps.push([t('d_region') + ': ' + regionName(p) + ' (' + p.r + ')', '×' + fmtNum(k, 2)]);
   }
@@ -1975,7 +1981,7 @@ function regionCostFactor(f, lock) {
   if (!lock) return 1;
   if (!f.startsWith('ru_') || f === 'ru_mil') {
     if (f === 'az_civ') {
-      const A = CONFIG.az, rm = r => A.regionMult[r.cls] * (r.id === '10' ? A.code10 : 1);
+      const A = CONFIG.az, rm = r => A.regionMult[r.id === '10' ? 'r10' : r.cls];
       const avg = AZ_REG.reduce((t, r) => t + r.w * rm(r), 0) / AZ_REG.reduce((t, r) => t + r.w, 0);
       const r = AZ_BY_ID[lock];
       return r ? rm(r) / avg : 1;
@@ -4036,7 +4042,7 @@ function patternsHtml() {
     <h3>${isEn() ? 'Moscow code multipliers' : 'Множители кодов Москвы'}</h3><div class="card tight">${Object.keys(cm).map(k => `<div class="kv"><span>${k}</span><span>×${fmtNum(cm[k].value, 2)}${cm[k].isEstimate ? ' *' : ''}</span></div>`).join('')}</div>
     <h3>${isEn() ? 'Region multipliers' : 'Множители регионов'}</h3><div class="card tight">${Object.keys(R.regionMult).map(k => `<div class="kv"><span>${{ msk: 'Москва', spb: 'Санкт-Петербург', che: 'Чечня', mo: 'Московская обл.', south: 'Краснодар, Дагестан, Ингушетия, КБР, С. Осетия', mil: 'Регионы-миллионники', oth: 'Остальные', new: 'Регионы с 2022 г.' }[k]}</span><span>×${fmtNum(R.regionMult[k].value, 2)}${R.regionMult[k].isEstimate ? ' *' : ''}</span></div>`).join('')}</div>
     <h3>${t('c_KZ')} · ${isEn() ? 'official, × MCI' : 'официально, × МРП'} (${fmtInt(K.mrp)} ₸)</h3><div class="card tight">${Object.keys(K.k).map(k => `<div class="kv"><span>${k}</span><span>${fmtNum(K.k[k], K.k[k] % 1 ? 1 : 0)} → ${fmtInt(Math.round(K.k[k] * K.mrp))} ₸</span></div>`).join('')}</div>
-    <h3>${t('c_AZ')} · ${isEn() ? 'estimates' : 'оценка'} (₼)</h3><div class="card tight">${[[isEn() ? 'Ordinary' : 'Обычный', CONFIG.az.ordinary.value], ['777', CONFIG.az.prem777.value], ['001', CONFIG.az.v.F001], ['111…999', CONFIG.az.v.TRIPLE], ['002–009', CONFIG.az.v.FIRST_TEN], ['100…900', CONFIG.az.v.ROUND], ['AA, BB…', CONFIG.az.v.L_SAME2], ['10-PA-…', CONFIG.az.special[0].value.value]].map(([n, v]) => `<div class="kv"><span>${n}</span><span>${fmtInt(v)} ₼ *</span></div>`).join('')}</div>`;
+    <h3>${t('c_AZ')} · autonet.az (₼)</h3><div class="card tight">${[[isEn() ? 'Ordinary' : 'Обычный', CONFIG.az.ordinary.value], ['001', CONFIG.az.v.F001], ['002–009', CONFIG.az.v.FIRST_TEN], ['111', CONFIG.az.v.T111], ['777', CONFIG.az.v.T777], ['222…999', CONFIG.az.v.TRIPLE], ['100', CONFIG.az.v.R100], ['200…900', CONFIG.az.v.ROUND], ['123', CONFIG.az.v.S123], ['0xx', CONFIG.az.v.LOW], ['AA', CONFIG.az.v.L_AA], ['BB, CC…', CONFIG.az.v.L_SAME2], [isEn() ? 'Code 10' : 'Код 10', '×' + CONFIG.az.regionMult.r10], ['10-PA-…', CONFIG.az.special[0].value.value]].map(([n, v]) => `<div class="kv"><span>${n}</span><span>${typeof v === 'string' ? v : fmtInt(v) + ' ₼'}</span></div>`).join('')}</div>`;
 }
 
 /* ---------- stats ---------- */
@@ -4889,9 +4895,9 @@ const TEST_ANCHORS = {
     ['Е248ВК 80', 3000, 0.3],
   ],
   kz: [['777 AAA 02', 1232625], ['001 ABC 01', 986100], ['222 ABC 17', 592525], ['077 ABC 09', 246525], ['101 ABC 05', 64875], ['482 ABC 10', 12110], ['482 AAA 10', 246525]],
-  // Azerbaijan (₼, estimates)
-  az: [['10-PA-100', 11050000, 0.02], ['10-AA-777', 1575000, 0.02], ['90-AA-777', 1125000, 0.02], ['20-KM-777', 500000, 0.02],
-    ['10-BC-001', 56000, 0.02], ['45-BK-482', 150, 0.02], ['50-AA-111', 17820, 0.02]],
+  // Azerbaijan: real autonet.az asking prices (Dec 2026), ±50% (asking prices are noisy); last two are fixed game anchors
+  az: [['01-QO-001', 80000, 0.5], ['01-TT-111', 78000, 0.5], ['10-WX-100', 65000, 0.5], ['10-MT-002', 55000, 0.5], ['90-AS-111', 33000, 0.5],
+    ['77-YG-777', 26000, 0.5], ['10-GD-777', 25000, 0.5], ['10-RY-123', 25000, 0.5], ['10-PA-100', 2500000, 0.02], ['45-BK-482', 300, 0.02]],
 };
 
 function runSelfTests(opts) {
@@ -5002,6 +5008,10 @@ function boot() {
     Wide.init();
     // never let the game column scroll sideways (focus inside an off-screen panel can do that)
     app.addEventListener('scroll', () => { if (app.scrollLeft || app.scrollTop) app.scrollLeft = app.scrollTop = 0; });
+    // iOS Safari ignores user-scalable=no: block pinch / double-tap zoom, which shifted the page sideways
+    for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+    document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
     updateHud();
     requestAnimationFrame(autoLoop);
     checkAch();
