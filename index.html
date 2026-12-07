@@ -958,6 +958,16 @@ function tr(pair) { return Array.isArray(pair) ? pair[isEn() ? 1 : 0] : pair; }
 function tierName(i) { return t('tier_' + CONFIG.tiers[i].id); }
 function patLabel(id) { return t('p_' + id); }
 
+/* ---------- creator account: unlimited money and gems, room for every plate (only the account «Ahmadov») ---------- */
+const CREATOR_USER = 'ahmadov', CREATOR_RUB = 1e15, CREATOR_TOK = 1e9;
+function isCreator() { try { return !!(Acc && Acc.user && String(Acc.username || '').toLowerCase() === CREATOR_USER); } catch (e) { return false; } }
+/** the balance never runs out: topped up before every spin, save and screen update */
+function creatorTopUp() {
+  if (!G || !isCreator()) return;
+  if (G.rub < CREATOR_RUB / 2) G.rub = CREATOR_RUB;
+  if (G.tok < CREATOR_TOK / 2) G.tok = CREATOR_TOK;
+}
+
 /* ---------- Azerbaijan: rarity classes beyond the five tiers ---------- */
 const AZ_CLS = { ultra: { color: '#ff4f9a' }, gov: { color: '#3db2ff' }, pres: { color: '#ffcc33' } };
 /** rarity name / colour of an analysed plate: Ultra Legendary, Governmental and Presidential Legendary have their own */
@@ -2270,6 +2280,7 @@ function save() {
 function saveNow() {
   clearTimeout(_saveTimer); _saveTimer = null;
   if (!G) return;
+  creatorTopUp();
   G.lastSeen = Date.now();
   try { localStorage.setItem(CONFIG.saveKey, JSON.stringify(G)); } catch (e) { /* quota */ }
   if (typeof Cloud !== 'undefined') Cloud.schedule();
@@ -2353,8 +2364,8 @@ function spinCost(f, lock) {
   return rounded * rate;
 }
 function xpNeed(level) { return Math.round(CONFIG.economy.xpBase * Math.pow(CONFIG.economy.xpGrowth, level - 1)); }
-function collCap() { return CONFIG.economy.collCaps[G.capI]; }
-function safeCap() { return CONFIG.economy.safeCaps[G.safeI]; }
+function collCap() { const c = CONFIG.economy.collCaps[G.capI]; return isCreator() ? Math.max(c, 1000) : c; }
+function safeCap() { const c = CONFIG.economy.safeCaps[G.safeI]; return isCreator() ? Math.max(c, 1000) : c; }
 function clickerCost() { const c = CONFIG.economy.clicker; return c.first + c.step * G.clicker; }
 function collValue() { let s = 0; for (const it of G.coll) s += it.r; for (const it of G.safe) s += it.r; return s; }
 function sellValue(it, noComm) { return noComm ? it.r : it.r * (1 - CONFIG.economy.commission); }
@@ -2496,6 +2507,7 @@ function sellOneNoComm(it) {
 /* ---------- spin flow ---------- */
 /** returns null if OK, otherwise a reason: 'money' | 'full' */
 function spinBlocker(f) {
+  creatorTopUp();
   const cost = spinCost(f);
   if (G.coll.length >= collCap() && !asCanMakeRoom()) return 'full';
   if (G.rub < cost) {
@@ -3227,8 +3239,9 @@ function updateHud() {
   if (!G || !$('#gen')) return;
   const cur = curCur(), f = curFmt();
   $('#loginChip').hidden = !(Acc.enabled && !Acc.user);
-  $('#bal').textContent = fmtMoney(G.rub, cur);
-  $('#tok').textContent = fmtInt(G.tok);
+  creatorTopUp();
+  $('#bal').textContent = isCreator() ? '∞' : fmtMoney(G.rub, cur);
+  $('#tok').textContent = isCreator() ? '∞' : fmtInt(G.tok);
   $('#lvlN').textContent = t('pr_level', { n: G.level });
   $('#lvlBar').style.width = Math.min(100, (G.xp / xpNeed(G.level)) * 100) + '%';
   $('#lvlXp').textContent = fmtInt(G.xp) + ' / ' + fmtInt(xpNeed(G.level));
