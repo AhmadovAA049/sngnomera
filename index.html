@@ -1816,7 +1816,7 @@ const PRICE_OVERRIDE = {
   'ru_civ:А999АА999': { usd: 3500000, ru: 'Именной коллекционный номер', en: 'Named collector plate' },
   'kz_civ:777ABL07': { usd: 3000000, ru: 'Именной коллекционный номер', en: 'Named collector plate' },
   'az_civ:90ZZ900': { usd: 120000, tier: 3, ru: 'Именной коллекционный номер', en: 'Named collector plate',
-    src: ['фиксированная коллекционная цена (именной номер «Peyser»)', 'fixed collector price (named plate “Peyser”)'] },
+    src: ['фиксированная коллекционная цена', 'fixed collector price'] },
 };
 function analyze(p) {
   const mk = (typeof G !== 'undefined' && G && G.set) ? (G.set.mkKZ ? 'k' : '') + (G.lang || '') : '';
@@ -2123,7 +2123,10 @@ function stateHash(g) { return hashStr(stableStringify(g)).toString(16); }
 
 /** recompute tier & price of stored items (after config/calibration changes) */
 function refreshItems() {
-  for (const it of G.coll.concat(G.safe)) { const a = analyze(it.p); it.t = a.tier; it.r = a.rub; }
+  for (const it of G.coll.concat(G.safe)) {
+    if (it.p && it.p.nm === 'Peyser') delete it.p.nm; // the name was withdrawn from the promo plate; clear it from copies already redeemed
+    const a = analyze(it.p); it.t = a.tier; it.r = a.rub;
+  }
 }
 
 /* ---------- economy helpers ---------- */
