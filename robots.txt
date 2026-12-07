@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ahmadovaa049.github.io/qe-nomer/sitemap.xml
