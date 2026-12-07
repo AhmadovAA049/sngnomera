@@ -3204,6 +3204,7 @@ function spinBlocked(reason) {
 function labelsHtml(a, p, stagger, noRegion) {
   const lines = [];
   if (p.ill) lines.push(`<div class="ill-lbl">${patLabel('ILLEGAL')}</div>`);
+  if (typeof p.nm === 'string' && p.nm) lines.push(`<div class="sp-lbl">✦ «${esc(p.nm.slice(0, 24))}»</div>`); // named promo plate
   for (const id of a.labels) {
     if (id === 'SPECIAL' || id === 'SPECIAL_AWAY') lines.push(`<div class="sp-lbl">${patLabel(id)} «${esc(a.special.letters)}»</div>`);
     if (id === 'SPECIAL' && a.special.id === 'AZ_PA') lines.push(`<div class="sp-lbl">🏛 ${isEn() ? 'Presidential Administration · Republic of Azerbaijan' : 'Аппарат Президента · Азербайджанская Республика'}</div>`);
@@ -3429,6 +3430,7 @@ function itemRow(it, where) {
   if (it.p.ill) tags.push(`<span class="tag red">${t('d_illegal')}</span>`);
   if (a.special) tags.push(`<span class="tag gold">${esc(a.special.letters)}</span>`);
   if (it.p.nf) tags.push(`<span class="tag">${t('d_noflag')}</span>`);
+  if (typeof it.p.nm === 'string' && it.p.nm) tags.push(`<span class="tag" style="color:#f2b33d">✦ ${esc(it.p.nm.slice(0, 24))}</span>`);
   if (G.cars.some(c => c.plate === it.id)) tags.push(`<span class="tag on">${IC.car}</span>`);
   return `<div class="item ${CV.sel.has(it.id) ? 'sel' : ''}" style="--tc:${CONFIG.tiers[k].color}" data-act="itemTap" data-id="${it.id}" data-where="${where}">
     <div class="pl">${renderPlate(it.p, { frame: it.fr })}</div>
