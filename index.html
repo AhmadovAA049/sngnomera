@@ -31,8 +31,27 @@ input[type=text], input[type=number], input[type=search], input[type=password], 
   width: 100%; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: #121318; padding: 0 12px; outline: none; -webkit-user-select: text; user-select: text;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-#app { position: relative; max-width: 460px; height: 100%; height: 100dvh; margin: 0 auto; overflow: hidden; background: var(--bg); }
+#app { position: relative; max-width: 460px; height: 100%; height: 100dvh; margin: 0 auto; overflow: hidden; overflow: clip; background: var(--bg); }
 @media (min-width: 520px) { #app { border-left: 1px solid #16171c; border-right: 1px solid #16171c; box-shadow: 0 0 80px rgba(0,0,0,.5); } }
+/* laptop / desktop (landscape, 16:9 etc.): game on the left, menus in a panel on the right */
+body.wide { --pw: clamp(400px, 32vw, 540px); }
+body.wide #app { max-width: none; border: 0; box-shadow: none; }
+body.wide .gen { right: var(--pw); }
+body.wide .stage { padding: 0 32px; }
+body.wide .stage > * { max-width: min(760px, calc((100dvh - 330px) * 2.6)); }
+body.wide .tier-card { padding: 14px 20px; }
+body.wide .tier-card .price { font-size: 26px; }
+body.wide .labels { font-size: 15px; }
+body.wide .gen-top, body.wide .gen-bottom { padding-left: 24px; padding-right: 24px; }
+body.wide .gen-bottom { padding-bottom: 22px; }
+body.wide .gen-bottom .mid { max-width: 520px; margin: 0 auto; }
+body.wide .lvl { margin: 12px 24px 0; }
+body.wide .sheet { left: auto; width: var(--pw); transform: none; transition: none; border-left: 1px solid var(--border); box-shadow: -20px 0 60px rgba(0,0,0,.35); }
+body.wide .sheet.base .sh-head .back { display: none; }
+body.wide .toasts { right: var(--pw); }
+body.wide #menuBtn { display: none; }
+@media (min-width: 1500px) { body.wide .tiles { grid-template-columns: 1fr 1fr 1fr; } body.wide .tile.wide { grid-column: 1 / -1; } }
+.chip.login { background: var(--accent); border-color: var(--accent); color: #fff; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .small { font-size: 12.5px; }
@@ -2931,12 +2950,18 @@ const UI = {
   open(name, arg) { this.stack.push({ name, arg }); this.render(true); },
   replace(name, arg) { this.stack[this.stack.length - 1] = { name, arg }; this.render(true); },
   back() {
+    if (Wide.on && this.stack.length === 1 && this.stack[0].name === 'menu') return;
     const top = this.stack.pop();
     if (top && this.screens[top.name] && this.screens[top.name].leave) this.screens[top.name].leave();
     if (!this.stack.length) this.closeSheet(); else this.render(true);
   },
-  home() { while (this.stack.length) this.back(); },
-  closeSheet() { $('#sheet').classList.remove('open'); dirty(); },
+  home() { while (this.stack.length > this.base()) this.back(); if (Wide.on && !this.stack.length) this.closeSheet(); },
+  // on a wide screen the menu is always shown in the side panel and is the bottom of the stack
+  base() { return Wide.on && this.stack.length && this.stack[0].name === 'menu' ? 1 : 0; },
+  closeSheet() {
+    if (Wide.on) { this.stack = [{ name: 'menu' }]; this.render(true); dirty(); return; }
+    $('#sheet').classList.remove('open'); dirty();
+  },
   top() { return this.stack[this.stack.length - 1]; },
   render(fresh) {
     const top = this.top(); if (!top) return;
@@ -2949,9 +2974,31 @@ const UI = {
     body.scrollTop = fresh ? 0 : scroll;
     if (s.after) s.after(body, top.arg);
     $('#sheet').classList.add('open');
+    $('#sheet').classList.toggle('base', this.stack.length === 1 && top.name === 'menu');
   },
   refresh() { if (this.stack.length) this.render(false); },
-  onGen() { return !this.stack.length && !topModal(); },
+  onGen() { return (Wide.on || !this.stack.length) && !topModal(); },
+};
+
+/* ---------- layout: phone (narrow column) or laptop (wide, side panel) ---------- */
+const Wide = {
+  on: false,
+  mq: window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 5/4)'),
+  apply() {
+    const on = this.mq.matches;
+    if (on === this.on) return;
+    this.on = on;
+    document.body.classList.toggle('wide', on);
+    if (!$('#sheet')) return;
+    if (on && !UI.stack.length) UI.closeSheet();
+    else if (!on && UI.stack.length === 1 && UI.stack[0].name === 'menu') { UI.stack = []; UI.closeSheet(); }
+  },
+  init() {
+    const f = () => this.apply();
+    if (this.mq.addEventListener) this.mq.addEventListener('change', f); else this.mq.addListener(f);
+    window.addEventListener('resize', f);
+    f();
+  },
 };
 
 /* ---------- HUD ---------- */
@@ -2960,6 +3007,7 @@ function dirty() { if (!_hudRaf) _hudRaf = requestAnimationFrame(() => { _hudRaf
 function updateHud() {
   if (!G || !$('#gen')) return;
   const cur = curCur(), f = curFmt();
+  $('#loginChip').hidden = !(Acc.enabled && !Acc.user);
   $('#bal').textContent = fmtMoney(G.rub, cur);
   $('#tok').textContent = fmtInt(G.tok);
   $('#lvlN').textContent = t('pr_level', { n: G.level });
@@ -3065,6 +3113,7 @@ function buildShell() {
     <header class="gen-top">
       <button class="menu-btn" id="menuBtn" data-act="menu" aria-label="menu">${IC.menu}<span class="dot"></span></button>
       <div class="chips">
+        <button class="chip login" id="loginChip" data-act="accOpen" data-v="login" hidden>${L('Войти', 'Log in')}</button>
         <button class="chip num" data-act="nav" data-to="stats"><span id="bal">0</span></button>
         <button class="chip num" data-act="nav" data-to="upg"><span class="gem">◆</span><span id="tok">0</span></button>
       </div>
@@ -3094,7 +3143,7 @@ function buildShell() {
   <div id="toasts" class="toasts"></div>`;
 }
 
-UI.act.menu = () => UI.open('menu');
+UI.act.menu = () => { if (Wide.on) UI.home(); else UI.open('menu'); };
 UI.act.back = () => UI.back();
 UI.act['close-modal'] = el => closeModal(el.closest('.modal-back'));
 
@@ -4456,7 +4505,7 @@ const Acc = {
     checkAch(); localSave(); this.pushNow();
     return { items };
   },
-  repaint() { const top = UI.stack[UI.stack.length - 1]; if (top && top.name === 'account') UI.refresh(); },
+  repaint() { dirty(); const top = UI.stack[UI.stack.length - 1]; if (top && top.name === 'account') UI.refresh(); },
 };
 /** keep the language and settings, start the game over (used on logout / switching accounts) */
 function freshGame() {
@@ -4951,6 +5000,9 @@ function boot() {
     document.documentElement.lang = G.lang;
     buildShell();
     bindEvents();
+    Wide.init();
+    // never let the game column scroll sideways (focus inside an off-screen panel can do that)
+    app.addEventListener('scroll', () => { if (app.scrollLeft || app.scrollTop) app.scrollLeft = app.scrollTop = 0; });
     updateHud();
     requestAnimationFrame(autoLoop);
     checkAch();
