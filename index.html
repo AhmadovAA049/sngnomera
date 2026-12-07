@@ -4779,6 +4779,7 @@ const Acc = {
   },
   async redeem(code) {
     if (!this.user) return { err: 'login' };
+    try { await this.pull(); } catch (e) { /* offline: the call below reports it */ }   // never redeem on a stale copy: a save conflict would drop the plates but keep the code used
     let r;
     try { r = await this.rpc('redeem_promo', { p_code: code }); } catch (e) { return { err: 'network' }; }
     if (!r.ok) return { err: r.error };
