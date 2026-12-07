@@ -829,7 +829,7 @@ const I18N = {
   m_safe: ['Сейф', 'Safe'], m_garage: ['Гараж', 'Garage'], m_cases: ['Кейсы', 'Cases'], m_upg: ['Улучшения', 'Upgrades'],
   m_autosell: ['Автопродажа', 'Auto-sell'], m_fav: ['Избранные номера', 'Favourite plates'], m_buyback: ['Скупка', 'Buyback'],
   m_catalog: ['Каталог редкостей', 'Rarity catalogue'], m_stats: ['Статистика', 'Statistics'], m_ach: ['Достижения', 'Achievements'],
-  m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_promo: ['Промокод', 'Promo code'],
+  m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_admin: ['Админ', 'Admin'], m_promo: ['Промокод', 'Promo code'],
   // toasts
   t_unlocked: ['Открыто новое: {x}', 'Unlocked: {x}'], t_level: ['Уровень {n} · +{m}', 'Level {n} · +{m}'],
   t_sold: ['Продано номеров: {n} на сумму {m}', 'Sold {n} {n:plate|plates} for {m}'], t_missed: ['В коллекции: {x} (пролистали быстро)', 'Added to collection: {x} (you tapped past it)'],
@@ -960,6 +960,8 @@ function patLabel(id) { return t('p_' + id); }
 
 /* ---------- creator account: unlimited money and gems, room for every plate (only the account «Ahmadov») ---------- */
 const CREATOR_USER = 'ahmadov', CREATOR_RUB = 1e15, CREATOR_TOK = 1e9;
+/** UI gate only: the server (admins table) decides who may really use admin functions */
+function isAdmin() { try { return !!(Acc && Acc.user && Acc.admin); } catch (e) { return false; } }
 function isCreator() { try { return !!(Acc && Acc.user && String(Acc.username || '').toLowerCase() === CREATOR_USER); } catch (e) { return false; } }
 /** the balance never runs out: topped up before every spin, save and screen update */
 function creatorTopUp() {
@@ -3113,6 +3115,7 @@ function iconDefs() {
 }
 const TILE_ART = {
   account: '<path d="M18 46a12 12 0 01-1-24 16 16 0 0130-3 11 11 0 011 22z" fill="url(#ig-blue)"/><circle cx="32" cy="30" r="6" fill="#eaf2ff"/><path d="M22 46a10 8 0 0120 0z" fill="#eaf2ff"/><path d="M32 50v8M27 54l5 5 5-5" stroke="url(#ig-gold)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  admin: '<path d="M8 46L11 20l15 14 6-19 6 19 15-14 3 26z" fill="url(#ig-gold)"/><rect x="8" y="47" width="48" height="8" rx="3" fill="#c98512"/><circle cx="11" cy="18" r="3.4" fill="#ffe08a"/><circle cx="32" cy="12" r="3.4" fill="#ffe08a"/><circle cx="53" cy="18" r="3.4" fill="#ffe08a"/>',
   promo: '<path d="M6 20a4 4 0 014-4h44a4 4 0 014 4v6a6 6 0 000 12v6a4 4 0 01-4 4H10a4 4 0 01-4-4v-6a6 6 0 000-12z" fill="url(#ig-gold)"/><path d="M40 18v28" stroke="#8a5a0a" stroke-width="2" stroke-dasharray="3 3"/><text x="22" y="37" font-size="12" font-weight="900" text-anchor="middle" fill="#5a3a06" font-family="Inter,sans-serif">777</text><path d="M49 26l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff6d6"/>',
   gen: '<g transform="rotate(-9 32 34)"><rect x="5" y="22" width="54" height="22" rx="3.5" fill="url(#ig-white)" stroke="#121826" stroke-width="2"/><line x1="46" y1="24" x2="46" y2="42" stroke="#121826" stroke-width="1.5"/><text x="8" y="38.5" font-size="13" font-weight="800" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#121826" font-family="Inter,sans-serif">А777АА</text><rect x="48.5" y="35" width="8" height="5" fill="#0039a6"/></g><path d="M50 8l2.2 5 5 2.2-5 2.2L50 22l-2.2-4.6-5-2.2 5-2.2z" fill="url(#ig-gold)"/><circle cx="12" cy="13" r="2.2" fill="#9cc0ff"/>',
   quests: '<rect x="12" y="8" width="40" height="50" rx="6" fill="url(#ig-navy)"/><rect x="17" y="14" width="30" height="40" rx="3" fill="url(#ig-white)"/><rect x="24" y="5" width="16" height="8" rx="3" fill="url(#ig-steel)"/><path d="M21 25l3 3 5-6M21 37l3 3 5-6" stroke="#1f9a55" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="32" y="24" width="11" height="3" rx="1.5" fill="#9aa3b8"/><rect x="32" y="36" width="11" height="3" rx="1.5" fill="#9aa3b8"/><rect x="21" y="47" width="22" height="3" rx="1.5" fill="#c6ccd8"/>',
@@ -3321,7 +3324,7 @@ UI.screens.menu = {
       autosell: G.as.lvl ? G.as.lvl + '/10' : '', upg: '',
     };
     const red = { quests: claimable() > 0 };
-    return `<div class="tiles">${MENU.map(([id, key, wide]) => `
+    return `<div class="tiles">${(isAdmin() ? MENU.concat([['admin', 'm_admin']]) : MENU).map(([id, key, wide]) => `
       <button class="tile${wide ? ' wide' : ''}" data-act="nav" data-to="${id}">
         <svg class="ic" viewBox="0 0 64 64">${TILE_ART[id]}</svg>
         ${badges[id] ? `<span class="badge${red[id] ? ' red' : ''}">${badges[id]}</span>` : ''}
@@ -4451,6 +4454,95 @@ UI.act.promoGo = async () => {
   if (box2) box2.innerHTML = `<h3>${isEn() ? 'You got' : 'Вы получили'}</h3>` + res.items.map(it => `<div class="item" style="--tc:${CONFIG.tiers[it.t].color};cursor:default"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><b style="color:${CONFIG.tiers[it.t].color}">${tierName(it.t)}</b><div class="pr">${fmtShort(it.r)}</div></div></div>`).join('');
 };
 
+/* ---------- admin: send a plate to another player ----------
+   The right to do this is enforced on the server (admins table + admin_send_plate); this screen is only the form. */
+const ADM = { q: '', sel: null, to: '' };
+function removeItemEverywhere(id) {
+  for (const k of ['coll', 'safe']) { const i = G[k].findIndex(x => x.id === id); if (i >= 0) G[k].splice(i, 1); }
+  G.cars.forEach(c => { if (c.plate === id) c.plate = null; });
+  try { CV.sel.delete(id); } catch (e) { /* ignore */ }
+}
+function admItems() {
+  const norm = x => String(x).toUpperCase().replace(/[\s-]/g, '');
+  const q = norm(ADM.q);
+  const val = it => { const a = analyze(it.p); return a.inf ? 1e18 : (+it.r || 0); };
+  const all = G.coll.concat(G.safe).filter(it => !q || norm(plateText(it.p)).includes(q)).sort((a, b) => val(b) - val(a));
+  return { rows: all.slice(0, 40), total: all.length };
+}
+function admRow(it) {
+  const a = analyze(it.p);
+  return `<div class="item ${ADM.sel === it.id ? 'sel' : ''}" style="--tc:${rarityColor(a, it.t)}" data-act="admPick" data-id="${it.id}"><div class="pl">${renderPlate(it.p, { frame: it.fr })}</div><div class="meta"><div class="ct">${plateTypeName(it.p, a)}</div>${tierDashes(it.t)}<div class="pr">${priceText(a)}</div></div><i class="ck"></i></div>`;
+}
+function admSync() {
+  const it = ADM.sel != null ? findItem(ADM.sel) : null;
+  if (!it) ADM.sel = null;
+  const s = $('#admSel');
+  if (s) s.innerHTML = it
+    ? `<div class="muted small" style="margin-bottom:4px">${L('Выбран номер', 'Selected plate')}</div>${admRow(it).replace('data-act="admPick"', '')}`
+    : `<p class="muted small" style="margin:2px">${L('Выберите номер из списка ниже.', 'Pick a plate from the list below.')}</p>`;
+  const b = $('#admSend'); if (b) b.disabled = !(it && ADM.to.trim().length >= 3);
+}
+function admPaint() {
+  const box = $('#admList'); if (!box) return;
+  const { rows, total } = admItems();
+  box.innerHTML = rows.length
+    ? rows.map(admRow).join('') + (total > rows.length ? `<p class="muted small center" style="padding:8px">${L('Показано ', 'Showing ')}${rows.length} ${L('из', 'of')} ${total} — ${L('уточните поиск', 'refine the search')}</p>` : '')
+    : `<div class="empty">${t('c_empty')}</div>`;
+  admSync();
+}
+UI.screens.admin = {
+  title: () => '👑 ' + t('m_admin'),
+  render() {
+    if (!isAdmin()) return `<div class="card center"><p class="muted">${L('Только для администратора.', 'Administrators only.')}</p></div>`;
+    return `<div class="card"><div style="font-weight:700;font-size:17px">👑 ${L('Добро пожаловать, админ!', 'Welcome, admin!')}</div>
+      <p class="muted small" style="margin:6px 0 10px">${L('Отправьте номер другому игроку: он исчезнет из вашего аккаунта и появится в Сейфе получателя.', 'Send a plate to another player: it leaves your account and appears in the recipient\'s Safe.')}</p>
+      <input type="text" class="inp" id="admTo" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${L('Ник игрока (например, Mehdi)', 'Player username (e.g. Mehdi)')}" value="${esc(ADM.to)}" style="width:100%">
+      <input type="search" class="inp" id="admQ" placeholder="${L('Поиск номера (напр. 10-PA, 777)', 'Search plates (e.g. 10-PA, 777)')}" value="${esc(ADM.q)}" style="width:100%;margin-top:8px">
+      <div id="admSel" style="margin-top:10px"></div>
+      <div class="btns mt"><button class="btn gold" id="admSend" data-act="admSend" disabled>${L('Отправить', 'Send')}</button></div>
+      <div id="admRes"></div></div>
+      <div id="admList" class="selmode"></div>`;
+  },
+  after() {
+    if (!isAdmin()) return;
+    const to = $('#admTo'), q = $('#admQ');
+    if (to) to.addEventListener('input', () => { ADM.to = to.value; admSync(); });
+    if (q) q.addEventListener('input', () => { ADM.q = q.value; admPaint(); });
+    admPaint();
+  },
+};
+UI.act.admPick = el => { const id = +el.dataset.id; ADM.sel = ADM.sel === id ? null : id; admPaint(); };
+UI.act.admSend = () => {
+  if (!isAdmin()) return;
+  const to = ADM.to.trim(), it0 = ADM.sel != null ? findItem(ADM.sel) : null;
+  if (!it0 || to.length < 3) return;
+  const msg = (txt, ok) => { const r = $('#admRes'); if (r) r.innerHTML = `<p class="small" style="margin:10px 2px 0;color:${ok ? '#2fb36a' : '#e5484d'}">${txt}</p>`; };
+  confirmBox(L('Отправить номер <b>' + esc(plateText(it0.p)) + '</b> игроку <b>' + esc(to) + '</b>? Он будет удалён из вашего аккаунта.', 'Send plate <b>' + esc(plateText(it0.p)) + '</b> to <b>' + esc(to) + '</b>? It will be removed from your account.'), async () => {
+    const btn = $('#admSend'); if (btn) btn.disabled = true;
+    try {
+      await Acc.pull();   // never act on a stale copy of the account
+      const it = findItem(it0.id);
+      if (!it) { msg(L('Этого номера больше нет в вашем аккаунте.', 'That plate is no longer in your account.')); admPaint(); return; }
+      const r = await Acc.rpc('admin_send_plate', { p_username: to, p_item: { p: it.p } });
+      if (!r || !r.ok) {
+        Sound.error && Sound.error();
+        msg(r && r.error === 'no_user' ? L('Игрок «' + esc(to) + '» не найден.', 'Player “' + esc(to) + '” was not found.') : r && r.error === 'self' ? L('Нельзя отправить номер самому себе.', 'You cannot send a plate to yourself.') : L('Не удалось отправить номер.', 'The plate could not be sent.'));
+        admSync(); return;
+      }
+      removeItemEverywhere(it.id);   // the server holds the gift now: take the plate out of this account
+      ADM.sel = null; save(); updateHud(); dirty();
+      Sound.levelUp && Sound.levelUp(); vib(30);
+      msg('✓ ' + L('Отправлено: ', 'Sent: ') + esc(plateText(it.p)) + ' → ' + esc(r.username), true);
+      toast('🎁 ' + L('Номер отправлен игроку ', 'Plate sent to ') + '<b>' + esc(r.username) + '</b>', { icon: IC.check, color: '#1f7a45' });
+      admPaint();
+      Acc.pushNow();
+    } catch (e) {
+      msg(/forbidden/.test(e.message) ? L('Нет прав администратора.', 'You do not have admin rights.') : e.message === 'network' ? L('Нет связи с сервером.', 'No connection to the server.') : esc(e.message));
+      admSync();
+    }
+  }, { yes: L('Отправить', 'Send') });
+};
+
 /* ---------- cloud save (account) ----------
    Uses the account the player is signed into claude.ai with (people who signed up with
    Google use their Gmail account). The save lives in the player's private db subtree
@@ -4586,7 +4678,7 @@ UI.act.cloudSync = async () => { Cloud.lastJson = ''; await Cloud.push(); toast(
    device that holds an older revision, so money or plates can't be duplicated. */
 const L = (ru, en) => isEn() ? en : ru;
 const Acc = {
-  enabled: false, sb: null, user: null, username: '', rev: 0,
+  enabled: false, sb: null, user: null, username: '', rev: 0, admin: false, claiming: false, _loginWelcome: false,
   busy: false, pending: false, timer: 0, retry: 0, err: '', lastAt: 0, offline: false,
   GUEST_KEY: 'qeNomer.guest', DEV_KEY: 'qeNomer.device',
   revKey() { return 'qeNomer.rev.' + (this.user && this.user.id); },
@@ -4619,7 +4711,7 @@ const Acc = {
     });
     this.sb.auth.onAuthStateChange((ev, session) => {
       if (ev === 'PASSWORD_RECOVERY') { this.user = session && session.user; setTimeout(() => AuthUI.open('newpass'), 0); }
-      else if (ev === 'SIGNED_OUT' && this.user) { this.user = null; this.rev = 0; this.repaint(); }
+      else if (ev === 'SIGNED_OUT' && this.user) { this.user = null; this.rev = 0; this.admin = false; this.repaint(); }
       else if ((ev === 'USER_UPDATED' || ev === 'TOKEN_REFRESHED') && session) { this.user = session.user; this.repaint(); }
     });
     const { data } = await this.sb.auth.getSession();
@@ -4632,9 +4724,10 @@ const Acc = {
     }
     document.addEventListener('visibilitychange', () => {
       if (!this.user) return;
-      if (document.visibilityState === 'visible') this.pull(); else this.pushNow();
+      if (document.visibilityState === 'visible') this.pull().then(() => this.claimGifts()); else this.pushNow();
     });
     window.addEventListener('online', () => { if (this.user) this.pushNow(); });
+    setInterval(() => { if (this.user && !this.offline && document.visibilityState === 'visible') this.claimGifts(); }, 60000);   // plates sent by the admin arrive while playing
     return true;
   },
   isGuest() { try { return localStorage.getItem(this.GUEST_KEY) === '1'; } catch (e) { return false; } },
@@ -4679,6 +4772,7 @@ const Acc = {
     const r = await this.call('login', { username, password });
     await this.startSession(r);
     this.rev = 0;
+    this._loginWelcome = true;
     await this.afterLogin(false);
   },
   async requestReset(login) { await this.call('reset', { login }); },
@@ -4712,6 +4806,61 @@ const Acc = {
       await this.pushNow();
     }
     this.repaint();
+    await this.afterSync();
+  },
+  /** after every sign-in: find out whether this is the admin, then pick up plates sent to this account */
+  async afterSync() {
+    try { this.admin = !!(await this.rpc('is_admin')); } catch (e) { this.admin = false; }
+    if (this.admin) this.welcomeAdmin();
+    try { UI.refresh(); } catch (e) { /* ignore */ }
+    await this.claimGifts();
+  },
+  welcomeAdmin() {
+    let seen = false;
+    try { seen = !this._loginWelcome && sessionStorage.getItem('qeNomer.adminWelcome') === this.user.id; sessionStorage.setItem('qeNomer.adminWelcome', this.user.id); } catch (e) { /* ignore */ }
+    this._loginWelcome = false;
+    if (seen) return;
+    toast('<b>' + L('Добро пожаловать, админ!', 'Welcome, admin!') + '</b><div class="small" style="opacity:.8;margin-top:2px">' + L('Админ-панель — в меню.', 'The admin panel is in the menu.') + '</div>', { icon: IC.star, color: '#e6a817', ms: 6500 });
+    try { Sound.levelUp && Sound.levelUp(); } catch (e) { /* ignore */ }
+  },
+  /** plates the admin sent to this account: add them to the Safe, save, and only then confirm receipt to the server */
+  async claimGifts() {
+    if (!this.user || !this.sb || this.offline || this.claiming) return;
+    this.claiming = true;
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        let list;
+        try { list = await this.rpc('my_gifts'); } catch (e) { return; }
+        if (!Array.isArray(list) || !list.length) return;
+        for (let i = 0; i < 50 && this.busy; i++) await new Promise(r => setTimeout(r, 200));
+        const have = new Set(G.coll.concat(G.safe).map(i => i.gid).filter(Boolean));
+        const fresh = [];
+        for (const g of list) {
+          if (have.has(g.id)) continue;
+          const p0 = g.item && g.item.p;
+          let ok = false; try { ok = !!p0 && typeof p0 === 'object' && validPlate(p0); } catch (e) { ok = false; }
+          if (!ok) continue;   // unreadable gift stays on the server
+          const p = Object.assign({}, p0);
+          const it = newItem(p, analyze(p), 'promo'); it.gid = g.id;
+          G.safe.push(it); markFound(it); fresh.push({ it, from: g.from });
+        }
+        if (fresh.length) checkAch();
+        localSave();
+        await this.pushNow();   // the server must hold the plates before it is told they arrived
+        const now = new Set(G.coll.concat(G.safe).map(i => i.gid).filter(Boolean));
+        const done = list.filter(g => now.has(g.id));
+        if (!this.err && !this.offline && done.length) { try { await this.rpc('ack_gifts', { p_ids: done.map(g => g.id) }); } catch (e) { /* delivered again later, de-duplicated by id */ } }
+        const shown = fresh.filter(f => now.has(f.it.gid));
+        if (shown.length) {
+          try { Sound.levelUp && Sound.levelUp(); } catch (e) { /* ignore */ } vib(40);
+          if (shown.length <= 2) shown.forEach(f => toast('🎁 <b>' + esc(f.from) + '</b> ' + L('отправил вам номер: ', 'sent you a plate: ') + esc(plateText(f.it.p)), { icon: IC.star, color: '#e6a817', ms: 5200 }));
+          else toast('🎁 ' + L('Получено номеров: ', 'Plates received: ') + shown.length + ' · ' + L('смотрите в Сейфе', 'see your Safe'), { icon: IC.star, color: '#e6a817', ms: 5200 });
+          updateHud(); dirty(); try { UI.refresh(); } catch (e) { /* ignore */ }
+        }
+        if (done.length === list.length) return;   // everything is saved and confirmed
+        // a save conflict replaced the local copy: fetch the gifts again and retry
+      }
+    } finally { this.claiming = false; }
   },
   applyServer(state, rev, msg) {
     importSave(JSON.stringify(state), true);
@@ -4770,7 +4919,7 @@ const Acc = {
   async logout() {
     if (this.user) { try { await this.pushNow(); } catch (e) { /* ignore */ } }
     try { await this.sb.auth.signOut(); } catch (e) { /* ignore */ }
-    this.user = null; this.username = ''; this.rev = 0;
+    this.user = null; this.username = ''; this.rev = 0; this.admin = false;
     freshGame();
     UI.home(); updateHud(); dirty();
     AuthUI.open('login');
