@@ -499,7 +499,7 @@ function pvt(obj, source, isEstimate) {
 
 const CONFIG = {
   version: '1.0.0',
-  calibVersion: 13,           // bump to force recalibration of cached thresholds
+  calibVersion: 14,           // bump to force recalibration of cached thresholds
   saveKey: 'plateBaron.v1',
   // online accounts (Supabase). Empty url/key = accounts off (claude.ai build).
   backend: { url: "https://znmvwvtpxwlznbwubyaz.supabase.co", key: "sb_publishable_hYv-B3oSLhkBtRU9BGzDKw_eWM4xllS", fn: 'account', lib: 'vendor/supabase.js', placeholder: 'players.qe-nomer.invalid' },
@@ -527,10 +527,10 @@ const CONFIG = {
        market order (the better plate gets the higher price). The bands do not overlap, so a higher rarity is always worth clearly more:
        Common loses money, Uncommon roughly pays for the spin, a Rare is a real win (about 45 spins), Epic and Legendary are jackpots. */
     bands: [[0.4, 1.0], [1.3, 3.6], [18, 90], [140, 520], [700, 5600]],
-    spinUSD: { ru_civ: 2, kz_civ: 4, az_civ: 6, ru_taxi: 10, ru_police: 20, ru_mil: 35, ru_dip: 70, ru_emb: 140 },   // cheap spins (Dec 2026 economy: start $1,000 → ~$200k after an hour)   // price of one spin (level 1, no region lock)
+    spinUSD: { ru_civ: 12.5, kz_civ: 15, az_civ: 30, ru_taxi: 25, ru_police: 40, ru_mil: 60, ru_dip: 100, ru_emb: 175 },   // price of one spin: plates range from $5 (Common, 0.4 × $12.5) up to ~$1,000,000 (Legendary embassy, 5600 × $175)
     caseTargetEV: pv(1.25, SRC.game, true), // case price = expected market value of its contents / 1.25 (≈62% back in cash after commission)
     startUsd: 1000,
-    fixedScale: 0.012,              // fixed-price plates (10-PP, YP, AA, named collector plates) cost this share of their real price in the game — the same ratio as the spin prices (old AZ spin $500 → $6)                 // a new player starts with $1,000 and 0◆
+    fixedScale: 0.25,                // fixed-price plates (10-PP, YP, AA, named collector plates) cost a quarter of their real price in the game, so nothing goes above ~$1,000,000                 // a new player starts with $1,000 and 0◆
     levelRewardS: 10,               // × new level
     levelTokensEvery: 5, levelTokens: 25,
     xpBase: 100, xpGrowth: 1.5,
@@ -545,7 +545,7 @@ const CONFIG = {
     clicker: { max: 20, first: 100, step: 50 },
     autosellCosts: [25, 50, 100, 150, 200, 250, 300, 400, 500, 750],
     favSlotCost: 100, favMaxSlots: 5,
-    unlocks: { taxi: 3, police: 5, mil: 7, dip: 9, emb: 11 },   // player level
+    unlocks: { taxi: 3, police: 6, mil: 9, dip: 12, emb: 15 },   // player level
   },
 
   rates: { RUB: 1, KZT: 0.2, AZN: 47, USD: 80 },  // ₽ per 1 unit
@@ -775,7 +775,7 @@ const CONFIG = {
     ultraMin: 500000,                   // Legendary ≥ $100k, Ultra Legendary ≥ $500k (≤ $2M)
     odds: [0.7857, 0.2, 0.01, 0.0025, 0.0005],   // per spin, ordinary plates: Uncommon 1 in 5, Rare 1 in 100, Epic 1 in 400, Legendary 1 in 2,000 (incl. Ultra); Common is the rest after the special rolls below (they sum to 1)
     ultraShare: 0.00005,                       // Ultra Legendary: 10% of the Legendary share (1 in 20,000)
-    yp: { share: { '10': 0.0001, '90': 0.0003, '99': 0.0003 }, regions: ['10', '90', '99'], usd: 200000 },   // Road Police 10/90/99-YP: own roll per prefix (10-YP 1 in 10,000, 90-YP / 99-YP 1 in 3,333), always exactly $200,000, Epic, never Legendary or infinite; no other YP region exists
+    yp: { share: { '10': 0.00002, '90': 0.00005, '99': 0.00005 }, regions: ['10', '90', '99'], usd: 200000 },   // Road Police 10/90/99-YP: own roll per prefix (10-YP 1 in 50,000, 90-YP / 99-YP 1 in 20,000), always exactly $200,000, Epic, never Legendary or infinite; no other YP region exists
     ppShare: 0.0005,                    // 10-PP: own roll, 1 in 2,000 (Epic by value, fixed $150,000)
     pretty: [0, 0.3, 0.55, 0.85, 1],    // per tier: share of draws that use a beautiful number (001…009, 111…999, 100/200/300/500, 123/321); the rest get a random one, so beautiful numbers are rarer
     rareGov: { PA: 0.00005, AA: 0.00005 },   // Government = 10-AA + 10-PA, 1 in 10,000 together (10-PM stays unobtainable)
