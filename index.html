@@ -882,7 +882,15 @@ function azOwned(p) {
 }
 /** a spin never hands out an Azerbaijani plate that the account already owns (plates are unique) */
 function spinPlateUnique(f, rng, lock) {
-  if (f === 'az_civ' && isLegendUser()) {   // always a Legendary plate
+  if (f === 'az_civ' && isLegendUser()) {   // always a Legendary plate; sometimes a Governmental (10-AA / 10-PA) or Road Police (YP) plate instead
+    const u = rng(), kind = u < 0.12 ? 'AA' : u < 0.18 ? 'PA' : u < 0.40 ? 'YP' : '';
+    if (kind) {
+      const opts = azSpinTable().filter(([l, r]) => l === kind && (!lock || lock === r));
+      for (let i = 0; i < 30 && opts.length; i++) {
+        const [l, r] = opts[Math.floor(rng() * opts.length)], g = { f, r, l, d: randDigits(rng, 3) };
+        if (validPlate(g) && !azOwned(g)) return g;
+      }
+    }
     let q = null;
     for (let i = 0; i < 80; i++) { q = sampleTier(f, 4, rng, lock); if (q && analyze(q).tier === 4 && !azOwned(q)) return q; }
   }
