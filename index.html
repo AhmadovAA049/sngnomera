@@ -899,9 +899,10 @@ function patLabel(id) { return t('p_' + id); }
 const CREATOR_USER = 'ahmadov', CREATOR_RUB = 1e15, CREATOR_TOK = 1e9;
 /** UI gate only: the server (admins table) decides who may really use admin functions */
 function isAdmin() { try { return !!(Acc && Acc.user && Acc.admin); } catch (e) { return false; } }
-/* special account «Mahammad»: every spin is Legendary, the Safe holds 5000 plates, a big welcome on sign-in */
-const LEGEND_USER = 'mahammad', LEGEND_SAFE = 5000;
-function isLegendUser() { try { return !!(Acc && Acc.user && String(Acc.username || '').toLowerCase() === LEGEND_USER); } catch (e) { return false; } }
+/* special account «Mahammad» (always-Legendary spins, 5000-plate Safe, big welcome): SWITCHED OFF, he plays like everyone else.
+   Plates he already owns stay. Set LEGEND_ON = true to bring the special rules back. */
+const LEGEND_ON = false, LEGEND_USER = 'mahammad', LEGEND_SAFE = 5000;
+function isLegendUser() { try { return !!(LEGEND_ON && Acc && Acc.user && String(Acc.username || '').toLowerCase() === LEGEND_USER); } catch (e) { return false; } }
 function isAdminName(n) { return String(n || '').toLowerCase() === CREATOR_USER; }
 function nameHtml(n) { return `<span class="${isAdminName(n) ? 'nm-gold' : 'nm-silver'}">${esc(n)}</span>`; }
 function isCreator() { try { return !!(Acc && Acc.user && String(Acc.username || '').toLowerCase() === CREATOR_USER); } catch (e) { return false; } }
