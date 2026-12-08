@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="1200">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://ahmadovaa049.github.io/sngnomera/og-image.jpg?v=2">
-<meta name="build" content="20261208a">
+<meta name="build" content="20261208b">
 <title>SNG Nomera — генератор азербайджанских номеров</title>
 <link rel="canonical" href="https://ahmadovaa049.github.io/sngnomera/">
 <meta name="description" content="SNG Nomera — бесплатная онлайн-игра: генерируйте и собирайте красивые автомобильные номера Азербайджана, открывайте кейсы, ищите 10-PA-100, 10-AA-777 и 90-ZZ-900 и стройте свою коллекцию.">
@@ -910,7 +910,16 @@ const LEGEND_ON = false, LEGEND_USER = 'mahammad', LEGEND_SAFE = 5000;
 function isLegendUser() { try { return !!(LEGEND_ON && Acc && Acc.user && String(Acc.username || '').toLowerCase() === LEGEND_USER); } catch (e) { return false; } }
 function isAdminName(n) { return String(n || '').toLowerCase() === CREATOR_USER; }
 function nameHtml(n) { return `<span class="${isAdminName(n) ? 'nm-gold' : 'nm-silver'}">${esc(n)}</span>`; }
-function isCreator() { try { return !!(Acc && Acc.user && String(Acc.username || '').toLowerCase() === CREATOR_USER); } catch (e) { return false; } }
+function isCreator() { try { return !!(Acc && Acc.user && Acc.nameUid === Acc.user.id && String(Acc.username || '').toLowerCase() === CREATOR_USER); } catch (e) { return false; } }
+/** the creator's endless balance must never sit in anybody else's game: only the top-up writes values this large */
+function stripLeakedCreatorBalance() {
+  if (!G || isCreator()) return false;
+  let hit = false;
+  if (G.rub >= CREATOR_RUB / 2) { G.rub = startRub(); hit = true; }
+  if (G.tok >= CREATOR_TOK / 2) { G.tok = 0; hit = true; }
+  if (hit && G.st) G.st.peak = Math.min(+G.st.peak || 0, G.rub);
+  return hit;
+}
 /** the balance never runs out: topped up before every spin, save and screen update */
 function creatorTopUp() {
   if (!G || !isCreator()) return;
@@ -1842,6 +1851,7 @@ function save() {
 function saveNow() {
   clearTimeout(_saveTimer); _saveTimer = null;
   if (!G) return;
+  if (typeof Acc !== 'undefined' && Acc.user) stripLeakedCreatorBalance();
   creatorTopUp();
   G.lastSeen = Date.now();
   try { localStorage.setItem(CONFIG.saveKey, JSON.stringify(G)); } catch (e) { /* quota */ }
@@ -4811,7 +4821,7 @@ UI.act.cloudSync = async () => { Cloud.lastJson = ''; await Cloud.push(); toast(
    device that holds an older revision, so money or plates can't be duplicated. */
 const L = (ru, en) => isEn() ? en : ru;
 const Acc = {
-  enabled: false, sb: null, user: null, username: '', rev: 0, admin: false, claiming: false, _loginWelcome: false,
+  enabled: false, sb: null, user: null, username: '', nameUid: '', rev: 0, admin: false, claiming: false, _loginWelcome: false,
   busy: false, pending: false, timer: 0, retry: 0, err: '', lastAt: 0, offline: false,
   GUEST_KEY: 'qeNomer.guest', DEV_KEY: 'qeNomer.device',
   revKey() { return 'qeNomer.rev.' + (this.user && this.user.id); },
@@ -4889,10 +4899,12 @@ const Acc = {
     return data;
   },
   async startSession(r) {
+    if (this.user) { try { await this.pushNow(); } catch (e) { /* ignore */ } }   // the previous account's save goes out under its own login
+    clearTimeout(this.timer); this.timer = 0; this.pending = false;
     const { data, error } = await this.sb.auth.setSession({ access_token: r.session.access_token, refresh_token: r.session.refresh_token });
     if (error) throw new Error('server');
     this.user = data.user || (data.session && data.session.user);
-    this.username = r.username || '';
+    this.username = r.username || ''; this.nameUid = this.user ? this.user.id : '';
     this.setGuest(false);
   },
   async register(username, password, email) {
@@ -4928,7 +4940,7 @@ const Acc = {
       this.repaint(); return;
     }
     this.offline = false; this.err = '';
-    this.username = srv.username || this.username;
+    this.username = srv.username || this.username; this.nameUid = this.user.id;
     if (srv.state) {
       this.applyServer(srv.state, srv.rev, fresh ? null : (G.owner === this.user.id ? null : L('Добро пожаловать, ', 'Welcome back, ') + esc(this.username)));
     } else {
@@ -5019,8 +5031,10 @@ const Acc = {
     importSave(JSON.stringify(state), true);
     document.documentElement.lang = G.lang;
     G.owner = this.user.id;
+    const stripped = stripLeakedCreatorBalance();
     this.rev = rev; this.storeRev();
     localSave();
+    if (stripped) this.schedule();   // send the cleaned balance back to the account
     closeAllModals(); UI.home(); updateHud(); dirty();
     if (msg) toast(msg, { icon: IC.check, color: '#1f7a45' });
   },
@@ -5034,6 +5048,7 @@ const Acc = {
     if (!this.user || !this.sb) return;
     if (this.busy) { this.pending = true; return; }
     this.busy = true;
+    if (G.owner && G.owner !== this.user.id) return;   // this game belongs to another account (just switched): never upload it here
     try {
       G.owner = this.user.id;
       const r = await this.rpc('save_progress', { p_state: JSON.parse(exportSave()), p_rev: this.rev, p_device: this.device() });
@@ -5072,7 +5087,7 @@ const Acc = {
   async logout() {
     if (this.user) { try { await this.pushNow(); } catch (e) { /* ignore */ } }
     try { await this.sb.auth.signOut(); } catch (e) { /* ignore */ }
-    this.user = null; this.username = ''; this.rev = 0; this.admin = false;
+    this.user = null; this.username = ''; this.nameUid = ''; this.rev = 0; this.admin = false;
     freshGame();
     UI.home(); updateHud(); dirty();
     AuthUI.open('login');
