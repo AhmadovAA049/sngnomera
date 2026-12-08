@@ -15,6 +15,7 @@
 <meta property="og:image:height" content="1200">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://ahmadovaa049.github.io/sngnomera/og-image.jpg?v=2">
+<meta name="build" content="20261208a">
 <title>SNG Nomera — генератор азербайджанских номеров</title>
 <link rel="canonical" href="https://ahmadovaa049.github.io/sngnomera/">
 <meta name="description" content="SNG Nomera — бесплатная онлайн-игра: генерируйте и собирайте красивые автомобильные номера Азербайджана, открывайте кейсы, ищите 10-PA-100, 10-AA-777 и 90-ZZ-900 и стройте свою коллекцию.">
@@ -2751,9 +2752,9 @@ const TILE_ART = {
   settings: '<path d="M27 6h10l1.5 7 5 2.8 6.8-2.4 5 8.6-5.3 4.8v5.4l5.3 4.8-5 8.6-6.8-2.4-5 2.8L37 58H27l-1.5-7-5-2.8-6.8 2.4-5-8.6 5.3-4.8v-5.4l-5.3-4.8 5-8.6 6.8 2.4 5-2.8z" fill="url(#ig-steel)"/><circle cx="32" cy="32" r="9" fill="url(#ig-navy)"/>',
 };
 const MENU = [
-  ['gen', 'm_gen', 1], ['quests', 'm_quests'], ['cal', 'm_cal'], ['coll', 'm_coll'], ['safe', 'm_safe'], ['garage', 'm_garage'], ['cases', 'm_cases'],
+  ['gen', 'm_gen', 1], ['history', 'm_history', 'xl'], ['quests', 'm_quests'], ['cal', 'm_cal'], ['coll', 'm_coll'], ['safe', 'm_safe'], ['garage', 'm_garage'], ['cases', 'm_cases'],
   ['upg', 'm_upg'], ['autosell', 'm_autosell'], ['fav', 'm_fav'], ['buyback', 'm_buyback'], ['catalog', 'm_catalog'], ['stats', 'm_stats'],
-  ['ach', 'm_ach'], ['records', 'm_records'], ['profile', 'm_profile'], ['account', 'm_account'], ['shop', 'm_shop', 1], ['promo', 'm_promo'], ['settings', 'm_settings'], ['history', 'm_history', 'xl'],
+  ['ach', 'm_ach'], ['records', 'm_records'], ['profile', 'm_profile'], ['account', 'm_account'], ['promo', 'm_promo'], ['settings', 'm_settings'], ['shop', 'm_shop', 1],
 ];
 
 /* ---------- toasts ---------- */
@@ -4225,6 +4226,31 @@ UI.screens.history = {
         <div class="kv"><span>🤝 ${L('Мирное соглашение с Арменией, достигнутое в Белом доме', 'Peace deal with Armenia reached at the White House')}</span><span class="muted small">2025</span></div>
       </div>
 
+      ${H('📅 Главные даты', '📅 Key dates')}
+      <div class="card">
+        <div class="kv"><span>🇦🇿 ${L('Азербайджанская Демократическая Республика: первая светская демократическая республика на мусульманском Востоке', 'The Azerbaijan Democratic Republic: the first secular democratic republic in the Muslim East')}</span><span class="muted small">28.05.1918</span></div>
+        <div class="kv"><span>🗽 ${L('Восстановление государственной независимости', 'Restoration of state independence')}</span><span class="muted small">18.10.1991</span></div>
+        <div class="kv"><span>🛢 ${L('«Контракт века»: начало новой нефтяной эры', 'The “Contract of the Century”: the start of a new oil era')}</span><span class="muted small">20.09.1994</span></div>
+        <div class="kv"><span>🛣 ${L('Открытие нефтепровода Баку—Тбилиси—Джейхан', 'The Baku–Tbilisi–Ceyhan pipeline opens')}</span><span class="muted small">2005</span></div>
+        <div class="kv"><span>⚔️ ${L('Победа во Второй Карабахской войне, освобождение Шуши (8 ноября — День Победы)', 'Victory in the Second Karabakh War, liberation of Shusha (8 November is Victory Day)')}</span><span class="muted small">2020</span></div>
+        <div class="kv"><span>🏴 ${L('Восстановление контроля над всем Карабахом', 'Control over all of Karabakh restored')}</span><span class="muted small">2023</span></div>
+        <div class="kv"><span>🌍 ${L('Баку принимает конференцию ООН по климату COP29', 'Baku hosts the UN climate conference COP29')}</span><span class="muted small">2024</span></div>
+        <div class="kv"><span>🕊 ${L('Декларация о мире с Арменией в Белом доме', 'Peace declaration with Armenia at the White House')}</span><span class="muted small">2025</span></div></div>
+
+      ${H('🎭 Культура и наследие', '🎭 Culture and heritage')}
+      <div class="card">
+        ${P('Азербайджан — страна древней культуры. Под защитой ЮНЕСКО находятся Старый город Ичеришехер с Дворцом ширваншахов и Девичьей башней, наскальные рисунки Гобустана и исторический центр Шеки с дворцом шекинских ханов.', 'Azerbaijan is a land of ancient culture. UNESCO protects the Old City of Icherisheher with the Palace of the Shirvanshahs and the Maiden Tower, the Gobustan rock art, and the historic centre of Sheki with the Palace of the Sheki Khans.')}
+        ${P('В список нематериального наследия ЮНЕСКО вошли мугам, искусство ашугов, ковроткачество и праздник Новруз. Азербайджанская кухня славится пловом, долмой, кутабами и пахлавой, а чай в стеклянных грушевидных стаканчиках — символ гостеприимства.', 'UNESCO’s intangible heritage lists include mugham, the art of the ashiqs, carpet weaving and the Novruz holiday. Azerbaijani cuisine is famous for plov, dolma, qutab and pakhlava, and tea in pear-shaped glasses is a symbol of hospitality.')}
+        ${P('В Баку находится Центр Гейдара Алиева, построенный по проекту Захи Хадид, и башни Флейм Тауэрс, которые вечером светятся огнями пламени.', 'Baku is home to the Heydar Aliyev Center designed by Zaha Hadid and the Flame Towers, which glow with flames of light in the evening.')}</div>
+
+      ${H('🏆 Баку принимает мир', '🏆 Baku welcomes the world')}
+      <div class="card">
+        <div class="kv"><span>🎤 ${L('Победа на «Евровидении» (Эльдар и Нигяр) и проведение конкурса в Баку', 'A Eurovision win (Ell &amp; Nikki) and hosting the contest in Baku')}</span><span class="muted small">2011–12</span></div>
+        <div class="kv"><span>🏅 ${L('Первые Европейские игры', 'The first European Games')}</span><span class="muted small">2015</span></div>
+        <div class="kv"><span>🏎 ${L('Гран-при Азербайджана «Формулы-1» на городской трассе Баку', 'The Azerbaijan Formula 1 Grand Prix on the Baku City Circuit')}</span><span class="muted small">${L('с 2016', 'since 2016')}</span></div>
+        <div class="kv"><span>🤝 ${L('Игры исламской солидарности', 'The Islamic Solidarity Games')}</span><span class="muted small">2017</span></div>
+        <div class="kv"><span>🌱 ${L('Климатическая конференция COP29', 'The COP29 climate conference')}</span><span class="muted small">2024</span></div></div>
+
       ${H('🏛 Государство и народ', '🏛 The state and the people')}
       <div class="card">
         ${P('Азербайджан — республика. Во главе государства стоит президент, законы принимает однопалатный парламент Милли Меджлис. У страны около 10 миллионов жителей.', 'Azerbaijan is a republic. The president heads the state, and laws are passed by the one-chamber parliament, the Milli Majlis. The country has about 10 million people.')}
@@ -5649,6 +5675,17 @@ function boot() {
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 }
+</script>
+<script>
+/* auto-update: if the server has a newer build than this cached copy, reload once */
+(function(){try{
+  var mine=(document.querySelector('meta[name=build]')||{}).content; if(!mine||location.protocol==='file:') return;
+  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
+    var m=h.match(/name="build" content="([^"]+)"/); if(!m||m[1]===mine) return;
+    if(sessionStorage.getItem('upd')===m[1]) return; sessionStorage.setItem('upd',m[1]);
+    location.replace(location.pathname+'?v='+m[1]);
+  }).catch(function(){});
+}catch(e){}})();
 </script>
 </body>
 </html>
