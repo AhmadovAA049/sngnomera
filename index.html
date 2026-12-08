@@ -4087,9 +4087,11 @@ UI.screens.promo = {
 const SHOP = {
   donate: { link: '' },                       // "pay what you want" link
   items: [
-    { plate: '10-AA-777', usd: 15, link: '' },
-    { plate: '77-AA-777', usd: 25, link: '' },
-    { plate: '99-AA-999', usd: 40, link: '' },
+    { car: 'cullinan', usd: 50, link: '' },
+    { plate: '10-AA-777', usd: 50, link: '' },
+    { plate: '99-AA-999', usd: 50, link: '' },
+    { plate: '70-AA-777', usd: 50, link: '' },
+    { plate: '10-OO-777', usd: 40, link: '' },
   ],
 };
 function shopLink(link) {
@@ -4099,6 +4101,7 @@ function shopLink(link) {
 }
 function shopList() {
   return SHOP.items.map((s, i) => {
+    if (s.car) { const car = CONFIG.cars.find(c => c.id === s.car); return car ? { i, s, car } : null; }
     const p = parsePlate('az_civ', s.plate);
     if (!p || !validPlate(p)) return null;
     return { i, s, it: newItem(p, analyze(p), 'shop') };
@@ -4109,18 +4112,19 @@ UI.screens.shop = {
   render() {
     const logged = !!(Acc.enabled && Acc.user);
     const list = shopList();
-    const info = `<div class="card"><p class="small" style="margin:0 2px 6px">${L('Поддержите игру и получите особый номер в Сейф. Оплата через Stripe: Apple Pay, Google Pay или карта. Игра не видит данные вашей карты.', 'Support the game and get a special plate in your Safe. You pay on Stripe: Apple Pay, Google Pay or card. The game never sees your card details.')}</p>
-      <p class="muted small" style="margin:0 2px">${L('Номер выдаётся вручную после оплаты, обычно в течение 24 часов. Он придёт на тот аккаунт, с которого вы купили.', 'The plate is sent by hand after payment, usually within 24 hours, to the account you bought from.')}</p>
+    const info = `<div class="card"><p class="small" style="margin:0 2px 6px">${L('Поддержите игру и получите особый номер в Сейф или машину в гараж. Оплата через Stripe: Apple Pay, Google Pay или карта. Игра не видит данные вашей карты.', 'Support the game and get a special plate in your Safe or a car in your Garage. You pay on Stripe: Apple Pay, Google Pay or card. The game never sees your card details.')}</p>
+      <p class="muted small" style="margin:0 2px">${L('Покупка выдаётся вручную после оплаты, обычно в течение 24 часов. Он придёт на тот аккаунт, с которого вы купили.', 'Your purchase is sent by hand after payment, usually within 24 hours, to the account you bought from.')}</p>
       ${logged ? `<p class="small" style="margin:8px 2px 0">${L('Покупка на аккаунт: ', 'Buying for account: ')}<b>${esc(Acc.username)}</b></p>`
         : `<div class="btns mt"><button class="btn gold block" data-act="accOpen" data-v="login">${L('Войти, чтобы купить', 'Log in to buy')}</button></div>`}</div>`;
-    const cards = list.map(({ i, s, it }) => {
+    const cards = list.map(({ i, s, it, car }) => {
+      const btn = `<button class="btn gold block" data-act="shopBuy" data-i="${i}"${s.link ? '' : ' disabled'}>${s.link ? '$' + s.usd + ' · ' + L('Купить', 'Buy') : '$' + s.usd + ' · ' + L('Скоро', 'Coming soon')}</button>`;
+      if (car) return `<div class="card">${carVisual(car, null)}<div class="row mt" style="margin-bottom:10px"><b>${esc(car.name)}${car.sub ? `<div class="muted small" style="font-weight:600">${esc(car.sub)}</div>` : ''}</b><span class="muted small" style="margin-left:auto">${L('Машина в гараж', 'Car for your garage')}</span></div>${btn}</div>`;
       const c = CONFIG.tiers[it.t].color;
-      return `<div class="card"><div class="item" style="--tc:${c};cursor:default;margin-bottom:10px"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><b style="color:${c}">${tierName(it.t)}</b><div class="pr">${L('В игре стоит ', 'In-game value ')}${fmtShort(it.r, itCur(it))}</div></div></div>
-        <button class="btn gold block" data-act="shopBuy" data-i="${i}"${s.link ? '' : ' disabled'}>${s.link ? '$' + s.usd + ' · ' + L('Купить', 'Buy') : L('Скоро', 'Coming soon')}</button></div>`;
+      return `<div class="card"><div class="item" style="--tc:${c};cursor:default;margin-bottom:10px"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><b style="color:${c}">${tierName(it.t)}</b><div class="pr">${L('В игре стоит ', 'In-game value ')}${fmtShort(it.r, itCur(it))}</div></div></div>${btn}</div>`;
     }).join('');
     const don = `<div class="card"><b>${L('Просто поддержать', 'Just donate')}</b><p class="muted small" style="margin:4px 0 10px">${L('Любая сумма на развитие игры. Спасибо!', 'Any amount toward the game. Thank you!')}</p>
       <button class="btn block" data-act="shopBuy" data-i="-1"${SHOP.donate.link ? '' : ' disabled'}>${SHOP.donate.link ? '❤ ' + L('Поддержать', 'Donate') : L('Скоро', 'Coming soon')}</button></div>`;
-    return info + `<h3>${L('Особые номера', 'Special plates')}</h3>` + cards + don;
+    return info + `<h3>${L('Особые номера и машина', 'Special plates and car')}</h3>` + cards + don;
   },
 };
 UI.act.shopBuy = el => {
