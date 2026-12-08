@@ -768,7 +768,7 @@ const I18N = {
   m_safe: ['Сейф', 'Safe'], m_garage: ['Гараж', 'Garage'], m_cases: ['Кейсы', 'Cases'], m_upg: ['Улучшения', 'Upgrades'],
   m_autosell: ['Автопродажа', 'Auto-sell'], m_fav: ['Избранные номера', 'Favourite plates'], m_buyback: ['Скупка', 'Buyback'],
   m_catalog: ['Каталог редкостей', 'Rarity catalogue'], m_stats: ['Статистика', 'Statistics'], m_ach: ['Достижения', 'Achievements'],
-  m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_admin: ['Админ', 'Admin'], m_getplate: ['Получить номер', 'Get plate'], m_promo: ['Промокод', 'Promo code'], m_shop: ['Магазин', 'Shop'],
+  m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_admin: ['Админ', 'Admin'], m_getplate: ['Получить номер', 'Get plate'], m_promo: ['Промокод', 'Promo code'], m_shop: ['Магазин', 'Shop'], m_history: ['История', 'History'],
   // toasts
   t_level: ['Уровень {n} · +{m}', 'Level {n} · +{m}'],
   t_sold: ['Продано номеров: {n} на сумму {m}', 'Sold {n} {n:plate|plates} for {m}'], t_missed: ['В коллекции: {x} (пролистали быстро)', 'Added to collection: {x} (you tapped past it)'],
@@ -2718,6 +2718,7 @@ const TILE_ART = {
   account: '<path d="M18 46a12 12 0 01-1-24 16 16 0 0130-3 11 11 0 011 22z" fill="url(#ig-blue)"/><circle cx="32" cy="30" r="6" fill="#eaf2ff"/><path d="M22 46a10 8 0 0120 0z" fill="#eaf2ff"/><path d="M32 50v8M27 54l5 5 5-5" stroke="url(#ig-gold)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   admin: '<path d="M8 46L11 20l15 14 6-19 6 19 15-14 3 26z" fill="url(#ig-gold)"/><rect x="8" y="47" width="48" height="8" rx="3" fill="#c98512"/><circle cx="11" cy="18" r="3.4" fill="#ffe08a"/><circle cx="32" cy="12" r="3.4" fill="#ffe08a"/><circle cx="53" cy="18" r="3.4" fill="#ffe08a"/>',
   getplate: '<rect x="5" y="22" width="54" height="26" rx="5" fill="#f4f4f6"/><rect x="8.5" y="25.5" width="47" height="19" rx="3" fill="none" stroke="#1b1b22" stroke-width="2"/><text x="32" y="40" text-anchor="middle" font-size="15" font-weight="800" fill="#1b1b22" font-family="Arial,sans-serif">777</text><path d="M50 4l2.6 6L59 12.6 52.6 15.2 50 21.4 47.4 15.2 41 12.6l6.4-2.6z" fill="url(#ig-gold)"/>',
+  history: '<rect x="10" y="50" width="44" height="6" rx="2" fill="#8a5a0a"/><path d="M24 50V22a8 8 0 0116 0v28z" fill="url(#ig-gold)"/><path d="M22 22h20l-2-6H24z" fill="#c98a12"/><path d="M32 8v8" stroke="#8a5a0a" stroke-width="3" stroke-linecap="round"/><path d="M29 36a3 3 0 016 0v14h-6z" fill="#5a3a06"/>',
   shop: '<path d="M10 24h44l-3.5 28a4 4 0 01-4 3.5H17.5a4 4 0 01-4-3.5z" fill="url(#ig-gold)"/><path d="M22 24v-4a10 10 0 0120 0v4" fill="none" stroke="#8a5a0a" stroke-width="3.5" stroke-linecap="round"/><text x="32" y="46" font-size="20" font-weight="900" text-anchor="middle" fill="#5a3a06" font-family="Inter,sans-serif">$</text>',
   promo: '<path d="M6 20a4 4 0 014-4h44a4 4 0 014 4v6a6 6 0 000 12v6a4 4 0 01-4 4H10a4 4 0 01-4-4v-6a6 6 0 000-12z" fill="url(#ig-gold)"/><path d="M40 18v28" stroke="#8a5a0a" stroke-width="2" stroke-dasharray="3 3"/><text x="22" y="37" font-size="12" font-weight="900" text-anchor="middle" fill="#5a3a06" font-family="Inter,sans-serif">777</text><path d="M49 26l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff6d6"/>',
   gen: '<g transform="rotate(-9 32 34)"><rect x="5" y="22" width="54" height="22" rx="3.5" fill="url(#ig-white)" stroke="#121826" stroke-width="2"/><line x1="46" y1="24" x2="46" y2="42" stroke="#121826" stroke-width="1.5"/><text x="8" y="38.5" font-size="13" font-weight="800" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#121826" font-family="Inter,sans-serif">AA-777</text><rect x="48.5" y="25" width="8" height="5" fill="#00b5e2"/><rect x="48.5" y="30" width="8" height="5" fill="#ef3340"/><rect x="48.5" y="35" width="8" height="5" fill="#509e2f"/></g><path d="M50 8l2.2 5 5 2.2-5 2.2L50 22l-2.2-4.6-5-2.2 5-2.2z" fill="url(#ig-gold)"/><circle cx="12" cy="13" r="2.2" fill="#9cc0ff"/>',
@@ -2740,7 +2741,7 @@ const TILE_ART = {
 };
 const MENU = [
   ['gen', 'm_gen', 1], ['quests', 'm_quests'], ['cal', 'm_cal'], ['coll', 'm_coll'], ['safe', 'm_safe'], ['garage', 'm_garage'], ['cases', 'm_cases'],
-  ['upg', 'm_upg'], ['autosell', 'm_autosell'], ['fav', 'm_fav'], ['buyback', 'm_buyback'], ['catalog', 'm_catalog'], ['stats', 'm_stats'],
+  ['upg', 'm_upg'], ['autosell', 'm_autosell'], ['fav', 'm_fav'], ['buyback', 'm_buyback'], ['catalog', 'm_catalog'], ['history', 'm_history'], ['stats', 'm_stats'],
   ['ach', 'm_ach'], ['records', 'm_records'], ['profile', 'm_profile'], ['account', 'm_account'], ['shop', 'm_shop'], ['promo', 'm_promo'], ['settings', 'm_settings'],
 ];
 
@@ -4129,6 +4130,50 @@ UI.screens.shop = {
     return info + `<h3>${L('Особые номера и машина', 'Special plates and car')}</h3>` + cards + don;
   },
 };
+/* ---------- history of Azerbaijan: a short illustrated-free reader (Baku, Karabakh, the state and the people) ---------- */
+UI.screens.history = {
+  title: () => '🏛 ' + L('История Азербайджана', 'History of Azerbaijan'),
+  render() {
+    const P = (ru, en) => `<p style="margin:0 0 8px;line-height:1.45">${L(ru, en)}</p>`;
+    const H = (ru, en) => `<h3 style="margin:14px 2px 8px">${L(ru, en)}</h3>`;
+    return `<div class="card center" style="padding:18px 14px"><svg viewBox="0 0 64 64" width="76">${TILE_ART.history}</svg>
+        <b style="font-size:17px;display:block;margin-top:6px">${L('Азербайджан: коротко о главном', 'Azerbaijan: the short story')}</b>
+        <div class="muted small" style="margin-top:4px">${L('Баку · Карабах · Президент · Государство и народ', 'Baku · Karabakh · The President · State and people')}</div></div>
+
+      ${H('🌬 Баку, столица', '🌬 Baku, the capital')}
+      <div class="card">
+        ${P('Баку (по-азербайджански Bakı) — столица и крупнейший город Азербайджана, порт на западном берегу Каспийского моря.', 'Baku (Bakı in Azerbaijani) is the capital and largest city of Azerbaijan, a port on the western shore of the Caspian Sea.')}
+        ${P('<b>Что значит название?</b> Точно не известно. Самая известная версия: от персидского «бад-куба», то есть «обдуваемый ветрами». Отсюда прозвище «Город ветров». Есть и другие объяснения: от древнеперсидского «Багаван» («город бога») или от слова «холм».', '<b>What does the name mean?</b> Nobody knows for sure. The best-known version: from the Persian “bad-kube”, “blown by the winds”, which gives the nickname “City of Winds”. Other explanations: from the Old Persian “Bagavan” (“city of God”) or from a word for “hill”.')}
+        ${P('Старый город Ичеришехер с Дворцом Ширваншахов и Девичьей башней (XII век) с 2000 года входит в список Всемирного наследия ЮНЕСКО.', 'The Old City, Icheri Sheher, with the Palace of the Shirvanshahs and the Maiden Tower (12th century) has been a UNESCO World Heritage Site since 2000.')}
+        ${P('<b>Для коллекционеров:</b> Баку — это коды регионов <b>10, 77, 88, 90 и 99</b> на номерах.', '<b>For plate collectors:</b> Baku is the region codes <b>10, 77, 88, 90 and 99</b> on plates.')}</div>
+
+      ${H('🇦🇿 Карабах и Победа', '🇦🇿 Karabakh and the Victory')}
+      <div class="card">
+        ${P('Карабах — историческая область Азербайджана. После войны 1990-х годов около тридцати лет он находился под контролем армянских сил.', 'Karabakh is a historic region of Azerbaijan. After the war of the 1990s it stayed under Armenian control for about thirty years.')}
+        ${P('<b>27 сентября 2020 года</b> началась 44-дневная Отечественная война. <b>8 ноября</b> азербайджанская армия освободила Шушу, а <b>10 ноября</b> было подписано соглашение о прекращении огня. Азербайджан вернул под свой контроль значительную часть территорий. Каждый год 8 ноября в стране отмечают День Победы.', 'On <b>27 September 2020</b> the 44-day Patriotic War began. On <b>8 November</b> the Azerbaijani army took Shusha, and on <b>10 November</b> a ceasefire agreement was signed. Azerbaijan regained control of a large part of the territories. Every 8 November the country celebrates Victory Day.')}
+        ${P('В сентябре 2023 года за короткую операцию, длившуюся около суток, Азербайджан установил контроль над остальной частью Карабаха и восстановил территориальную целостность в международно признанных границах.', 'In September 2023 a short operation, about a day long, brought the rest of Karabakh under Azerbaijani control and restored the country’s territorial integrity within its internationally recognised borders.')}
+        ${P('В день освобождения Шуши президент Ильхам Алиев объявил: «Шуша наша! Карабах наш!». В Азербайджане эту победу связывают с его руководством: возвращение Карабаха он называл главной задачей с самого избрания в 2003 году.', 'On the day Shusha was taken, President Ilham Aliyev announced: “Shusha is ours! Karabakh is ours!”. In Azerbaijan this victory is credited to his leadership: he called the return of Karabakh his main task from his first election in 2003.')}
+        ${P('Сегодня в освобождённых районах идёт восстановление, а семьи возвращаются в родные места.', 'Today the liberated districts are being rebuilt, and families are returning to their home places.')}</div>
+
+      ${H('⭐ Президент Ильхам Алиев', '⭐ President Ilham Aliyev')}
+      <div class="card">
+        ${P('Ильхам Алиев родился 24 декабря 1961 года в Баку. Был вице-президентом государственной нефтяной компании SOCAR, затем премьер-министром, а с октября 2003 года он президент Азербайджана. Его отец Гейдар Алиев был президентом в 1993–2003 годах.', 'Ilham Aliyev was born on 24 December 1961 in Baku. He was vice-president of the state oil company SOCAR, then prime minister, and has been President of Azerbaijan since October 2003. His father, Heydar Aliyev, was president in 1993–2003.')}
+        ${P('<b>Что ему ставят в заслугу в Азербайджане:</b>', '<b>What he is credited with in Azerbaijan:</b>')}
+        <div class="kv"><span>🛢 ${L('Нефтепровод Баку–Тбилиси–Джейхан', 'Baku–Tbilisi–Ceyhan oil pipeline')}</span><span class="muted small">2006</span></div>
+        <div class="kv"><span>🚆 ${L('Железная дорога Баку–Тбилиси–Карс', 'Baku–Tbilisi–Kars railway')}</span><span class="muted small">2017</span></div>
+        <div class="kv"><span>⛽ ${L('Южный газовый коридор', 'Southern Gas Corridor')}</span><span class="muted small">2018</span></div>
+        <div class="kv"><span>🎖 ${L('Освобождение Карабаха', 'Liberation of Karabakh')}</span><span class="muted small">2020 · 2023</span></div>
+        <div class="kv"><span>🌍 ${L('Климатическая конференция COP29 в Баку', 'COP29 climate conference in Baku')}</span><span class="muted small">2024</span></div>
+        <p class="muted small" style="margin:8px 0 0">${L('Его девиз: «Сильный Азербайджан: сильная армия, сильная экономика, сильная дипломатия».', 'His motto: “Strong Azerbaijan: a strong army, a strong economy, strong diplomacy”.')}</p></div>
+
+      ${H('🏛 Государство и народ', '🏛 The state and the people')}
+      <div class="card">
+        ${P('Азербайджан — республика. Во главе государства стоит президент, законы принимает однопалатный парламент Милли Меджлис. У страны около 10 миллионов жителей.', 'Azerbaijan is a republic. The president heads the state, and laws are passed by the one-chamber parliament, the Milli Majlis. The country has about 10 million people.')}
+        ${P('Азербайджанцы гордятся единством в дни войны, памятью о тех, кто отдал жизнь за землю, и тем, что страна восстанавливает освобождённые города и сёла.', 'Azerbaijanis take pride in their unity during the war, in the memory of those who gave their lives for the land, and in the rebuilding of the liberated towns and villages.')}</div>
+      <p class="muted small" style="margin:6px 4px 14px">${L('Это краткий обзор событий так, как их описывают в Азербайджане. Международные организации оценивают некоторые события, например 2023 год и права человека, по-разному.', 'This is a short overview of events as they are told in Azerbaijan. International organisations assess some of them differently, for example 2023 and human rights.')}</p>`;
+  },
+};
+
 UI.act.shopBuy = el => {
   if (!(Acc.enabled && Acc.user)) { AuthUI.open('login'); return; }
   const i = +el.dataset.i, s = i < 0 ? SHOP.donate : SHOP.items[i];
