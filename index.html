@@ -66,7 +66,7 @@ body.wide .lvl { margin: 12px 24px 0; }
 body.wide .sheet .sh-body { overflow-y: auto; overscroll-behavior: contain; }
 body.wide .sh-head, body.wide .sh-body, body.wide .sh-foot { padding-left: max(24px, calc((100% - 980px) / 2)); padding-right: max(24px, calc((100% - 980px) / 2)); }
 body.wide .tiles { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-body.wide .tile.wide { grid-column: 1 / -1; }
+body.wide .tile.wide, body.wide .tile.xl { grid-column: 1 / -1; }
 .chip.login { background: var(--accent); border-color: var(--accent); color: #fff; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
@@ -246,6 +246,10 @@ svg.plate.pres { filter: drop-shadow(0 0 7px rgba(255, 205, 60, .55)); }
 .tile { position: relative; background: linear-gradient(155deg, #1c2236 0%, #15171e 70%); border: 1px solid var(--border); border-radius: 16px; padding: 12px; height: 116px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; text-align: left; transition: transform .1s; }
 .tile:active { transform: scale(.97); }
 .tile.wide { grid-column: 1 / -1; height: 92px; }
+.tile.xl { grid-column: 1 / -1; height: 232px; border-color: #8a6a1e; background: linear-gradient(155deg, #123a52 0%, #15171e 62%); }
+.tile.xl .ic { width: 190px; height: 190px; right: 12px; top: 14px; }
+.tile.xl span.lb { font-size: 18px; max-width: 58%; line-height: 1.2; color: #fff; }
+.tile.xl small { position: relative; display: block; max-width: 58%; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: #f6c445; letter-spacing: .02em; }
 .tile .ic { position: absolute; right: 4px; top: 4px; width: 78px; height: 78px; }
 .tile.wide .ic { width: 84px; height: 84px; top: 4px; }
 .tile span.lb { font-weight: 800; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; position: relative; max-width: 70%; line-height: 1.25; }
@@ -2749,7 +2753,7 @@ const TILE_ART = {
 const MENU = [
   ['gen', 'm_gen', 1], ['quests', 'm_quests'], ['cal', 'm_cal'], ['coll', 'm_coll'], ['safe', 'm_safe'], ['garage', 'm_garage'], ['cases', 'm_cases'],
   ['upg', 'm_upg'], ['autosell', 'm_autosell'], ['fav', 'm_fav'], ['buyback', 'm_buyback'], ['catalog', 'm_catalog'], ['stats', 'm_stats'],
-  ['ach', 'm_ach'], ['records', 'm_records'], ['profile', 'm_profile'], ['account', 'm_account'], ['shop', 'm_shop'], ['promo', 'm_promo'], ['history', 'm_history'], ['settings', 'm_settings'],
+  ['ach', 'm_ach'], ['records', 'm_records'], ['profile', 'm_profile'], ['account', 'm_account'], ['shop', 'm_shop', 1], ['promo', 'm_promo'], ['settings', 'm_settings'], ['history', 'm_history', 'xl'],
 ];
 
 /* ---------- toasts ---------- */
@@ -2944,10 +2948,10 @@ UI.screens.menu = {
     };
     const red = { quests: claimable() > 0 };
     return `<div class="tiles">${(isAdmin() ? [MENU[0], ['getplate', 'm_getplate'], ['admin', 'm_admin']].concat(MENU.slice(1)) : MENU).map(([id, key, wide]) => `
-      <button class="tile${wide ? ' wide' : ''}${id === 'admin' || id === 'getplate' ? ' adm' : ''}" data-act="nav" data-to="${id}">
+      <button class="tile${wide === 1 ? ' wide' : ''}${wide === 'xl' ? ' xl' : ''}${id === 'admin' || id === 'getplate' ? ' adm' : ''}" data-act="nav" data-to="${id}">
         <svg class="ic" viewBox="0 0 64 64">${TILE_ART[id]}</svg>
         ${badges[id] ? `<span class="badge${red[id] ? ' red' : ''}">${badges[id]}</span>` : ''}
-        <span class="lb">${t(key)}</span>
+        <span class="lb">${t(key)}</span>${wide === 'xl' ? `<small>${L('Баку · Карабах · Президент · Народ', 'Baku · Karabakh · The President · The people')}</small>` : ''}
       </button>`).join('')}</div>`;
   },
 };
@@ -4167,6 +4171,21 @@ UI.screens.history = {
       <div class="card">
         ${P('Ильхам Алиев родился 24 декабря 1961 года в Баку. Был вице-президентом государственной нефтяной компании SOCAR, затем премьер-министром, а с октября 2003 года он президент Азербайджана. Его отец Гейдар Алиев был президентом в 1993–2003 годах.', 'Ilham Aliyev was born on 24 December 1961 in Baku. He was vice-president of the state oil company SOCAR, then prime minister, and has been President of Azerbaijan since October 2003. His father, Heydar Aliyev, was president in 1993–2003.')}
         ${P('Его девиз: «Сильный Азербайджан: сильная армия, сильная экономика, сильная дипломатия». Вот что ему ставят в заслугу в Азербайджане.', 'His motto: “Strong Azerbaijan: a strong army, a strong economy, strong diplomacy”. Here is what he is credited with in Azerbaijan.')}</div>
+
+      ${H('✅ Он сдержал своё слово', '✅ He kept his word')}
+      <div class="card">
+        ${P('В 2003 году, когда Ильхам Алиев впервые стал президентом, он объявил главной целью полное восстановление территориальной целостности Азербайджана. В Азербайджане считают, что он выполнил это обещание: в 2020 году были освобождены Шуша и другие районы, а в сентябре 2023 года восстановлен контроль над всем Карабахом.', 'In 2003, when Ilham Aliyev was first elected president, he declared the full restoration of Azerbaijan’s territorial integrity his main goal. In Azerbaijan he is seen as having kept that promise: Shusha and other districts were liberated in 2020, and control over all of Karabakh was restored in September 2023.')}
+        ${P('Сторонники называют его опытным политиком: годами он сочетал терпеливую дипломатию, энергетические проекты, укрепление экономики и армии, и именно эта последовательность, по их мнению, привела к победе.', 'His supporters call him an experienced politician: for years he combined patient diplomacy, energy projects, and a stronger economy and army, and in their view that consistency led to the victory.')}
+        ${P('С той же настойчивостью идёт восстановление: аэропорты, дороги, школы, больницы и дома для вернувшихся семей.', 'Rebuilding goes on with the same determination: airports, roads, schools, hospitals and homes for returning families.')}</div>
+
+      ${H('🤝 Признание в мире', '🤝 Recognition abroad')}
+      <div class="card">
+        ${P('<b>8 августа 2025 года</b> в Белом доме Азербайджан и Армения подписали совместную декларацию о мире при участии президента США Дональда Трампа.', 'On <b>8 August 2025</b> Azerbaijan and Armenia signed a joint peace declaration at the White House, with US President Donald Trump present.')}
+        ${P('Трамп тепло отозвался об Ильхаме Алиеве. Он назвал обоих лидеров «дальновидными людьми», а в своём сообщении написал: «два замечательных человека и великих лидера», которые «теперь мои хорошие друзья».', 'Trump spoke warmly of Ilham Aliyev. He called both leaders “visionary people”, and in his own post wrote that they are “two wonderful men, and Great Leaders” and now “good friends of mine”.')}
+        ${P('По сообщению сайта президента Азербайджана, в телефонном разговоре Трамп высоко оценил роль Ильхама Алиева в мирном процессе.', 'According to the Azerbaijani presidency’s website, in a phone call Trump highly appreciated Ilham Aliyev’s role in the peace process.')}
+        <div class="kv"><span>🕊 ${L('Декларация о мире с Арменией', 'Peace declaration with Armenia')}</span><span class="muted small">2025</span></div>
+        <div class="kv"><span>🔓 ${L('Снятие ограничений «поправки 907» (действовала с 1992 года)', 'Waiver of the Section 907 restrictions (in force since 1992)')}</span><span class="muted small">2025</span></div>
+        <div class="kv"><span>🛣 ${L('Маршрут Трампа: прямой путь в Нахчыван через территорию Армении', 'The Trump Route: a direct link to Nakhchivan across Armenian territory')}</span><span class="muted small">2025</span></div></div>
 
       ${H('🎖 Освобождение Карабаха', '🎖 Liberating Karabakh')}
       <div class="card">
