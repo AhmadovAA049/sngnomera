@@ -717,6 +717,7 @@ const CONFIG = {
     { id: 'cullinan', name: 'Rolls-Royce Cullinan', img: 'cars/rolls-royce-cullinan.webp', w: 1200, h: 835, pl: { x: 0.5, y: 0.724, w: 0.2 }, gift: true, rare: true, hl: [[0.268, 0.482], [0.735, 0.482]] },
     { id: 'patrol', name: 'Nissan Patrol', img: 'cars/nissan-patrol.webp', w: 1200, h: 835, pl: { x: 0.508, y: 0.672, w: 0.2 }, drop: true, chance: 0.005, box: { u: 0.003, r: 0.008 } },   // same as the BMW M5: 1 in 200 spins, normal notice
     { id: 'g63gov', name: 'G-Class 63 Government Edition', img: 'cars/g63-government.webp', w: 1200, h: 835, pl: { x: 0.504, y: 0.716, w: 0.2 }, gift: true, rare: true, hl: [[0.338, 0.597], [0.68, 0.587]] },   // gift only, like the Cullinan
+    { id: 'lc300ptx', name: 'Land Cruiser 300 PTX', sub: 'Prezidentin Təhlükəsizlik Xidməti', img: 'cars/land-cruiser-300-ptx.webp', w: 1200, h: 835, pl: { x: 0.4, y: 0.742, w: 0.16, ry: -24, rz: 4 }, gift: true, rare: true, hl: [[0.216, 0.524], [0.608, 0.564]] },   // gift only, like the Cullinan
     { id: 'rassvet', name: 'Рассвет 21', kind: 'classic', color: '#d9d2c3', legacy: true },
     { id: 'vektor', name: 'Вектор S8', kind: 'sedan', color: '#1c2333', legacy: true },
     { id: 'taiga', name: 'Тайга XL', kind: 'suv', color: '#2b2f36', legacy: true },
@@ -3615,7 +3616,7 @@ function carVisual(car, plate) {
   if (!car.img) return garageScene(car, plate);
   const q = car.pl;
   return `<div class="carphoto" style="position:relative;border-radius:14px;overflow:hidden;aspect-ratio:${car.w} / ${car.h};background:#0c0e15"><img src="${car.img}" alt="${esc(car.name)}" style="width:100%;height:100%;display:block;object-fit:cover" draggable="false">
-    ${plate ? `<div style="position:absolute;left:${q.x * 100}%;top:${q.y * 100}%;width:${q.w * 100}%;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))">${renderPlate(plate, { width: '100%' })}</div>` : ''}</div>`;
+    ${plate ? `<div style="position:absolute;left:${q.x * 100}%;top:${q.y * 100}%;width:${q.w * 100}%;transform:translateX(-50%)${q.ry || q.rz ? ` perspective(600px) rotateY(${q.ry || 0}deg) rotate(${q.rz || 0}deg)` : ''};filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))">${renderPlate(plate, { width: '100%' })}</div>` : ''}</div>`;
 }
 function garageScene(car, plate) {
   return `<svg class="scene" viewBox="0 0 360 220">
@@ -3638,7 +3639,7 @@ UI.screens.garage = {
     return `<div class="garage">${G.cars.filter(c => CONFIG.cars.some(x => x.id === c.id)).map(c => {
       const car = CONFIG.cars.find(x => x.id === c.id);
       const it = c.plate ? findItem(c.plate) : null;
-      return `<div class="card">${carVisual(car, it ? it.p : null)}<div class="row mt" style="flex-wrap:wrap"><b style="flex:1;min-width:140px">${esc(car.name)}</b>
+      return `<div class="card">${carVisual(car, it ? it.p : null)}<div class="row mt" style="flex-wrap:wrap"><b style="flex:1;min-width:140px">${esc(car.name)}${car.sub ? `<div class="muted small" style="font-weight:600">${esc(car.sub)}</div>` : ''}</b>
         <div class="row" style="margin-left:auto;gap:8px">${it ? `<button class="btn sm ghost" data-act="carRemove" data-car="${c.id}">${t('g_remove')}</button>` : ''}<button class="btn sm" data-act="carPick" data-car="${c.id}">${t('g_install')}</button></div></div></div>`;
     }).join('')}</div>`;
   },
@@ -4073,7 +4074,7 @@ function showCarReveal(car, from) {
   const hl = (car.hl || [[0.249, 0.543], [0.761, 0.543]]).map(([x, y]) => `<i class="cr-hl" style="left:${x * 100}%;top:${y * 100}%"></i>`).join('');
   d.innerHTML = `<div class="cr-halo"></div><div class="cr-rays"></div><div class="cr-bar t"></div><div class="cr-bar b"></div>
     <div class="cr-stage"><div class="cr-car"><img src="${car.img}" alt="${esc(car.name)}" draggable="false">${car.hl === false ? '' : hl}<div class="cr-sweep"></div></div></div>
-    <div class="cr-txt"><div class="cr-tag">${car.gift ? L('Эксклюзивная машина', 'Exclusive car') : L('Сверхредкая машина', 'Ultra rare car')}</div><div class="cr-name">${esc(car.name)}</div>
+    <div class="cr-txt"><div class="cr-tag">${car.gift ? L('Эксклюзивная машина', 'Exclusive car') : L('Сверхредкая машина', 'Ultra rare car')}</div><div class="cr-name">${esc(car.name)}</div>${car.sub ? `<div class="cr-odds" style="margin-top:4px;opacity:1;animation:none;color:#e9d7a6;font-weight:700;letter-spacing:.02em">${esc(car.sub)}</div>` : ''}
       ${car.gift && from ? `<div class="cr-odds">🎁 ${L('Подарок от ', 'A gift from ')}${esc(from)}</div>` : ''}
       ${odds ? `<div class="cr-odds">${L('Шанс — 1 из ', 'Chance: 1 in ')}${odds.toLocaleString(isEn() ? 'en-US' : 'ru-RU')}${L(' круток', ' spins')}</div>` : ''}
       <div class="cr-btns"><button class="btn" data-cr="garage">${IC.car} ${L('В гараж', 'To the garage')}</button><button class="btn ghost" data-cr="close">${L('Закрыть', 'Close')}</button></div></div><div class="cr-flash"></div>`;
@@ -4179,7 +4180,7 @@ UI.screens.admin = {
       <div class="card"><div style="font-weight:700;font-size:16px">🚗 ${L('Отправить машину игроку', 'Send a car to a player')}</div>
       <p class="muted small" style="margin:6px 0 10px">${L('Машина появится в гараже получателя. Из вашего гаража она не пропадает. Можно отправить и себе.', 'The car appears in the recipient\'s garage. It stays in yours. You can also send one to yourself.')}</p>
       <input type="text" class="inp" id="admCarTo" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${L('Ник игрока (например, Mehdi)', 'Player username (e.g. Mehdi)')}" value="${esc(ADM.carTo)}" style="width:100%">
-      <div class="admcars" style="margin-top:10px;display:grid;gap:8px">${CONFIG.cars.filter(c => c.img).map(c => `<div class="item ${ADM.car === c.id ? 'sel' : ''}" data-act="admCarPick" data-car="${c.id}" style="cursor:pointer"><div class="pl" style="width:96px;flex:none"><img src="${c.img}" alt="" style="width:100%;border-radius:8px;display:block"></div><div class="meta"><b>${esc(c.name)}</b><div class="muted small">${c.gift ? L('Только подарок', 'Gift only') : c.chance ? L('Шанс 1 из ', 'Chance 1 in ') + Math.round(1 / c.chance) : c.start ? L('Стартовая', 'Starter') : ''}</div></div><i class="ck"></i></div>`).join('')}</div>
+      <div class="admcars" style="margin-top:10px;display:grid;gap:8px">${CONFIG.cars.filter(c => c.img).map(c => `<div class="item ${ADM.car === c.id ? 'sel' : ''}" data-act="admCarPick" data-car="${c.id}" style="cursor:pointer"><div class="pl" style="width:96px;flex:none"><img src="${c.img}" alt="" style="width:100%;border-radius:8px;display:block"></div><div class="meta"><b>${esc(c.name)}</b>${c.sub ? `<div class="muted small">${esc(c.sub)}</div>` : ''}<div class="muted small">${c.gift ? L('Только подарок', 'Gift only') : c.chance ? L('Шанс 1 из ', 'Chance 1 in ') + Math.round(1 / c.chance) : c.start ? L('Стартовая', 'Starter') : ''}</div></div><i class="ck"></i></div>`).join('')}</div>
       <div class="btns mt"><button class="btn gold" id="admCarSend" data-act="admCarSend" disabled>${L('Отправить машину', 'Send car')}</button></div>
       <div id="admCarRes"></div></div>
       <div id="admList" class="selmode"></div>`;
