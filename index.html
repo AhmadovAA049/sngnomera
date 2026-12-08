@@ -666,16 +666,22 @@ const CONFIG = {
     ],
   },
 
-  /* ---------- garage (original fictional cars) ---------- */
+  /* ---------- garage ----------
+     Photo cars: { id, name, img, w, h (picture size), pl: { x, y, w } = where the plate goes, as fractions of the picture (x = plate centre),
+                   start: true → every player owns it from the first launch, drop: true → can drop from a spin (carDropChance) }.
+     To add a car: put its picture in /cars and add one line here. */
   cars: [
-    { id: 'rassvet', name: 'Рассвет 21', kind: 'classic', color: '#d9d2c3' },
-    { id: 'vektor', name: 'Вектор S8', kind: 'sedan', color: '#1c2333' },
-    { id: 'taiga', name: 'Тайга XL', kind: 'suv', color: '#2b2f36' },
-    { id: 'strela', name: 'Стрела GT', kind: 'coupe', color: '#b3262b' },
-    { id: 'krepysh', name: 'Крепыш П1', kind: 'pickup', color: '#3f5b3a' },
-    { id: 'impulse', name: 'Импульс Х', kind: 'hyper', color: '#e7a42c' },
+    { id: 'lada2107', name: 'Lada 2107', img: 'cars/lada-2107.webp', w: 1200, h: 900, pl: { x: 0.5, y: 0.706, w: 0.225 }, start: true },
+    // old illustrated cars: owners keep them, nobody can get new ones
+    { id: 'rassvet', name: 'Рассвет 21', kind: 'classic', color: '#d9d2c3', legacy: true },
+    { id: 'vektor', name: 'Вектор S8', kind: 'sedan', color: '#1c2333', legacy: true },
+    { id: 'taiga', name: 'Тайга XL', kind: 'suv', color: '#2b2f36', legacy: true },
+    { id: 'strela', name: 'Стрела GT', kind: 'coupe', color: '#b3262b', legacy: true },
+    { id: 'krepysh', name: 'Крепыш П1', kind: 'pickup', color: '#3f5b3a', legacy: true },
+    { id: 'impulse', name: 'Импульс Х', kind: 'hyper', color: '#e7a42c', legacy: true },
   ],
-  carEvents: { level3: 'rassvet', level10: 'krepysh' },
+  carDropChance: 0.01,   // chance per spin to get a new car (from the cars marked drop: true that the player does not own yet)
+  carEvents: {},
 
   themes: ['default', 'winter', 'gold'],
   frames: ['snow', 'garland', 'hny'],
@@ -1760,7 +1766,7 @@ function defaultState() {
     coll: [], safe: [], nid: 1, capI: 0, safeI: 0,
     clicker: 0, autoOn: false, econ: 2,
     as: { lvl: 0, on: false, tiers: [true, false, false, false], trig: 'full', mode: 'new', ceil: 0, special: false },
-    favs: [], pin: '', cases: { u: 0, r: 0 }, cars: [],
+    favs: [], pin: '', cases: { u: 0, r: 0 }, cars: CONFIG.cars.filter(c => c.start).map(c => ({ id: c.id, plate: null })),
     q: null, cal: {}, ach: {},
     st: {
       spins: 0, tiers: [0, 0, 0, 0, 0], fmt: {}, pat: {}, cs: { AZ: 0 }, best: null, sold: 0, soldSum: 0,
@@ -1865,6 +1871,8 @@ function migrate(s) {
   // repair a hand-edited / corrupted selection so the generator never points at a missing format
   const CS = CONFIG.countries.map(c => c.id);
   if (!CS.includes(s.sel.c)) s.sel.c = 'AZ';
+  if (!Array.isArray(s.cars)) s.cars = [];
+  for (const c of CONFIG.cars) if (c.start && !s.cars.some(x => x.id === c.id)) s.cars.unshift({ id: c.id, plate: null });   // every player owns the start cars
   for (const c of CS) if (!FORMAT_IDS.includes(fmtId(c, s.sel.type[c]))) s.sel.type[c] = 'civ';
   return s;
 }
@@ -2069,6 +2077,10 @@ function doSpin(manual) {
   const p = spinPlateUnique(f, cryptoRng, lock);
   const res = acquire(p, 'spin', { lock, manual });
   res.cost = cost;
+  if (cryptoRng() < CONFIG.carDropChance) {   // 1 in 100: a new car for the garage
+    const free = CONFIG.cars.filter(c => c.drop && !G.cars.find(x => x.id === c.id));
+    if (free.length) { const car = pick(cryptoRng, free); if (grantCar(car.id)) res.car = car; }
+  }
   return res;
 }
 
@@ -2237,7 +2249,7 @@ function openCases(kind, n, fromStock) {
     const what = rollCase(kind, cryptoRng);
     G.st.cases++;
     if (what === 'key') {
-      const free = CONFIG.cars.filter(c => !G.cars.find(x => x.id === c.id));
+      const free = CONFIG.cars.filter(c => c.drop && !G.cars.find(x => x.id === c.id));
       if (free.length) { const car = pick(cryptoRng, free); grantCar(car.id); out.push({ kind: 'car', car }); }
       else { G.tok += 100; out.push({ kind: 'tok', n: 100 }); }
       continue;
@@ -2847,7 +2859,7 @@ UI.screens.menu = {
     const q = G.q, cal = calActive() ? calDoneCount() + '/' + daysInMonth(new Date().getFullYear(), new Date().getMonth() + 1) : '';
     const badges = {
       quests: q ? (q.list.filter(x => x.claimed).length + '/3') : '',
-      cal, coll: G.coll.length + '/' + collCap(), safe: G.safe.length + '/' + safeCap(), garage: G.cars.length ? G.cars.length + '/6' : '',
+      cal, coll: G.coll.length + '/' + collCap(), safe: G.safe.length + '/' + safeCap(), garage: G.cars.length ? G.cars.length + '/' + CONFIG.cars.filter(c => !c.legacy).length : '',
       cases: (G.cases.u + G.cases.r) ? String(G.cases.u + G.cases.r) : '', ach: Object.keys(G.ach).length + '/' + ACH.length,
       autosell: G.as.lvl ? G.as.lvl + '/10' : '', upg: '',
     };
@@ -3444,7 +3456,7 @@ UI.act.caseOdds = el => {
   openModal(`<h3>${t('k_odds')} · ${caseName(kind)}</h3><div class="card tight">${CONFIG.cases[kind].odds.map(([w, p]) => `<div class="kv"><span style="color:${color(w)}">${name(w)}</span><span>${fmtPct(p)}</span></div>`).join('')}</div>`);
 };
 function caseResultHtml(r) {
-  if (r.kind === 'car') return `<div class="center"><svg viewBox="0 0 360 220" style="width:100%">${carSvg(r.car)}</svg><b>${t('k_key')}: ${esc(r.car.name)}</b></div>`;
+  if (r.kind === 'car') return `<div class="center">${r.car.img ? carVisual(r.car, null) : `<svg viewBox="0 0 360 220" style="width:100%">${carSvg(r.car)}</svg>`}<b>${t('k_key')}: ${esc(r.car.name)}</b></div>`;
   if (r.kind === 'tok') return `<div class="center" style="font-size:28px;font-weight:800;color:var(--tok)">+${r.n}◆</div>`;
   return renderPlate(r.res.p);
 }
@@ -3524,6 +3536,13 @@ function carSvg(car, plate) {
   g += plate ? renderPlate(plate, { nested: { x: px, y: py, w: pw } }) : `<rect x="${px}" y="${py}" width="${pw}" height="${(pw * 112 / 520).toFixed(1)}" rx="2" fill="#2a2c33"/>`;
   return g;
 }
+/** a photo car with the plate laid on it (or the old illustrated scene) */
+function carVisual(car, plate) {
+  if (!car.img) return garageScene(car, plate);
+  const q = car.pl;
+  return `<div class="carphoto" style="position:relative;border-radius:14px;overflow:hidden;aspect-ratio:${car.w} / ${car.h};background:#0c0e15"><img src="${car.img}" alt="${esc(car.name)}" style="width:100%;height:100%;display:block;object-fit:cover" draggable="false">
+    ${plate ? `<div style="position:absolute;left:${q.x * 100}%;top:${q.y * 100}%;width:${q.w * 100}%;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))">${renderPlate(plate, { width: '100%' })}</div>` : ''}</div>`;
+}
 function garageScene(car, plate) {
   return `<svg class="scene" viewBox="0 0 360 220">
     <defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2033"/><stop offset="1" stop-color="#0c0e15"/></linearGradient>
@@ -3542,10 +3561,10 @@ UI.screens.garage = {
   title: () => t('m_garage'),
   render() {
     if (!G.cars.length) return `<div class="card center"><svg viewBox="0 0 64 64" width="90">${TILE_ART.garage}</svg><p class="muted">${t('g_empty')}</p></div>`;
-    return `<div class="garage">${G.cars.map(c => {
+    return `<div class="garage">${G.cars.filter(c => CONFIG.cars.some(x => x.id === c.id)).map(c => {
       const car = CONFIG.cars.find(x => x.id === c.id);
       const it = c.plate ? findItem(c.plate) : null;
-      return `<div class="card">${garageScene(car, it ? it.p : null)}<div class="row mt"><b style="flex:1">${esc(car.name)}</b>
+      return `<div class="card">${carVisual(car, it ? it.p : null)}<div class="row mt"><b style="flex:1">${esc(car.name)}</b>
         ${it ? `<button class="btn sm ghost" data-act="carRemove" data-car="${c.id}">${t('g_remove')}</button>` : ''}<button class="btn sm" data-act="carPick" data-car="${c.id}">${t('g_install')}</button></div></div>`;
     }).join('')}</div>`;
   },
@@ -3908,7 +3927,7 @@ UI.screens.profile = {
       <div class="card"><div class="row"><b>${t('pr_level', { n: G.level })}</b><span class="sp"></span><span class="muted small num">${t('pr_xp', { a: fmtInt(G.xp), b: fmtInt(xpNeed(G.level)) })}</span></div><div class="progress mt"><i style="width:${G.xp / xpNeed(G.level) * 100}%;background:linear-gradient(90deg,#6d4dff,#a45cff)"></i></div>
       <p class="muted small" style="margin:8px 2px 0">${isEn() ? 'Next level reward: ' : 'Награда за следующий уровень: '}${fmtMoney(CONFIG.economy.levelRewardS * (G.level + 1) * sUnit(), curCur())} · ${isEn() ? 'spin cost grows 5% per level' : 'цена генерации растёт на 5% за уровень'}</p></div>
       <div class="card"><div class="kv"><span>${t('st_spins')}</span><span>${fmtInt(G.st.spins)}</span></div><div class="kv"><span>${t('c_total')}</span><span>${fmtShort(collValue(), curCur())}</span></div><div class="kv"><span>${t('m_ach')}</span><span>${Object.keys(G.ach).length}/${ACH.length}</span></div>
-      <div class="kv"><span>${t('m_garage')}</span><span>${G.cars.length}/${CONFIG.cars.length}</span></div><div class="kv"><span>${isEn() ? 'Playing since' : 'В игре с'}</span><span>${new Date(G.created).toLocaleDateString(isEn() ? 'en-GB' : 'ru-RU')}</span></div></div>`;
+      <div class="kv"><span>${t('m_garage')}</span><span>${G.cars.length}/${CONFIG.cars.filter(c => !c.legacy).length}</span></div><div class="kv"><span>${isEn() ? 'Playing since' : 'В игре с'}</span><span>${new Date(G.created).toLocaleDateString(isEn() ? 'en-GB' : 'ru-RU')}</span></div></div>`;
   },
 };
 UI.inp.prName = el => { G.name = el.value.slice(0, 20); save(); };
