@@ -3637,12 +3637,48 @@ UI.screens.garage = {
   title: () => t('m_garage'),
   render() {
     if (!G.cars.length) return `<div class="card center"><svg viewBox="0 0 64 64" width="90">${TILE_ART.garage}</svg><p class="muted">${t('g_empty')}</p></div>`;
-    return `<div class="garage">${G.cars.filter(c => CONFIG.cars.some(x => x.id === c.id)).map(c => {
+    return `<button class="btn gold block" data-act="nav" data-to="carlist" style="margin-bottom:10px">📖 ${L('Все машины игры и как их получить', 'All cars in the game and how to get them')}</button><div class="garage">${G.cars.filter(c => CONFIG.cars.some(x => x.id === c.id)).map(c => {
       const car = CONFIG.cars.find(x => x.id === c.id);
       const it = c.plate ? findItem(c.plate) : null;
       return `<div class="card">${carVisual(car, it ? it.p : null)}<div class="row mt" style="flex-wrap:wrap"><b style="flex:1;min-width:140px">${esc(car.name)}${car.sub ? `<div class="muted small" style="font-weight:600">${esc(car.sub)}</div>` : ''}</b>
         <div class="row" style="margin-left:auto;gap:8px">${it ? `<button class="btn sm ghost" data-act="carRemove" data-car="${c.id}">${t('g_remove')}</button>` : ''}<button class="btn sm" data-act="carPick" data-car="${c.id}">${t('g_install')}</button></div></div></div>`;
     }).join('')}</div>`;
+  },
+};
+
+/* ---------- catalog: every car in the game, its odds and how to get it ---------- */
+/** a small percentage with two significant digits, never rounded down to 0% */
+function carPct(p) { const v = p * 100; return fmtNum(v >= 1 ? Math.round(v * 100) / 100 : +v.toPrecision(2), v >= 1 ? 2 : Math.min(6, Math.max(2, 1 - Math.floor(Math.log10(v))))) + '%'; }
+function carOneIn(p) { return L('1 из ', '1 in ') + fmtNum(Math.round(1 / p), 0); }
+/** how a car can be obtained: [{ic, txt}] lines, built from the same config the game rolls with */
+function carWays(c) {
+  const w = [];
+  if (c.start) w.push({ ic: '🎁', txt: L('Выдаётся каждому игроку в начале игры', 'Every player starts with it') });
+  if (c.drop) {
+    const p = c.chance || CONFIG.carDropChance;
+    w.push({ ic: '🎰', txt: L('Выпадает с крутки: ', 'Drops from a spin: ') + '<b>' + carOneIn(p) + '</b> (' + carPct(p) + ')' });
+  }
+  if (c.box) for (const k of ['u', 'r']) if (c.box[k]) w.push({ ic: '📦', txt: caseName(k) + ': <b>' + carOneIn(c.box[k]) + '</b> (' + carPct(c.box[k]) + ')' });
+  if (c.gift) w.push({ ic: '👑', txt: L('Нельзя выиграть. Только подарок от администратора.', 'Cannot be won. Only an administrator can send it as a gift.') });
+  return w;
+}
+UI.screens.carlist = {
+  title: () => '📖 ' + L('Все машины', 'All cars'),
+  render() {
+    const cars = CONFIG.cars.filter(c => !c.legacy);
+    const rank = c => c.start ? -1 : c.gift ? 2 : 1 - (c.chance || CONFIG.carDropChance);   // start car, then easiest to hardest, gifts last
+    cars.sort((a, b) => rank(a) - rank(b));
+    const have = new Set(G.cars.map(c => c.id)), n = cars.filter(c => have.has(c.id)).length;
+    return `<div class="card center"><div style="font-weight:800;font-size:18px">${L('Собрано ', 'Collected ')}${n} / ${cars.length}</div>
+        <p class="muted small" style="margin:6px 0 0">${L('Каждую машину можно иметь только одну. Шансы указаны на одну крутку или один кейс.', 'You can own each car only once. Odds are per spin or per case opened.')}</p></div>
+      ${cars.map(c => {
+        const own = have.has(c.id);
+        return `<div class="card" style="${own ? 'border-color:#2fb36a' : ''}">${carVisual(c, null)}
+          <div class="row mt" style="flex-wrap:wrap;gap:6px"><b style="flex:1;min-width:140px;font-size:17px">${esc(c.name)}${c.sub ? `<div class="muted small" style="font-weight:600">${esc(c.sub)}</div>` : ''}</b>
+            ${own ? `<span class="tag on">✓ ${L('В гараже', 'In your garage')}</span>` : `<span class="tag">${L('Нет', 'Not owned')}</span>`}
+            ${c.gift ? `<span class="tag gold">${L('Только подарок', 'Gift only')}</span>` : c.rare ? `<span class="tag gold">${L('Очень редкая', 'Very rare')}</span>` : ''}</div>
+          <div style="margin-top:8px">${carWays(c).map(x => `<div class="kv" style="align-items:flex-start;gap:10px"><span style="flex:0 0 auto">${x.ic}</span><span style="flex:1;text-align:left">${x.txt}</span></div>`).join('')}</div></div>`;
+      }).join('')}`;
   },
 };
 UI.act.carRemove = el => { G.cars.find(c => c.id === el.dataset.car).plate = null; save(); UI.refresh(); };
