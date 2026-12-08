@@ -1101,7 +1101,7 @@ function fmtType(f) { return f.slice(3); }
 function fmtCur(f) { const c = CONFIG.countries.find(c => c.id === fmtCountry(f)); return c ? c.cur : 'AZN'; }
 /** a plate of a format the game still has */
 /** vanity plates: handed out only by promo codes, never by a spin. They carry an ordinary valid base plate (f, r, l, d) plus cu = their id */
-const CUSTOM_PLATES = { peyser: { text: 'PEYSER' } };
+const CUSTOM_PLATES = { peyser: { text: 'PEYSER', img: 'peyser-plate.webp', h: 216 } };   // h = height in the 520-wide plate box (the picture is 1000 × 416)
 function customPlate(p) { return p && p.cu ? CUSTOM_PLATES[p.cu] || null : null; }
 function knownPlate(p) { return !!(p && FORMAT_IDS.includes(p.f) && typeof p.r === 'string' && typeof p.l === 'string' && typeof p.d === 'string'); }
 
@@ -1272,18 +1272,8 @@ function bodyAZ(p) {
 }
 
 /** decorative band under the plate (calendar frames) */
-/** a vanity plate: brushed dark metal with a silver rim and embossed silver lettering */
-function bodyCustom(c) {
-  const lines = []; for (let y = 8; y < 104; y += 2.5) lines.push(`<line x1="14" y1="${y}" x2="506" y2="${y + ((y * 7) % 3) * 0.3}" stroke="#fff" stroke-opacity="${(0.025 + ((y * 13) % 5) * 0.008).toFixed(3)}" stroke-width=".7"/>`);
-  const txt = esc(c.text), f = "font-family=\"'Roboto Condensed','Barlow Semi Condensed','Arial Narrow',sans-serif\" font-size=\"76\" font-weight=\"700\" text-anchor=\"middle\" textLength=\"410\" lengthAdjust=\"spacing\"";
-  return `<defs><linearGradient id="cp-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3036"/><stop offset="1" stop-color="#15161a"/></linearGradient>
-    <linearGradient id="cp-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f9"/><stop offset=".5" stop-color="#9aa0aa"/><stop offset="1" stop-color="#e6e9ee"/></linearGradient>
-    <linearGradient id="cp-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f3f6"/><stop offset=".55" stop-color="#b8bdc6"/><stop offset="1" stop-color="#8b919b"/></linearGradient></defs>
-    <rect x="2" y="2" width="516" height="108" rx="16" fill="url(#cp-rim)"/><rect x="7" y="7" width="506" height="98" rx="12" fill="url(#cp-bg)"/>${lines.join('')}
-    <rect x="86" y="11" width="30" height="7" rx="3.5" fill="#0b0c0e"/><rect x="404" y="11" width="30" height="7" rx="3.5" fill="#0b0c0e"/>
-    <text x="262" y="84" ${f} fill="#000" fill-opacity=".6">${txt}</text>
-    <text x="260" y="82" ${f} fill="url(#cp-ink)" stroke="#e9ecf0" stroke-width=".6">${txt}</text>`;
-}
+/** a vanity plate is a picture of the plate (the file named in CUSTOM_PLATES) */
+function bodyCustom(c) { return `<image href="${c.img}" x="0" y="0" width="520" height="${c.h}" preserveAspectRatio="xMidYMid meet"/>`; }
 function frameBand(id) {
   const base = `<rect x="20" y="114" width="480" height="24" rx="6" fill="#151821" stroke="#2a2f3c"/>`;
   if (id === 'snow') {
@@ -1312,8 +1302,9 @@ function renderPlate(p, o) {
   if (customPlate(p) && knownPlate(p)) body = bodyCustom(customPlate(p));
   else if (knownPlate(p)) body = bodyAZ(p);
   else body = frameRect('white', '#111') + `<text x="260" y="78" font-family="${FONT_EU}" font-size="56" font-weight="600" text-anchor="middle" fill="#9aa0ab">—</text>`;   // a plate of a removed format (old data from the server)
-  const fr = o.frame ? frameBand(o.frame) : '';
-  const h = fr ? 140 : 112;
+  const cuP = customPlate(p) && knownPlate(p) ? customPlate(p) : null;
+  const fr = o.frame && !cuP ? frameBand(o.frame) : '';
+  const h = cuP ? cuP.h : fr ? 140 : 112;
   const pres = p.f === 'az_civ' && (azSeriesOf(p) || {}).cls === 'pres';
   if (pres) body += presBorderSvg();
   if (o.nested) {
@@ -2986,7 +2977,6 @@ function spinBlocked(reason) {
 
 function labelsHtml(a, p, stagger, noRegion) {
   const lines = [];
-  if (customPlate(p)) lines.push(`<div class="sp-lbl">✦ «${esc(plateText(p))}»</div>`);
   if (typeof p.nm === 'string' && p.nm) lines.push(`<div class="sp-lbl">✦ «${esc(p.nm.slice(0, 24))}»</div>`); // named promo plate
   for (const id of (customPlate(p) ? [] : a.labels)) {
     if (id === 'SPECIAL' && a.special && String(a.special.id).startsWith('AZ_')) {
@@ -3021,7 +3011,7 @@ function showResult(res, mode) {
   $$('#dashes i').forEach((d, i) => d.classList.toggle('on', i <= k));
   $('#labels').innerHTML = labelsHtml(a, p, mode !== 'auto');
   $('#stage').classList.toggle('az', p.f === 'az_civ');
-  $('#azInfo').innerHTML = p.f === 'az_civ' ? azInfoHtml(p, a, { compact: true, own: azOwnText(res.fate, res.item) }) : '';
+  $('#azInfo').innerHTML = p.f === 'az_civ' && !customPlate(p) ? azInfoHtml(p, a, { compact: true, own: azOwnText(res.fate, res.item) }) : '';
   $('#fate').innerHTML = res.fate === 'sold' ? `${isEn() ? 'Auto-sold' : 'Автопродажа'}: <b>+${fmtMoney(res.soldFor, curCur())}</b>` : res.fate === 'safe' ? `★ ${t('m_safe')}` : '';
   setGlow(k);
   const big = k >= 3 && !(k === 3 ? G.set.skipEpic : G.set.skipLeg);
@@ -3299,7 +3289,10 @@ function breakdownHtml(a) {
 function plateCardHtml(p, it) {
   const a = analyze(p), k = a.tier;
   const lines = labelsHtml(a, p, false, true);
-  const az = p.f === 'az_civ';
+  const az = p.f === 'az_civ' && !customPlate(p);
+  if (customPlate(p)) return `<div class="bigplate">${renderPlate(p)}</div>
+    <div class="row"><b style="color:${rarityColor(a, k)};font-size:16px">${rarityName(a, k)}</b>${tierDashes(k, rarityColor(a, k))}<span class="sp"></span><b class="num" style="font-size:20px">${priceText(a)}</b></div>
+    <div class="muted small" style="margin-top:4px">${plateTypeName(p, a)}</div>`;
   return `<div class="bigplate">${renderPlate(p, { frame: it && it.fr })}</div>
     <div class="row"><b style="color:${rarityColor(a, k)};font-size:16px">${rarityName(a, k)}</b>${tierDashes(k, rarityColor(a, k))}<span class="sp"></span><b class="num" style="font-size:20px">${priceText(a)}</b></div>
     <div class="muted small" style="margin-top:4px">${plateTypeName(p, a)} · ${esc(regionName(p))}</div>
