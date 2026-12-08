@@ -711,6 +711,7 @@ const CONFIG = {
     { id: 'lada2107', name: 'Lada 2107', img: 'cars/lada-2107.webp', w: 1200, h: 900, pl: { x: 0.5, y: 0.706, w: 0.225 }, start: true },
     // old illustrated cars: owners keep them, nobody can get new ones
     { id: 'g63', name: 'Mercedes-AMG G63', img: 'cars/g63.webp', w: 1200, h: 900, pl: { x: 0.5, y: 0.742, w: 0.2 }, drop: true, chance: 0.00002, rare: true },   // 1 in 50 000 spins, with a cinematic reveal
+    { id: 'rangerover', name: 'Range Rover', img: 'cars/range-rover.webp', w: 1200, h: 900, pl: { x: 0.5, y: 0.716, w: 0.2 }, drop: true, chance: 0.00002, rare: true, hl: [[0.23, 0.505], [0.77, 0.505]] },   // 1 in 50 000 spins, cinematic reveal
     { id: 'rassvet', name: 'Рассвет 21', kind: 'classic', color: '#d9d2c3', legacy: true },
     { id: 'vektor', name: 'Вектор S8', kind: 'sedan', color: '#1c2333', legacy: true },
     { id: 'taiga', name: 'Тайга XL', kind: 'suv', color: '#2b2f36', legacy: true },
@@ -4050,7 +4051,7 @@ function showCarReveal(car) {
   if (document.querySelector('.car-reveal')) return;
   const d = document.createElement('div'); d.className = 'car-reveal';
   const odds = car.chance ? Math.round(1 / car.chance) : 0;
-  const hl = [[0.249, 0.543], [0.761, 0.543]].map(([x, y]) => `<i class="cr-hl" style="left:${x * 100}%;top:${y * 100}%"></i>`).join('');
+  const hl = (car.hl || [[0.249, 0.543], [0.761, 0.543]]).map(([x, y]) => `<i class="cr-hl" style="left:${x * 100}%;top:${y * 100}%"></i>`).join('');
   d.innerHTML = `<div class="cr-halo"></div><div class="cr-rays"></div><div class="cr-bar t"></div><div class="cr-bar b"></div>
     <div class="cr-stage"><div class="cr-car"><img src="${car.img}" alt="${esc(car.name)}" draggable="false">${car.hl === false ? '' : hl}<div class="cr-sweep"></div></div></div>
     <div class="cr-txt"><div class="cr-tag">${L('Сверхредкая машина', 'Ultra rare car')}</div><div class="cr-name">${esc(car.name)}</div>
