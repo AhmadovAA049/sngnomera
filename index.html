@@ -716,8 +716,8 @@ const CONFIG = {
     // gift only: never drops, the admin sends it to a username (Admin → Send a car)
     { id: 'cullinan', name: 'Rolls-Royce Cullinan', img: 'cars/rolls-royce-cullinan.webp', w: 1200, h: 835, pl: { x: 0.5, y: 0.724, w: 0.2 }, gift: true, rare: true, hl: [[0.268, 0.482], [0.735, 0.482]] },
     { id: 'patrol', name: 'Nissan Patrol', img: 'cars/nissan-patrol.webp', w: 1200, h: 835, pl: { x: 0.508, y: 0.672, w: 0.2 }, drop: true, chance: 0.005, box: { u: 0.003, r: 0.008 } },   // same as the BMW M5: 1 in 200 spins, normal notice
-    { id: 'g63gov', name: 'G-Class 63 Government Edition', img: 'cars/g63-government.webp', w: 1200, h: 835, pl: { x: 0.504, y: 0.716, w: 0.2 }, gift: true, rare: true, hl: [[0.338, 0.597], [0.68, 0.587]] },   // gift only, like the Cullinan
-    { id: 'lc300ptx', name: 'Land Cruiser 300 PTX', sub: 'Prezidentin Təhlükəsizlik Xidməti', img: 'cars/land-cruiser-300-ptx.webp', w: 1200, h: 835, pl: { x: 0.4, y: 0.742, w: 0.16, ry: -24, rz: 4 }, gift: true, rare: true, hl: [[0.216, 0.524], [0.608, 0.564]] },   // gift only, like the Cullinan
+    { id: 'g63gov', name: 'G-Class 63 Government Edition', img: 'cars/g63-government.webp', w: 1200, h: 835, pl: { x: 0.504, y: 0.745, w: 0.15 }, gift: true, rare: true, hl: [[0.338, 0.597], [0.68, 0.587]] },   // gift only, like the Cullinan
+    { id: 'lc300ptx', name: 'Land Cruiser 300 PTX', sub: 'Prezidentin Təhlükəsizlik Xidməti', img: 'cars/land-cruiser-300-ptx.webp', w: 1200, h: 1173, pl: { x: 0.358, y: 0.703, w: 0.15, ry: -24, rz: 2 }, gift: true, rare: true, hl: [[0.11, 0.476], [0.666, 0.516]] },   // gift only, like the Cullinan
     { id: 'rassvet', name: 'Рассвет 21', kind: 'classic', color: '#d9d2c3', legacy: true },
     { id: 'vektor', name: 'Вектор S8', kind: 'sedan', color: '#1c2333', legacy: true },
     { id: 'taiga', name: 'Тайга XL', kind: 'suv', color: '#2b2f36', legacy: true },
@@ -4073,7 +4073,7 @@ function showCarReveal(car, from) {
   const odds = car.chance ? Math.round(1 / car.chance) : 0;
   const hl = (car.hl || [[0.249, 0.543], [0.761, 0.543]]).map(([x, y]) => `<i class="cr-hl" style="left:${x * 100}%;top:${y * 100}%"></i>`).join('');
   d.innerHTML = `<div class="cr-halo"></div><div class="cr-rays"></div><div class="cr-bar t"></div><div class="cr-bar b"></div>
-    <div class="cr-stage"><div class="cr-car"><img src="${car.img}" alt="${esc(car.name)}" draggable="false">${car.hl === false ? '' : hl}<div class="cr-sweep"></div></div></div>
+    <div class="cr-stage" style="width:min(94vw, 760px, ${Math.round(55 * car.w / car.h)}vh)"><div class="cr-car" style="aspect-ratio:${car.w} / ${car.h}"><img src="${car.img}" alt="${esc(car.name)}" draggable="false">${car.hl === false ? '' : hl}<div class="cr-sweep"></div></div></div>
     <div class="cr-txt"><div class="cr-tag">${car.gift ? L('Эксклюзивная машина', 'Exclusive car') : L('Сверхредкая машина', 'Ultra rare car')}</div><div class="cr-name">${esc(car.name)}</div>${car.sub ? `<div class="cr-odds" style="margin-top:4px;opacity:1;animation:none;color:#e9d7a6;font-weight:700;letter-spacing:.02em">${esc(car.sub)}</div>` : ''}
       ${car.gift && from ? `<div class="cr-odds">🎁 ${L('Подарок от ', 'A gift from ')}${esc(from)}</div>` : ''}
       ${odds ? `<div class="cr-odds">${L('Шанс — 1 из ', 'Chance: 1 in ')}${odds.toLocaleString(isEn() ? 'en-US' : 'ru-RU')}${L(' круток', ' spins')}</div>` : ''}
