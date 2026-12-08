@@ -768,7 +768,7 @@ const I18N = {
   m_safe: ['Сейф', 'Safe'], m_garage: ['Гараж', 'Garage'], m_cases: ['Кейсы', 'Cases'], m_upg: ['Улучшения', 'Upgrades'],
   m_autosell: ['Автопродажа', 'Auto-sell'], m_fav: ['Избранные номера', 'Favourite plates'], m_buyback: ['Скупка', 'Buyback'],
   m_catalog: ['Каталог редкостей', 'Rarity catalogue'], m_stats: ['Статистика', 'Statistics'], m_ach: ['Достижения', 'Achievements'],
-  m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_admin: ['Админ', 'Admin'], m_getplate: ['Получить номер', 'Get plate'], m_promo: ['Промокод', 'Promo code'],
+  m_records: ['Рекорды', 'Records'], m_profile: ['Профиль', 'Profile'], m_settings: ['Настройки', 'Settings'], m_account: ['Аккаунт', 'Account'], m_admin: ['Админ', 'Admin'], m_getplate: ['Получить номер', 'Get plate'], m_promo: ['Промокод', 'Promo code'], m_shop: ['Магазин', 'Shop'],
   // toasts
   t_level: ['Уровень {n} · +{m}', 'Level {n} · +{m}'],
   t_sold: ['Продано номеров: {n} на сумму {m}', 'Sold {n} {n:plate|plates} for {m}'], t_missed: ['В коллекции: {x} (пролистали быстро)', 'Added to collection: {x} (you tapped past it)'],
@@ -2718,6 +2718,7 @@ const TILE_ART = {
   account: '<path d="M18 46a12 12 0 01-1-24 16 16 0 0130-3 11 11 0 011 22z" fill="url(#ig-blue)"/><circle cx="32" cy="30" r="6" fill="#eaf2ff"/><path d="M22 46a10 8 0 0120 0z" fill="#eaf2ff"/><path d="M32 50v8M27 54l5 5 5-5" stroke="url(#ig-gold)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   admin: '<path d="M8 46L11 20l15 14 6-19 6 19 15-14 3 26z" fill="url(#ig-gold)"/><rect x="8" y="47" width="48" height="8" rx="3" fill="#c98512"/><circle cx="11" cy="18" r="3.4" fill="#ffe08a"/><circle cx="32" cy="12" r="3.4" fill="#ffe08a"/><circle cx="53" cy="18" r="3.4" fill="#ffe08a"/>',
   getplate: '<rect x="5" y="22" width="54" height="26" rx="5" fill="#f4f4f6"/><rect x="8.5" y="25.5" width="47" height="19" rx="3" fill="none" stroke="#1b1b22" stroke-width="2"/><text x="32" y="40" text-anchor="middle" font-size="15" font-weight="800" fill="#1b1b22" font-family="Arial,sans-serif">777</text><path d="M50 4l2.6 6L59 12.6 52.6 15.2 50 21.4 47.4 15.2 41 12.6l6.4-2.6z" fill="url(#ig-gold)"/>',
+  shop: '<path d="M10 24h44l-3.5 28a4 4 0 01-4 3.5H17.5a4 4 0 01-4-3.5z" fill="url(#ig-gold)"/><path d="M22 24v-4a10 10 0 0120 0v4" fill="none" stroke="#8a5a0a" stroke-width="3.5" stroke-linecap="round"/><text x="32" y="46" font-size="20" font-weight="900" text-anchor="middle" fill="#5a3a06" font-family="Inter,sans-serif">$</text>',
   promo: '<path d="M6 20a4 4 0 014-4h44a4 4 0 014 4v6a6 6 0 000 12v6a4 4 0 01-4 4H10a4 4 0 01-4-4v-6a6 6 0 000-12z" fill="url(#ig-gold)"/><path d="M40 18v28" stroke="#8a5a0a" stroke-width="2" stroke-dasharray="3 3"/><text x="22" y="37" font-size="12" font-weight="900" text-anchor="middle" fill="#5a3a06" font-family="Inter,sans-serif">777</text><path d="M49 26l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff6d6"/>',
   gen: '<g transform="rotate(-9 32 34)"><rect x="5" y="22" width="54" height="22" rx="3.5" fill="url(#ig-white)" stroke="#121826" stroke-width="2"/><line x1="46" y1="24" x2="46" y2="42" stroke="#121826" stroke-width="1.5"/><text x="8" y="38.5" font-size="13" font-weight="800" textLength="36" lengthAdjust="spacingAndGlyphs" fill="#121826" font-family="Inter,sans-serif">AA-777</text><rect x="48.5" y="25" width="8" height="5" fill="#00b5e2"/><rect x="48.5" y="30" width="8" height="5" fill="#ef3340"/><rect x="48.5" y="35" width="8" height="5" fill="#509e2f"/></g><path d="M50 8l2.2 5 5 2.2-5 2.2L50 22l-2.2-4.6-5-2.2 5-2.2z" fill="url(#ig-gold)"/><circle cx="12" cy="13" r="2.2" fill="#9cc0ff"/>',
   quests: '<rect x="12" y="8" width="40" height="50" rx="6" fill="url(#ig-navy)"/><rect x="17" y="14" width="30" height="40" rx="3" fill="url(#ig-white)"/><rect x="24" y="5" width="16" height="8" rx="3" fill="url(#ig-steel)"/><path d="M21 25l3 3 5-6M21 37l3 3 5-6" stroke="#1f9a55" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="32" y="24" width="11" height="3" rx="1.5" fill="#9aa3b8"/><rect x="32" y="36" width="11" height="3" rx="1.5" fill="#9aa3b8"/><rect x="21" y="47" width="22" height="3" rx="1.5" fill="#c6ccd8"/>',
@@ -2740,7 +2741,7 @@ const TILE_ART = {
 const MENU = [
   ['gen', 'm_gen', 1], ['quests', 'm_quests'], ['cal', 'm_cal'], ['coll', 'm_coll'], ['safe', 'm_safe'], ['garage', 'm_garage'], ['cases', 'm_cases'],
   ['upg', 'm_upg'], ['autosell', 'm_autosell'], ['fav', 'm_fav'], ['buyback', 'm_buyback'], ['catalog', 'm_catalog'], ['stats', 'm_stats'],
-  ['ach', 'm_ach'], ['records', 'm_records'], ['profile', 'm_profile'], ['account', 'm_account'], ['promo', 'm_promo'], ['settings', 'm_settings'],
+  ['ach', 'm_ach'], ['records', 'm_records'], ['profile', 'm_profile'], ['account', 'm_account'], ['shop', 'm_shop'], ['promo', 'm_promo'], ['settings', 'm_settings'],
 ];
 
 /* ---------- toasts ---------- */
@@ -4079,6 +4080,57 @@ UI.screens.promo = {
     if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') UI.act.promoGo(); });
   },
 };
+/* ---------- shop: special plates for real money, paid on Stripe's own page (Apple Pay, Google Pay, cards) ----------
+   The game never sees card data: every button just opens a Stripe Payment Link. To switch a product on, create the link in the
+   Stripe dashboard (Payment Links, Apple Pay and Google Pay are on by default) and paste its URL into `link` below.
+   The buyer's username travels in `client_reference_id`, so each payment in Stripe shows who to give the plate to. */
+const SHOP = {
+  donate: { link: '' },                       // "pay what you want" link
+  items: [
+    { plate: '10-AA-777', usd: 15, link: '' },
+    { plate: '77-AA-777', usd: 25, link: '' },
+    { plate: '99-AA-999', usd: 40, link: '' },
+  ],
+};
+function shopLink(link) {
+  if (!link) return '';
+  const u = Acc.user ? String(Acc.username || '').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 100) : '';   // Stripe accepts only these characters
+  return link + (u ? (link.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(u) : '');
+}
+function shopList() {
+  return SHOP.items.map((s, i) => {
+    const p = parsePlate('az_civ', s.plate);
+    if (!p || !validPlate(p)) return null;
+    return { i, s, it: newItem(p, analyze(p), 'shop') };
+  }).filter(Boolean);
+}
+UI.screens.shop = {
+  title: () => '🛒 ' + t('m_shop'),
+  render() {
+    const logged = !!(Acc.enabled && Acc.user);
+    const list = shopList();
+    const info = `<div class="card"><p class="small" style="margin:0 2px 6px">${L('Поддержите игру и получите особый номер в Сейф. Оплата через Stripe: Apple Pay, Google Pay или карта. Игра не видит данные вашей карты.', 'Support the game and get a special plate in your Safe. You pay on Stripe: Apple Pay, Google Pay or card. The game never sees your card details.')}</p>
+      <p class="muted small" style="margin:0 2px">${L('Номер выдаётся вручную после оплаты, обычно в течение 24 часов. Он придёт на тот аккаунт, с которого вы купили.', 'The plate is sent by hand after payment, usually within 24 hours, to the account you bought from.')}</p>
+      ${logged ? `<p class="small" style="margin:8px 2px 0">${L('Покупка на аккаунт: ', 'Buying for account: ')}<b>${esc(Acc.username)}</b></p>`
+        : `<div class="btns mt"><button class="btn gold block" data-act="accOpen" data-v="login">${L('Войти, чтобы купить', 'Log in to buy')}</button></div>`}</div>`;
+    const cards = list.map(({ i, s, it }) => {
+      const c = CONFIG.tiers[it.t].color;
+      return `<div class="card"><div class="item" style="--tc:${c};cursor:default;margin-bottom:10px"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><b style="color:${c}">${tierName(it.t)}</b><div class="pr">${L('В игре стоит ', 'In-game value ')}${fmtShort(it.r, itCur(it))}</div></div></div>
+        <button class="btn gold block" data-act="shopBuy" data-i="${i}"${s.link ? '' : ' disabled'}>${s.link ? '$' + s.usd + ' · ' + L('Купить', 'Buy') : L('Скоро', 'Coming soon')}</button></div>`;
+    }).join('');
+    const don = `<div class="card"><b>${L('Просто поддержать', 'Just donate')}</b><p class="muted small" style="margin:4px 0 10px">${L('Любая сумма на развитие игры. Спасибо!', 'Any amount toward the game. Thank you!')}</p>
+      <button class="btn block" data-act="shopBuy" data-i="-1"${SHOP.donate.link ? '' : ' disabled'}>${SHOP.donate.link ? '❤ ' + L('Поддержать', 'Donate') : L('Скоро', 'Coming soon')}</button></div>`;
+    return info + `<h3>${L('Особые номера', 'Special plates')}</h3>` + cards + don;
+  },
+};
+UI.act.shopBuy = el => {
+  if (!(Acc.enabled && Acc.user)) { AuthUI.open('login'); return; }
+  const i = +el.dataset.i, s = i < 0 ? SHOP.donate : SHOP.items[i];
+  const url = s ? shopLink(s.link) : '';
+  if (!url) { toast(L('Оплата пока не подключена', 'Payments are not connected yet'), { icon: IC.info }); return; }
+  window.open(url, '_blank', 'noopener');
+};
+
 UI.act.promoGo = async () => {
   const inp = $('#promoInp'), box = $('#promoRes');
   if (!inp || !box) return;
