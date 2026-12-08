@@ -4169,7 +4169,8 @@ UI.screens.admin = {
     if (!isAdmin()) return `<div class="card center"><p class="muted">${L('Только для администратора.', 'Administrators only.')}</p></div>`;
     return `<div class="card"><div class="gold-txt" style="font-weight:800;font-size:19px;letter-spacing:.03em">👑 ${L('Добро пожаловать, админ!', 'Welcome, admin!')}</div>
       <div class="setrow" style="margin-top:6px"><span class="lbl">${L('Золотые обои админа', 'Admin gold wallpaper')}</span><label class="switch"><input type="checkbox" ${G.set.adminBg !== false ? 'checked' : ''} data-chg="setBool" data-k="adminBg"><i></i></label></div></div>
-      <div class="btns" style="margin:0 0 12px"><button class="btn gold" data-act="nav" data-to="getplate">✨ ${L('Получить любой номер', 'Get any plate')}</button></div>
+      <div class="btns" style="margin:0 0 12px"><button class="btn gold" data-act="nav" data-to="getplate">✨ ${L('Получить любой номер', 'Get any plate')}</button>
+      <button class="btn gold" data-act="nav" data-to="adminplayer" style="margin-top:8px">👤 ${L('Игроки: смотреть и править', 'Player inspector: view and edit')}</button></div>
       <div class="card"><div style="font-weight:700;font-size:16px">🎁 ${L('Отправить номер игроку', 'Send a plate to a player')}</div>
       <p class="muted small" style="margin:6px 0 10px">${L('Отправьте номер другому игроку: он исчезнет из вашего аккаунта и появится в Сейфе получателя.', 'Send a plate to another player: it leaves your account and appears in the recipient\'s Safe.')}</p>
       <input type="text" class="inp" id="admTo" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${L('Ник игрока (например, Mehdi)', 'Player username (e.g. Mehdi)')}" value="${esc(ADM.to)}" style="width:100%">
@@ -4271,6 +4272,152 @@ UI.act.admCarSend = () => {
       if (btn) btn.disabled = false;
     }
   }, { yes: L('Отправить', 'Send') });
+};
+
+/* ---------- admin: look at a player's account and edit it ----------
+   Reading and editing run on the server (admin_get_player / admin_edit_player, admins only).
+   Edits are written into the player's saved game; their game picks them up on its next sync. */
+const ADP = { name: '', data: null, q: '', msg: '', ok: true, busy: false };
+function apItems() {
+  const s = ADP.data && ADP.data.state; if (!s) return { rows: [], total: 0 };
+  const norm = x => String(x).toUpperCase().replace(/[\s-]/g, '');
+  const q = norm(ADP.q), all = [];
+  for (const it of (s.coll || [])) all.push({ it, safe: false });
+  for (const it of (s.safe || [])) all.push({ it, safe: true });
+  const f = q ? all.filter(x => { try { return norm(plateText(x.it.p)).includes(q); } catch (e) { return false; } }) : all;
+  f.sort((a, b) => (+b.it.r || 0) - (+a.it.r || 0));
+  return { rows: f.slice(0, 40), total: f.length };
+}
+function apRow(x) {
+  const it = x.it; let plate, tc = '#888';
+  try { plate = renderPlate(it.p, { frame: it.fr }); } catch (e) { plate = esc(JSON.stringify(it.p)); }
+  try { tc = CONFIG.tiers[it.t].color; } catch (e) { /* ignore */ }
+  return `<div class="item" style="--tc:${tc};cursor:default"><div class="pl">${plate}</div><div class="meta"><div class="ct">${x.safe ? '🔒 ' + L('Сейф', 'Safe') : L('Коллекция', 'Collection')}</div><div class="pr">${fmtShort(+it.r || 0, 'AZN')}</div></div><button class="btn sm red" data-act="apDelPlate" data-id="${esc(it.id)}">${L('Удалить', 'Delete')}</button></div>`;
+}
+function apListHtml() {
+  const { rows, total } = apItems();
+  return rows.length ? rows.map(apRow).join('') + (total > rows.length ? `<p class="muted small center" style="padding:8px">${L('Показано ', 'Showing ')}${rows.length} ${L('из', 'of')} ${fmtInt(total)} — ${L('уточните поиск', 'refine the search')}</p>` : '') : `<div class="empty">${t('c_empty')}</div>`;
+}
+function apHtml() {
+  const d = ADP.data;
+  const msg = ADP.msg ? `<p class="small" style="margin:10px 2px;color:${ADP.ok ? '#2fb36a' : '#e5484d'}">${ADP.msg}</p>` : '';
+  if (!d) return msg;
+  const s = d.state;
+  if (!s) return msg + `<p class="muted">${L('У игрока ещё нет сохранения.', 'This player has no saved game yet.')}</p>`;
+  const st = s.st || {}, kv = (a, b) => `<div class="kv"><span>${a}</span><span>${b}</span></div>`;
+  const when = x => x ? new Date(x).toLocaleString(isEn() ? 'en-GB' : 'ru-RU') : '—';
+  const cars = (s.cars || []).map(c => { const car = CONFIG.cars.find(x => x.id === c.id); return `<div class="kv"><span>🚗 ${esc(car ? car.name : c.id)}${c.plate ? ' · 🔖' : ''}</span><button class="btn sm red" data-act="apDelCar" data-car="${esc(c.id)}">${L('Убрать', 'Remove')}</button></div>`; }).join('') || `<p class="muted small" style="margin:4px 2px">${L('Машин нет.', 'No cars.')}</p>`;
+  const have = new Set((s.cars || []).map(c => c.id));
+  const addable = CONFIG.cars.filter(c => !have.has(c.id) && !c.legacy);
+  const numRow = (id, ph, act) => `<div class="row" style="gap:8px;margin-top:6px"><input type="number" inputmode="decimal" class="inp" id="${id}" placeholder="${ph}" style="flex:1;min-width:0"><button class="btn sm" data-act="${act}" data-sign="1">＋ ${L('Добавить', 'Add')}</button><button class="btn sm red" data-act="${act}" data-sign="-1">− ${L('Снять', 'Take')}</button></div>`;
+  return msg + `<div class="card" style="margin-top:10px"><div style="font-weight:800;font-size:18px">${nameHtml(d.username)}</div>
+      ${kv(L('Уровень', 'Level'), fmtInt(s.level || 1))}${kv(L('Деньги', 'Money'), fmtMoney(+s.rub || 0, 'AZN'))}${kv(L('Жетоны', 'Tokens'), fmtInt(+s.tok || 0) + ' ◆')}
+      ${kv(L('Номеров в коллекции', 'Plates in collection'), fmtInt((s.coll || []).length))}${kv(L('Номеров в сейфе', 'Plates in the Safe'), fmtInt((s.safe || []).length))}
+      ${kv(L('Круток', 'Spins'), fmtInt(st.spins || 0))}${kv(L('Открыто кейсов', 'Cases opened'), fmtInt(st.cases || 0))}
+      ${kv(L('Последнее сохранение', 'Last saved'), when(d.updated_at))}${kv(L('Аккаунт создан', 'Account created'), when(d.created_at))}</div>
+    <div class="card"><div style="font-weight:700">💰 ${L('Деньги (₼)', 'Money (₼)')}</div>${numRow('apRub', '₼', 'apRub')}
+      <div style="font-weight:700;margin-top:12px">◆ ${L('Жетоны', 'Tokens')}</div>${numRow('apTok', '◆', 'apTok')}</div>
+    <div class="card"><div style="font-weight:700">🚗 ${L('Гараж', 'Garage')}</div>${cars}
+      ${addable.length ? `<div class="row" style="gap:8px;margin-top:8px"><select class="inp" id="apCarSel" style="flex:1;min-width:0">${addable.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button class="btn sm" data-act="apAddCar">＋ ${L('Добавить', 'Add')}</button></div>` : ''}</div>
+    <div class="card"><div style="font-weight:700">🎁 ${L('Выдать номер', 'Give a plate')}</div>
+      <div class="row" style="gap:8px;margin-top:6px"><input type="text" class="inp" id="apGive" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="10-PA-100" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn sm gold" data-act="apGive">${L('Выдать', 'Give')}</button></div>
+      <p class="muted small" style="margin:6px 2px 0">${L('Номер придёт в Сейф игрока (в течение минуты или при входе).', 'The plate goes to the player\'s Safe (within a minute, or when they log in).')}</p></div>
+    <div class="card"><div style="font-weight:700">🔖 ${L('Номера игрока', 'Player\'s plates')}</div>
+      <input type="search" class="inp" id="apQ" placeholder="${L('Поиск (напр. 10-PA, 777)', 'Search (e.g. 10-PA, 777)')}" value="${esc(ADP.q)}" style="width:100%;margin-top:6px"></div>
+    <div id="apList" class="selmode">${apListHtml()}</div>`;
+}
+function apPaint() { const b = $('#apBox'); if (b) b.innerHTML = apHtml(); const q = $('#apQ'); if (q) q.addEventListener('input', () => { ADP.q = q.value; const l = $('#apList'); if (l) l.innerHTML = apListHtml(); }); }
+function apSay(txt, ok) { ADP.msg = txt; ADP.ok = ok !== false; }
+function apErr(e) { return /forbidden/.test(e.message) ? L('Нет прав администратора.', 'You do not have admin rights.') : e.message === 'network' ? L('Нет связи с сервером.', 'No connection to the server.') : esc(e.message); }
+UI.screens.adminplayer = {
+  title: () => '👤 ' + L('Игрок', 'Player'),
+  render() {
+    if (!isAdmin()) return `<div class="card center"><p class="muted">${L('Только для администратора.', 'Administrators only.')}</p></div>`;
+    return `<div class="card"><div style="font-weight:700;font-size:16px">👤 ${L('Найти игрока', 'Look up a player')}</div>
+      <p class="muted small" style="margin:6px 0 10px">${L('Введите ник: вы увидите деньги, номера и машины игрока и сможете их изменить. Изменения попадут в его сохранение и появятся в игре при следующей синхронизации.', 'Enter a username to see the player\'s money, plates and cars and edit them. Changes go into their saved game and show up in their game on its next sync.')}</p>
+      <div class="row" style="gap:8px"><input type="text" class="inp" id="apName" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${L('Ник игрока', 'Player username')}" value="${esc(ADP.name)}" style="flex:1;min-width:0"><button class="btn gold" id="apLoad" data-act="apLoad">${L('Найти', 'Look up')}</button></div></div>
+      <div id="apBox"></div>`;
+  },
+  after() {
+    if (!isAdmin()) return;
+    const n = $('#apName');
+    if (n) { n.addEventListener('input', () => { ADP.name = n.value; }); n.addEventListener('keydown', e => { if (e.key === 'Enter') UI.act.apLoad(); }); }
+    apPaint();
+  },
+};
+UI.act.apLoad = async () => {
+  if (!isAdmin() || ADP.busy) return;
+  const to = (ADP.name || '').trim(); if (to.length < 3) return;
+  ADP.busy = true; apSay('…', true); ADP.data = null; apPaint();
+  try {
+    const r = await Acc.rpc('admin_get_player', { p_username: to });
+    if (!r || !r.ok) { apSay(r && r.error === 'no_user' ? L('Игрок «' + esc(to) + '» не найден.', 'Player “' + esc(to) + '” was not found.') : L('Не удалось загрузить игрока.', 'Could not load the player.'), false); }
+    else { ADP.data = r; ADP.q = ''; apSay('', true); }
+  } catch (e) { apSay(apErr(e), false); }
+  ADP.busy = false; apPaint();
+};
+/** one edit on the server; `local` mirrors it on the screen once the server confirms */
+function apEdit(op, askHtml, doneTxt, local) {
+  confirmBox(askHtml, async () => {
+    const d = ADP.data; if (!d || ADP.busy) return;
+    ADP.busy = true;
+    try {
+      const r = await Acc.rpc('admin_edit_player', { p_username: d.username, p_op: op });
+      if (!r || !r.ok) { Sound.error && Sound.error(); apSay(r && r.error === 'no_save' ? L('У игрока нет сохранения.', 'This player has no saved game.') : L('Не удалось применить изменение.', 'The change could not be applied.'), false); }
+      else {
+        const s = d.state; if (r.rub != null) s.rub = +r.rub; if (r.tok != null) s.tok = +r.tok; d.rev = r.rev;
+        local(s); Sound.levelUp && Sound.levelUp(); vib(30);
+        apSay('✓ ' + doneTxt, true);
+      }
+    } catch (e) { apSay(apErr(e), false); }
+    ADP.busy = false; apPaint();
+  }, { yes: L('Применить', 'Apply') });
+}
+function apAmount(id, int) {
+  const el = $('#' + id); const v = el ? parseFloat(String(el.value).replace(',', '.')) : NaN;
+  if (!isFinite(v) || v <= 0) { apSay(L('Введите сумму больше нуля.', 'Enter an amount above zero.'), false); apPaint(); return null; }
+  return int ? Math.round(v) : v;
+}
+UI.act.apRub = el => {
+  const v = apAmount('apRub'); if (v == null) return; const sign = +el.dataset.sign, n = Math.round(v * CONFIG.rates.AZN) * sign, d = ADP.data;
+  apEdit({ k: 'rub', n }, sign > 0 ? L('Добавить игроку <b>' + esc(d.username) + '</b> ' + fmtNum(v, 2) + ' ₼?', 'Add ' + fmtNum(v, 2) + ' ₼ to <b>' + esc(d.username) + '</b>?') : L('Снять у игрока <b>' + esc(d.username) + '</b> ' + fmtNum(v, 2) + ' ₼?', 'Take ' + fmtNum(v, 2) + ' ₼ from <b>' + esc(d.username) + '</b>?'), (sign > 0 ? L('Добавлено ', 'Added ') : L('Снято ', 'Taken ')) + fmtNum(v, 2) + ' ₼', () => {});
+};
+UI.act.apTok = el => {
+  const v = apAmount('apTok', true); if (v == null) return; const sign = +el.dataset.sign, d = ADP.data;
+  apEdit({ k: 'tok', n: v * sign }, sign > 0 ? L('Добавить игроку <b>' + esc(d.username) + '</b> ' + v + ' ◆?', 'Add ' + v + ' ◆ to <b>' + esc(d.username) + '</b>?') : L('Снять у игрока <b>' + esc(d.username) + '</b> ' + v + ' ◆?', 'Take ' + v + ' ◆ from <b>' + esc(d.username) + '</b>?'), (sign > 0 ? L('Добавлено ', 'Added ') : L('Снято ', 'Taken ')) + v + ' ◆', () => {});
+};
+UI.act.apDelPlate = el => {
+  const d = ADP.data, id = String(el.dataset.id), s = d && d.state; if (!s) return;
+  const it = (s.coll || []).concat(s.safe || []).find(x => String(x.id) === id); if (!it) return;
+  let txt = ''; try { txt = plateText(it.p); } catch (e) { txt = '#' + id; }
+  apEdit({ k: 'del_plate', id }, L('Удалить номер <b>' + esc(txt) + '</b> у игрока <b>' + esc(d.username) + '</b>? Это нельзя отменить.', 'Delete plate <b>' + esc(txt) + '</b> from <b>' + esc(d.username) + '</b>? This cannot be undone.'), L('Удалён номер ', 'Deleted plate ') + esc(txt), st => {
+    st.coll = (st.coll || []).filter(x => String(x.id) !== id); st.safe = (st.safe || []).filter(x => String(x.id) !== id);
+    (st.cars || []).forEach(c => { if (String(c.plate) === id) c.plate = null; });
+  });
+};
+UI.act.apDelCar = el => {
+  const d = ADP.data, id = el.dataset.car, car = CONFIG.cars.find(x => x.id === id);
+  apEdit({ k: 'del_car', id }, L('Убрать машину <b>' + esc(car ? car.name : id) + '</b> у игрока <b>' + esc(d.username) + '</b>?', 'Remove the car <b>' + esc(car ? car.name : id) + '</b> from <b>' + esc(d.username) + '</b>?'), L('Убрана машина ', 'Removed car ') + esc(car ? car.name : id), st => { st.cars = (st.cars || []).filter(c => c.id !== id); });
+};
+UI.act.apAddCar = () => {
+  const sel = $('#apCarSel'); if (!sel || !ADP.data) return;
+  const id = sel.value, car = CONFIG.cars.find(x => x.id === id), d = ADP.data;
+  apEdit({ k: 'add_car', id }, L('Добавить машину <b>' + esc(car ? car.name : id) + '</b> игроку <b>' + esc(d.username) + '</b>?', 'Add the car <b>' + esc(car ? car.name : id) + '</b> to <b>' + esc(d.username) + '</b>?'), L('Добавлена машина ', 'Added car ') + esc(car ? car.name : id), st => { if (!(st.cars || []).some(c => c.id === id)) (st.cars = st.cars || []).push({ id, plate: null }); });
+};
+UI.act.apGive = () => {
+  const d = ADP.data, inp = $('#apGive'); if (!d || !inp) return;
+  const r0 = admParse(inp.value);
+  if (r0.err || !r0.p) { apSay(r0.err === 'invalid' ? admWhy(r0.p) : L('Впишите номер, например 10-PA-100.', 'Type a plate, for example 10-PA-100.'), false); apPaint(); return; }
+  const p = Object.assign({}, r0.p);
+  confirmBox(L('Выдать номер <b>' + esc(plateText(p)) + '</b> игроку <b>' + esc(d.username) + '</b>?', 'Give plate <b>' + esc(plateText(p)) + '</b> to <b>' + esc(d.username) + '</b>?'), async () => {
+    if (ADP.busy) return; ADP.busy = true;
+    try {
+      const r = await Acc.rpc('admin_send_plate', { p_username: d.username, p_item: { p } });
+      if (!r || !r.ok) { Sound.error && Sound.error(); apSay(r && r.error === 'self' ? L('Нельзя выдать номер самому себе здесь: используйте «Получить любой номер».', 'You cannot give yourself a plate here: use “Get any plate”.') : L('Не удалось выдать номер.', 'The plate could not be given.'), false); }
+      else { Sound.levelUp && Sound.levelUp(); vib(30); apSay('✓ ' + L('Номер отправлен: ', 'Plate sent: ') + esc(plateText(p)) + ' → ' + esc(r.username), true); }
+    } catch (e) { apSay(apErr(e), false); }
+    ADP.busy = false; apPaint();
+  }, { yes: L('Выдать', 'Give') });
 };
 UI.act.admPick = el => { const id = +el.dataset.id; ADM.sel = ADM.sel === id ? null : id; admPaint(); };
 UI.act.admSend = () => {
