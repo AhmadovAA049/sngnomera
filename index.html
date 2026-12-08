@@ -4090,8 +4090,9 @@ const SHOP = {
     { car: 'cullinan', usd: 50, link: '' },
     { plate: '10-AA-777', usd: 50, link: '' },
     { plate: '99-AA-999', usd: 50, link: '' },
-    { plate: '70-AA-777', usd: 50, link: '' },
+    { plate: '70-AA-777', usd: 10, link: '' },
     { plate: '10-OO-777', usd: 40, link: '' },
+    { plate: '10-PA-100', usd: 60, link: '' },
   ],
 };
 function shopLink(link) {
@@ -4119,8 +4120,9 @@ UI.screens.shop = {
     const cards = list.map(({ i, s, it, car }) => {
       const btn = `<button class="btn gold block" data-act="shopBuy" data-i="${i}"${s.link ? '' : ' disabled'}>${s.link ? '$' + s.usd + ' · ' + L('Купить', 'Buy') : '$' + s.usd + ' · ' + L('Скоро', 'Coming soon')}</button>`;
       if (car) return `<div class="card">${carVisual(car, null)}<div class="row mt" style="margin-bottom:10px"><b>${esc(car.name)}${car.sub ? `<div class="muted small" style="font-weight:600">${esc(car.sub)}</div>` : ''}</b><span class="muted small" style="margin-left:auto">${L('Машина в гараж', 'Car for your garage')}</span></div>${btn}</div>`;
-      const c = CONFIG.tiers[it.t].color;
-      return `<div class="card"><div class="item" style="--tc:${c};cursor:default;margin-bottom:10px"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><b style="color:${c}">${tierName(it.t)}</b><div class="pr">${L('В игре стоит ', 'In-game value ')}${fmtShort(it.r, itCur(it))}</div></div></div>${btn}</div>`;
+      const a = analyze(it.p), c = rarityColor(a, it.t);
+      const val = a.inf || a.local <= 0 ? L('Бесценный · нельзя продать', 'Priceless · cannot be sold') : L('В игре стоит ', 'In-game value ') + fmtShort(it.r, itCur(it));
+      return `<div class="card"><div class="item" style="--tc:${c};cursor:default;margin-bottom:10px"><div class="pl">${renderPlate(it.p)}</div><div class="meta"><b style="color:${c}">${rarityName(a, it.t)}</b><div class="pr">${val}</div></div></div>${btn}</div>`;
     }).join('');
     const don = `<div class="card"><b>${L('Просто поддержать', 'Just donate')}</b><p class="muted small" style="margin:4px 0 10px">${L('Любая сумма на развитие игры. Спасибо!', 'Any amount toward the game. Thank you!')}</p>
       <button class="btn block" data-act="shopBuy" data-i="-1"${SHOP.donate.link ? '' : ' disabled'}>${SHOP.donate.link ? '❤ ' + L('Поддержать', 'Donate') : L('Скоро', 'Coming soon')}</button></div>`;
