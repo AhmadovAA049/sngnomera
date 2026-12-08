@@ -712,6 +712,7 @@ const CONFIG = {
     // old illustrated cars: owners keep them, nobody can get new ones
     { id: 'g63', name: 'Mercedes-AMG G63', img: 'cars/g63.webp', w: 1200, h: 900, pl: { x: 0.5, y: 0.742, w: 0.2 }, drop: true, chance: 0.00002, rare: true },   // 1 in 50 000 spins, with a cinematic reveal
     { id: 'rangerover', name: 'Range Rover', img: 'cars/range-rover.webp', w: 1200, h: 900, pl: { x: 0.5, y: 0.716, w: 0.2 }, drop: true, chance: 0.00002, rare: true, hl: [[0.23, 0.505], [0.77, 0.505]] },   // 1 in 50 000 spins, cinematic reveal
+    { id: 'm5', name: 'BMW M5', img: 'cars/bmw-m5.webp', w: 1200, h: 835, pl: { x: 0.5, y: 0.755, w: 0.2 }, drop: true, chance: 0.002 },   // 1 in 500 spins, normal notice
     { id: 'rassvet', name: 'Рассвет 21', kind: 'classic', color: '#d9d2c3', legacy: true },
     { id: 'vektor', name: 'Вектор S8', kind: 'sedan', color: '#1c2333', legacy: true },
     { id: 'taiga', name: 'Тайга XL', kind: 'suv', color: '#2b2f36', legacy: true },
@@ -2291,7 +2292,7 @@ function openCases(kind, n, fromStock) {
     const what = rollCase(kind, cryptoRng);
     G.st.cases++;
     if (what === 'key') {
-      const free = CONFIG.cars.filter(c => c.drop && !G.cars.find(x => x.id === c.id));
+      const free = CONFIG.cars.filter(c => c.drop && !c.chance && !G.cars.find(x => x.id === c.id));   // cars with their own spin chance only come from spins
       if (free.length) { const car = pick(cryptoRng, free); grantCar(car.id); out.push({ kind: 'car', car }); }
       else { G.tok += 100; out.push({ kind: 'tok', n: 100 }); }
       continue;
