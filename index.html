@@ -848,6 +848,9 @@ function patLabel(id) { return t('p_' + id); }
 const CREATOR_USER = 'ahmadov', CREATOR_RUB = 1e15, CREATOR_TOK = 1e9;
 /** UI gate only: the server (admins table) decides who may really use admin functions */
 function isAdmin() { try { return !!(Acc && Acc.user && Acc.admin); } catch (e) { return false; } }
+/* special account «Mahammad»: every spin is Legendary, the Safe holds 5000 plates, a big welcome on sign-in */
+const LEGEND_USER = 'mahammad', LEGEND_SAFE = 5000;
+function isLegendUser() { try { return !!(Acc && Acc.user && String(Acc.username || '').toLowerCase() === LEGEND_USER); } catch (e) { return false; } }
 function isAdminName(n) { return String(n || '').toLowerCase() === CREATOR_USER; }
 function nameHtml(n) { return `<span class="${isAdminName(n) ? 'nm-gold' : 'nm-silver'}">${esc(n)}</span>`; }
 function isCreator() { try { return !!(Acc && Acc.user && String(Acc.username || '').toLowerCase() === CREATOR_USER); } catch (e) { return false; } }
@@ -879,6 +882,10 @@ function azOwned(p) {
 }
 /** a spin never hands out an Azerbaijani plate that the account already owns (plates are unique) */
 function spinPlateUnique(f, rng, lock) {
+  if (f === 'az_civ' && isLegendUser()) {   // always a Legendary plate
+    let q = null;
+    for (let i = 0; i < 80; i++) { q = sampleTier(f, 4, rng, lock); if (q && analyze(q).tier === 4 && !azOwned(q)) return q; }
+  }
   let p = spinPlate(f, rng, lock);
   if (f === 'az_civ') for (let i = 0; i < 40 && azOwned(p); i++) p = spinPlate(f, rng, lock);
   return p;
@@ -1893,7 +1900,7 @@ function spinCost(f, lock) {
 }
 function xpNeed(level) { return Math.round(CONFIG.economy.xpBase * Math.pow(CONFIG.economy.xpGrowth, level - 1)); }
 function collCap() { const c = CONFIG.economy.collCaps[G.capI]; return isCreator() ? Math.max(c, 1000) : c; }
-function safeCap() { const c = CONFIG.economy.safeCaps[G.safeI]; return isCreator() ? Math.max(c, 1000) : c; }
+function safeCap() { const c = CONFIG.economy.safeCaps[G.safeI]; return isLegendUser() ? Math.max(c, LEGEND_SAFE) : isCreator() ? Math.max(c, 1000) : c; }
 function clickerCost() { const c = CONFIG.economy.clicker; return c.first + c.step * G.clicker; }
 function collValue() { let s = 0; for (const it of G.coll) s += it.r; for (const it of G.safe) s += it.r; return s; }
 function startRub() { return CONFIG.economy.startUsd * CONFIG.rates.USD; }
@@ -3944,10 +3951,10 @@ UI.act.promoGo = async () => {
 /* ---------- admin: send a plate to another player ----------
    The right to do this is enforced on the server (admins table + admin_send_plate); this screen is only the form. */
 const ADM = { q: '', sel: null, to: '' };
-function showAdminSplash() {
+function showAdminSplash(o) {
   if (document.querySelector('.admin-splash')) return;
   const d = document.createElement('div'); d.className = 'admin-splash';
-  d.innerHTML = `<svg class="as-crown" viewBox="0 0 64 64" width="84" height="84"><defs><linearGradient id="asg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f2b33d"/><stop offset="1" stop-color="#b9801c"/></linearGradient></defs><path d="M8 46L11 20l15 14 6-19 6 19 15-14 3 26z" fill="url(#asg)"/><rect x="8" y="47" width="48" height="8" rx="3" fill="url(#asg)"/><circle cx="11" cy="18" r="3.4" fill="#ffe08a"/><circle cx="32" cy="12" r="3.4" fill="#ffe08a"/><circle cx="53" cy="18" r="3.4" fill="#ffe08a"/></svg><div class="as-title">Welcome, admin<span>${esc(Acc.username || 'admin')}</span></div><div class="as-hint">The admin panel and Get plate are at the top of the menu.</div>`;
+  d.innerHTML = `<svg class="as-crown" viewBox="0 0 64 64" width="84" height="84"><defs><linearGradient id="asg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f2b33d"/><stop offset="1" stop-color="#b9801c"/></linearGradient></defs><path d="M8 46L11 20l15 14 6-19 6 19 15-14 3 26z" fill="url(#asg)"/><rect x="8" y="47" width="48" height="8" rx="3" fill="url(#asg)"/><circle cx="11" cy="18" r="3.4" fill="#ffe08a"/><circle cx="32" cy="12" r="3.4" fill="#ffe08a"/><circle cx="53" cy="18" r="3.4" fill="#ffe08a"/></svg>${o ? `<div class="as-title">${esc(o.title)}<span style="text-transform:uppercase;font-size:1.6em;letter-spacing:.1em">${esc(o.name)}</span></div>` : `<div class="as-title">Welcome, admin<span>${esc(Acc.username || 'admin')}</span></div><div class="as-hint">The admin panel and Get plate are at the top of the menu.</div>`}`;
   const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 520); };
   d.addEventListener('click', close);
   document.body.appendChild(d);
@@ -4388,9 +4395,18 @@ const Acc = {
   async afterSync() {
     try { this.admin = !!(await this.rpc('is_admin')); } catch (e) { this.admin = false; }
     if (this.admin) this.welcomeAdmin();
+    else if (isLegendUser()) this.welcomeLegend();
     try { UI.refresh(); } catch (e) { /* ignore */ }
     dirty();
     await this.claimGifts();
+  },
+  welcomeLegend() {
+    let seen = false;
+    try { seen = !this._loginWelcome && sessionStorage.getItem('qeNomer.vipWelcome') === this.user.id; sessionStorage.setItem('qeNomer.vipWelcome', this.user.id); } catch (e) { /* ignore */ }
+    this._loginWelcome = false;
+    if (seen) return;
+    showAdminSplash({ title: 'Welcome', name: 'Chuska' });
+    try { Sound.levelUp && Sound.levelUp(); } catch (e) { /* ignore */ }
   },
   welcomeAdmin() {
     let seen = false;
