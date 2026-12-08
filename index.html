@@ -4136,7 +4136,8 @@ UI.screens.history = {
   render() {
     const P = (ru, en) => `<p style="margin:0 0 8px;line-height:1.45">${L(ru, en)}</p>`;
     const H = (ru, en) => `<h3 style="margin:14px 2px 8px">${L(ru, en)}</h3>`;
-    return `<div class="card center" style="padding:18px 14px"><svg viewBox="0 0 64 64" width="76">${TILE_ART.history}</svg>
+    return `<div class="card" style="padding:0;overflow:hidden"><img src="president.webp" alt="${L('Ильхам Алиев, Президент Азербайджана', 'Ilham Aliyev, President of Azerbaijan')}" width="849" height="643" style="display:block;width:100%;height:auto" onerror="this.parentNode.style.display='none'"><div style="padding:10px 14px 12px"><b>${L('Ильхам Алиев', 'Ilham Aliyev')}</b><div class="muted small">${L('Президент Азербайджанской Республики', 'President of the Republic of Azerbaijan')}</div></div></div>
+      <div class="card center" style="padding:18px 14px;margin-top:10px"><svg viewBox="0 0 64 64" width="76">${TILE_ART.history}</svg>
         <b style="font-size:17px;display:block;margin-top:6px">${L('История Азербайджана', 'History of Azerbaijan')}</b>
         <div class="muted small" style="margin-top:4px">${L('Баку · Карабах · Президент · Государство и народ', 'Baku · Karabakh · The President · State and people')}</div></div>
 
