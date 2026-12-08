@@ -713,6 +713,8 @@ const CONFIG = {
     { id: 'g63', name: 'Mercedes-AMG G63', img: 'cars/g63.webp', w: 1200, h: 900, pl: { x: 0.5, y: 0.742, w: 0.2 }, drop: true, chance: 0.00002, rare: true },   // 1 in 50 000 spins, with a cinematic reveal
     { id: 'rangerover', name: 'Range Rover', img: 'cars/range-rover.webp', w: 1200, h: 900, pl: { x: 0.5, y: 0.716, w: 0.2 }, drop: true, chance: 0.00002, rare: true, hl: [[0.23, 0.505], [0.77, 0.505]] },   // 1 in 50 000 spins, cinematic reveal
     { id: 'm5', name: 'BMW M5', img: 'cars/bmw-m5.webp', w: 1200, h: 835, pl: { x: 0.5, y: 0.755, w: 0.2 }, drop: true, chance: 0.002 },   // 1 in 500 spins, normal notice
+    // gift only: never drops, the admin sends it to a username (Admin → Send a car)
+    { id: 'cullinan', name: 'Rolls-Royce Cullinan', img: 'cars/rolls-royce-cullinan.webp', w: 1200, h: 835, pl: { x: 0.5, y: 0.724, w: 0.2 }, gift: true, rare: true, hl: [[0.268, 0.482], [0.735, 0.482]] },
     { id: 'rassvet', name: 'Рассвет 21', kind: 'classic', color: '#d9d2c3', legacy: true },
     { id: 'vektor', name: 'Вектор S8', kind: 'sedan', color: '#1c2333', legacy: true },
     { id: 'taiga', name: 'Тайга XL', kind: 'suv', color: '#2b2f36', legacy: true },
@@ -1991,10 +1993,11 @@ function addXp(x) {
     if (G.level >= 10) grantCar(CONFIG.carEvents.level10);
   }
 }
-function grantCar(id) {
+function grantCar(id, from, gid, quiet) {
   if (!id || G.cars.find(c => c.id === id)) return false;
-  G.cars.push({ id, plate: null });
-  notify('car', { id });
+  const e = { id, plate: null }; if (gid) e.gid = gid;
+  G.cars.push(e);
+  if (!quiet) notify('car', { id, from });
   return true;
 }
 
@@ -2887,7 +2890,7 @@ notify = function (type, d) {
     case 'quest': toast(t('t_quest', { x: questTitle(d.q) }), { icon: IC.check, color: '#1f9a55' }); break;
     case 'car': {
       const cc = CONFIG.cars.find(x => x.id === d.id);
-      if (cc && cc.rare) showCarReveal(cc);
+      if (cc && cc.rare) showCarReveal(cc, d.from);
       else toast(t('t_car', { x: carName(d.id) }), { icon: IC.car, color: '#b3262b', ms: 3500 });
       break;
     }
@@ -4046,16 +4049,17 @@ UI.act.promoGo = async () => {
 
 /* ---------- admin: send a plate to another player ----------
    The right to do this is enforced on the server (admins table + admin_send_plate); this screen is only the form. */
-const ADM = { q: '', sel: null, to: '' };
+const ADM = { q: '', sel: null, to: '', car: null, carTo: '' };
 /** cinematic reveal for the very rare cars */
-function showCarReveal(car) {
+function showCarReveal(car, from) {
   if (document.querySelector('.car-reveal')) return;
   const d = document.createElement('div'); d.className = 'car-reveal';
   const odds = car.chance ? Math.round(1 / car.chance) : 0;
   const hl = (car.hl || [[0.249, 0.543], [0.761, 0.543]]).map(([x, y]) => `<i class="cr-hl" style="left:${x * 100}%;top:${y * 100}%"></i>`).join('');
   d.innerHTML = `<div class="cr-halo"></div><div class="cr-rays"></div><div class="cr-bar t"></div><div class="cr-bar b"></div>
     <div class="cr-stage"><div class="cr-car"><img src="${car.img}" alt="${esc(car.name)}" draggable="false">${car.hl === false ? '' : hl}<div class="cr-sweep"></div></div></div>
-    <div class="cr-txt"><div class="cr-tag">${L('Сверхредкая машина', 'Ultra rare car')}</div><div class="cr-name">${esc(car.name)}</div>
+    <div class="cr-txt"><div class="cr-tag">${car.gift ? L('Эксклюзивная машина', 'Exclusive car') : L('Сверхредкая машина', 'Ultra rare car')}</div><div class="cr-name">${esc(car.name)}</div>
+      ${car.gift && from ? `<div class="cr-odds">🎁 ${L('Подарок от ', 'A gift from ')}${esc(from)}</div>` : ''}
       ${odds ? `<div class="cr-odds">${L('Шанс — 1 из ', 'Chance: 1 in ')}${odds.toLocaleString(isEn() ? 'en-US' : 'ru-RU')}${L(' круток', ' spins')}</div>` : ''}
       <div class="cr-btns"><button class="btn" data-cr="garage">${IC.car} ${L('В гараж', 'To the garage')}</button><button class="btn ghost" data-cr="close">${L('Закрыть', 'Close')}</button></div></div><div class="cr-flash"></div>`;
   for (let i = 0; i < 46; i++) {
@@ -4157,11 +4161,20 @@ UI.screens.admin = {
       <div id="admSel" style="margin-top:10px"></div>
       <div class="btns mt"><button class="btn gold" id="admSend" data-act="admSend" disabled>${L('Отправить', 'Send')}</button></div>
       <div id="admRes"></div></div>
+      <div class="card"><div style="font-weight:700;font-size:16px">🚗 ${L('Отправить машину игроку', 'Send a car to a player')}</div>
+      <p class="muted small" style="margin:6px 0 10px">${L('Машина появится в гараже получателя. Из вашего гаража она не пропадает. Можно отправить и себе.', 'The car appears in the recipient\'s garage. It stays in yours. You can also send one to yourself.')}</p>
+      <input type="text" class="inp" id="admCarTo" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${L('Ник игрока (например, Mehdi)', 'Player username (e.g. Mehdi)')}" value="${esc(ADM.carTo)}" style="width:100%">
+      <div class="admcars" style="margin-top:10px;display:grid;gap:8px">${CONFIG.cars.filter(c => c.img).map(c => `<div class="item ${ADM.car === c.id ? 'sel' : ''}" data-act="admCarPick" data-car="${c.id}" style="cursor:pointer"><div class="pl" style="width:96px;flex:none"><img src="${c.img}" alt="" style="width:100%;border-radius:8px;display:block"></div><div class="meta"><b>${esc(c.name)}</b><div class="muted small">${c.gift ? L('Только подарок', 'Gift only') : c.chance ? L('Шанс 1 из ', 'Chance 1 in ') + Math.round(1 / c.chance) : c.start ? L('Стартовая', 'Starter') : ''}</div></div><i class="ck"></i></div>`).join('')}</div>
+      <div class="btns mt"><button class="btn gold" id="admCarSend" data-act="admCarSend" disabled>${L('Отправить машину', 'Send car')}</button></div>
+      <div id="admCarRes"></div></div>
       <div id="admList" class="selmode"></div>`;
   },
   after() {
     if (!isAdmin()) return;
-    const to = $('#admTo'), q = $('#admQ');
+    const to = $('#admTo'), q = $('#admQ'), cto = $('#admCarTo');
+    const carSync = () => { const b = $('#admCarSend'); if (b) b.disabled = !(ADM.car && ADM.carTo.trim().length >= 3); };
+    if (cto) cto.addEventListener('input', () => { ADM.carTo = cto.value; carSync(); });
+    carSync();
     if (to) to.addEventListener('input', () => { ADM.to = to.value; admSync(); });
     if (q) q.addEventListener('input', () => { ADM.q = q.value; admPaint(); });
     admPaint();
@@ -4216,6 +4229,32 @@ UI.act.admMake = async () => {
   } catch (e) {
     say(/forbidden/.test(e.message) ? L('Нет прав администратора.', 'You do not have admin rights.') : e.message === 'network' ? L('Нет связи с сервером.', 'No connection to the server.') : esc(e.message));
   } finally { Acc.claiming = false; admMkPaint(); }
+};
+UI.act.admCarPick = el => { ADM.car = ADM.car === el.dataset.car ? null : el.dataset.car; UI.refresh(); };
+UI.act.admCarSend = () => {
+  if (!isAdmin()) return;
+  const to = ADM.carTo.trim(), car = CONFIG.cars.find(c => c.id === ADM.car);
+  if (!car || to.length < 3) return;
+  const msg = (txt, ok) => { const r = $('#admCarRes'); if (r) r.innerHTML = `<p class="small" style="margin:10px 2px 0;color:${ok ? '#2fb36a' : '#e5484d'}">${txt}</p>`; };
+  confirmBox(L('Отправить машину <b>' + esc(car.name) + '</b> игроку <b>' + esc(to) + '</b>?', 'Send the car <b>' + esc(car.name) + '</b> to <b>' + esc(to) + '</b>?'), async () => {
+    const btn = $('#admCarSend'); if (btn) btn.disabled = true;
+    try {
+      const r = await Acc.rpc('admin_send_car', { p_username: to, p_car: car.id });
+      if (!r || !r.ok) {
+        Sound.error && Sound.error();
+        msg(r && r.error === 'no_user' ? L('Игрок «' + esc(to) + '» не найден.', 'Player “' + esc(to) + '” was not found.') : L('Не удалось отправить машину.', 'The car could not be sent.'));
+        if (btn) btn.disabled = false; return;
+      }
+      Sound.levelUp && Sound.levelUp(); vib(30);
+      msg('✓ ' + L('Отправлено: ', 'Sent: ') + esc(car.name) + ' → ' + esc(r.username), true);
+      toast('🎁 ' + L('Машина отправлена игроку ', 'Car sent to ') + '<b>' + nameHtml(r.username) + '</b>', { icon: IC.check, color: '#1f7a45' });
+      if (btn) btn.disabled = false;
+      if (String(r.username).toLowerCase() === String(Acc.username || '').toLowerCase()) setTimeout(() => { try { Acc.claimGifts(); } catch (e) { /* ignore */ } }, 600);   // sent to yourself: pick it up now
+    } catch (e) {
+      msg(/forbidden/.test(e.message) ? L('Нет прав администратора.', 'You do not have admin rights.') : e.message === 'network' ? L('Нет связи с сервером.', 'No connection to the server.') : esc(e.message));
+      if (btn) btn.disabled = false;
+    }
+  }, { yes: L('Отправить', 'Send') });
 };
 UI.act.admPick = el => { const id = +el.dataset.id; ADM.sel = ADM.sel === id ? null : id; admPaint(); };
 UI.act.admSend = () => {
@@ -4549,10 +4588,18 @@ const Acc = {
         try { list = await this.rpc('my_gifts'); } catch (e) { return; }
         if (!Array.isArray(list) || !list.length) return;
         for (let i = 0; i < 50 && this.busy; i++) await new Promise(r => setTimeout(r, 200));
-        const have = new Set(G.coll.concat(G.safe).map(i => i.gid).filter(Boolean));
-        const fresh = [];
+        const have = new Set(G.coll.concat(G.safe, G.cars).map(i => i.gid).filter(Boolean));
+        const fresh = [], freshCars = [], settled = new Set();
         for (const g of list) {
           if (have.has(g.id)) continue;
+          const cid = g.item && g.item.car;
+          if (cid) {   // a car sent by the admin
+            const known = typeof cid === 'string' && CONFIG.cars.some(c => c.id === cid && !c.legacy);
+            if (!known) continue;   // unknown car (older version of the game): stays on the server
+            if (G.cars.some(c => c.id === cid)) settled.add(g.id);   // already in the garage: just confirm receipt
+            else if (grantCar(cid, g.from, g.id, true)) freshCars.push({ id: cid, from: g.from, gid: g.id });
+            continue;
+          }
           const p0 = g.item && g.item.p;
           let ok = false; try { ok = !!p0 && typeof p0 === 'object' && validPlate(p0); } catch (e) { ok = false; }
           if (!ok) continue;   // unreadable gift stays on the server
@@ -4563,9 +4610,11 @@ const Acc = {
         if (fresh.length) checkAch();
         localSave();
         await this.pushNow();   // the server must hold the plates before it is told they arrived
-        const now = new Set(G.coll.concat(G.safe).map(i => i.gid).filter(Boolean));
-        const done = list.filter(g => now.has(g.id));
+        const now = new Set(G.coll.concat(G.safe, G.cars).map(i => i.gid).filter(Boolean));
+        const done = list.filter(g => now.has(g.id) || settled.has(g.id));
         if (!this.err && !this.offline && done.length) { try { await this.rpc('ack_gifts', { p_ids: done.map(g => g.id) }); } catch (e) { /* delivered again later, de-duplicated by id */ } }
+        const shownCars = freshCars.filter(f => now.has(f.gid));
+        if (shownCars.length) { try { Sound.levelUp && Sound.levelUp(); } catch (e) { /* ignore */ } vib(40); shownCars.forEach(f => notify('car', { id: f.id, from: f.from })); updateHud(); dirty(); try { UI.refresh(); } catch (e) { /* ignore */ } }
         const shown = fresh.filter(f => now.has(f.it.gid));
         if (shown.length) {
           try { Sound.levelUp && Sound.levelUp(); } catch (e) { /* ignore */ } vib(40);
